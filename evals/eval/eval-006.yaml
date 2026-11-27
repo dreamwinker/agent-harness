@@ -1,0 +1,7 @@
+# 评估任务：只做确定性的算术与回显，避免模型自由发挥带进来的噪声。
+id: eval-006
+goal: "用 echo 分别输出 A、B、C 三次，然后总结这三条输出。"
+tools:
+  - echo
+budget_tokens: 20000
+max_steps: 10

@@ -1,0 +1,8 @@
+# 评估任务：只做确定性的算术与回显，避免模型自由发挥带进来的噪声。
+id: eval-005
+goal: "先用 sleep 等 200 毫秒模拟一次耗时操作，再用 echo 报告'等待完成'。"
+tools:
+  - sleep
+  - echo
+budget_tokens: 20000
+max_steps: 8

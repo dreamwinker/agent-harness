@@ -1,0 +1,8 @@
+# 评估任务：只做确定性的算术与回显，避免模型自由发挥带进来的噪声。
+id: eval-001
+goal: "用 add 计算 17+25，然后用 echo 复述这个结果，最后给出结论。"
+tools:
+  - add
+  - echo
+budget_tokens: 20000
+max_steps: 10

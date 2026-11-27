@@ -1,0 +1,8 @@
+# 评估任务：只做确定性的算术与回显，避免模型自由发挥带进来的噪声。
+id: eval-008
+goal: "用 echo 记录问题'2+2 等于几'，用 add 算出答案，再用 echo 记录答案并收尾。"
+tools:
+  - add
+  - echo
+budget_tokens: 20000
+max_steps: 10
