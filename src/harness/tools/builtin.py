@@ -1,8 +1,11 @@
 """builtin.py — 内置工具。
 
-三个，且都不改外部世界：M1/M2 要验证的是"决策→执行→观测→核验"的闭环、
-事件完整性、以及崩溃恢复，不是工具本身有多能干。带副作用的工具（写文件/跑命令）
-必须有沙箱与审批才允许注册，否则"能跑"的代价是"能删库"。
+`echo` / `add` / `sleep` 都不改外部世界：M1/M2 要验证的是"决策→执行→观测→核验"
+的闭环、事件完整性、以及崩溃恢复，不是工具本身有多能干。
+
+`write_file` 是 M3 的第一把真刀：它真的写盘，所以 risk="medium"，必须走审批。
+它的路径处理是白名单式的（只允许落在 workspace 目录里的相对路径），因为
+"模型给出 ../.. 就写到宿主任意位置"是这类工具最常见的事故形态。
 
 `sleep` 是为 M2 造的：它把"工具执行中"这个窗口拉长到几秒，让测试有确定的机会
 在 effects 写了 intent、还没写 applied_at 的时候把进程杀掉。没有这个工具，
@@ -11,8 +14,10 @@
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from .registry import Tool, register
@@ -54,6 +59,48 @@ def _sleep(args: Mapping[str, Any]) -> dict[str, Any]:
     return {"slept_ms": min(ms, MAX_SLEEP_MS)}
 
 
+# 默认写在 runs/workspace 下：和 docs/、src/ 隔开，误写也不会污染仓库。
+# 环境变量只影响"写到哪"，不影响"能不能越界"——越界一律拒。
+DEFAULT_WORKSPACE = Path("runs") / "workspace"
+MAX_WRITE_BYTES = 64 * 1024
+
+
+def _workspace_root() -> Path:
+    raw = os.environ.get("HARNESS_WORKSPACE")
+    return Path(raw).expanduser().resolve() if raw else DEFAULT_WORKSPACE.resolve()
+
+
+def _safe_relative(raw: str) -> Path:
+    """把模型给的路径收窄成 workspace 内的相对路径。
+
+    拒绝逻辑必须自己写，不能交给 resolve()：Windows 上 `C:x.txt` 是相对路径、
+    `\\server\\share` 是 UNC，两种都能解析成功但落在 workspace 之外。
+    """
+    candidate = Path(raw)
+    if candidate.is_absolute() or candidate.drive or candidate.root:
+        raise ValueError(f"路径必须是 workspace 内的相对路径，收到 {raw!r}")
+    parts = candidate.parts
+    if not parts or any(part in ("..", ".") or part == "" for part in parts):
+        raise ValueError(f"路径里不允许出现 .. 或空段，收到 {raw!r}")
+    return candidate
+
+
+def _write_file(args: Mapping[str, Any]) -> dict[str, Any]:
+    rel = _safe_relative(_require_str(args, "path"))
+    content = _require_str(args, "content")
+    data = content.encode("utf-8")
+    if len(data) > MAX_WRITE_BYTES:
+        raise ValueError(f"内容 {len(data)} 字节超过上限 {MAX_WRITE_BYTES}")
+    root = _workspace_root()
+    target = (root / rel).resolve()
+    # 二次校验：即便路径拼接出了意外，也不允许 resolve 后跑到 root 之外。
+    if root not in target.parents and target != root:
+        raise ValueError(f"解析后的路径在 workspace 之外：{target}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return {"path": rel.as_posix(), "bytes": len(data)}
+
+
 _BUILTINS: tuple[Tool, ...] = (
     Tool(
         name="echo",
@@ -87,6 +134,20 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="low",
         handler=_sleep,
+    ),
+    Tool(
+        name="write_file",
+        description="在 workspace 内写一个 UTF-8 文本文件（中风险，执行前需要人工批准）",
+        params_schema={
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "workspace 内的相对路径"},
+                "content": {"type": "string"},
+            },
+            "required": ["path", "content"],
+        },
+        risk="medium",
+        handler=_write_file,
     ),
 )
 

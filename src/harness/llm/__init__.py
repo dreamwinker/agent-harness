@@ -4,7 +4,13 @@ M1 只交付 mock：一切验收数字必须可复现，而真实模型的输出
 deepseek 的接入在 M2，且要同时带来 token 成本与失败率的实测记录。
 """
 
-from .mock import RESUME_FINAL_TEXT, RESUME_SCRIPT, MockProvider
+from .mock import (
+    FINAL_APPROVAL_TEXT,
+    RESUME_FINAL_TEXT,
+    RESUME_SCRIPT,
+    SCRIPT_APPROVAL,
+    MockProvider,
+)
 from .provider import LlmRequest, LlmResponse, Provider, ProviderError
 
 __all__ = [
@@ -29,7 +35,9 @@ def build_provider(name: str, *, mock_plan: str = "default") -> Provider:
             return MockProvider()
         if mock_plan == "resume":
             return MockProvider(script=RESUME_SCRIPT, final_text=RESUME_FINAL_TEXT)
-        raise ProviderError(f"未知 mock 剧本: {mock_plan}（可选 default、resume）")
+        if mock_plan == "approval":
+            return MockProvider(script=SCRIPT_APPROVAL, final_text=FINAL_APPROVAL_TEXT)
+        raise ProviderError(f"未知 mock 剧本: {mock_plan}（可选 default、resume、approval）")
     if name == "deepseek":
         raise ProviderError(
             "deepseek provider 尚未实现：M1/M2 只交付可复现的 mock，真实模型在 M3 接入"

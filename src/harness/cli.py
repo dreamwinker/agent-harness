@@ -1,15 +1,19 @@
 """cli.py — 命令行入口。
 
-三个命令对应三种"人要做的事"：把库准备好（init）、跑一次任务（run）、
-事后看懂发生了什么（inspect）。没有第四种。
+五个命令对应人要做的事：把库准备好（init）、跑一次任务（run）、
+事后看懂发生了什么（inspect）、给中高风险工具一个明确的决定（approve）、
+看还有哪些任务在等人（pending）。审批不是后台自动完成的动作，所以它必须有
+自己的一等命令，而不是藏在 resume 的某个参数里。
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import uuid
 from collections.abc import Coroutine
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +23,7 @@ from psycopg_pool import PoolTimeout
 
 from . import __version__
 from .artifacts import ReplayDivergence
-from .config import load_settings
+from .config import Settings, load_settings
 from .db import migrate
 from .fsm import EventKind, TaskStatus
 from .llm import build_provider
@@ -27,9 +31,9 @@ from .llm.provider import ProviderError
 from .obs import configure, redact
 from .replay import replay
 from .runtime import DEFAULT_BUDGET_TOKENS, ResumeError, RunResult, Runtime, TaskSpec
-from .store import EventRow, Store, TaskRow, open_store
+from .store import ApprovalError, ApprovalRow, EventRow, Store, TaskRow, open_store
 
-app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架（M1）")
+app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架（M3）")
 
 DB_UNREACHABLE = (psycopg.OperationalError, PoolTimeout)
 
@@ -52,6 +56,63 @@ def _db_hint(exc: BaseException) -> str:
         f"  - 起来了吗：docker compose up -d db 然后等 docker compose ps 显示 healthy\n"
         f"  - 地址对不对：DATABASE_URL 默认 postgresql://harness:harness@127.0.0.1:5433/harness"
     )
+
+
+def _waiting_hint(task_id: str) -> None:
+    typer.echo(f"任务在等待审批：运行 harness approve {task_id} --yes 批准，或 --no 拒绝。")
+
+
+def _print_result(result: RunResult, *, with_resume: bool) -> None:
+    """run/resume/approve 共用的结果打印；恢复那一行只有真正恢复过才出现。"""
+    typer.echo(f"task_id: {result.task_id}")
+    typer.echo(f"status:  {result.status.value}")
+    typer.echo(
+        f"events:  {result.events}  steps: {result.step_no}  "
+        f"tools: {result.tool_calls}  tokens: {result.tokens_used}"
+    )
+    if with_resume and result.resume_ms is not None:
+        typer.echo(
+            f"恢复:    重放 {result.replayed} 条事件，首条新事件耗时 {result.resume_ms:.0f} ms，"
+            f"缓存命中率 {(result.cache_hit_rate or 0.0):.2%}"
+        )
+    if result.answer:
+        typer.echo(f"answer:  {redact(result.answer)}")
+
+
+async def _resume_task(task_id: str, settings: Settings, *, assume_applied: bool) -> RunResult:
+    """按库里保存的输入恢复任务；resume 与 approve 共用这一条路径。
+
+    不能给 approve 单独写一份恢复逻辑：两份实现一旦漂移，就会出现
+    "approve 后跑不起来、手动 resume 却可以"这种只在现场才发现的差异。
+    """
+    store: Store = await open_store(settings.database_url)
+    try:
+        row = await store.get_task(task_id)
+        if row is None:
+            raise ResumeError(f"没有这个任务: {task_id}")
+        spec = TaskSpec.from_stored(row.spec or {}) or TaskSpec(
+            id=row.id,
+            goal=row.goal,
+            budget_tokens=row.budget_tokens or DEFAULT_BUDGET_TOKENS,
+        )
+        stored = row.spec or {}
+        opts = stored.get("provider_opts")
+        opts = opts if isinstance(opts, dict) else {}
+        built = build_provider(
+            str(stored.get("provider") or settings.provider).lower(),
+            mock_plan=str(opts.get("mock_plan") or "default"),
+        )
+        params = stored.get("params")
+        runtime = Runtime(
+            store,
+            built,
+            spec,
+            model=str(stored.get("model") or settings.model),
+            params=params if isinstance(params, dict) else None,
+        )
+        return await runtime.resume(task_id, assume_applied=assume_applied)
+    finally:
+        await store.aclose()
 
 
 @app.callback()
@@ -85,10 +146,10 @@ def run(
     mock_plan: str = typer.Option(
         "default",
         "--mock-plan",
-        help="mock 剧本：default|resume（resume 最后一步是 sleep，供恢复演示）",
+        help="mock 剧本：default|resume|approval（approval 第一步是中风险写文件）",
     ),
 ) -> None:
-    """跑一次任务，输出 task_id 与终态。"""
+    """跑一次任务，输出 task_id 与状态；需要审批时停在 waiting_approval。"""
     settings = load_settings()
     configure(settings.log_level)
 
@@ -131,14 +192,9 @@ def run(
         typer.echo(f"provider 不可用: {exc}", err=True)
         raise typer.Exit(code=2) from exc
 
-    typer.echo(f"task_id: {result.task_id}")
-    typer.echo(f"status:  {result.status.value}")
-    typer.echo(
-        f"events:  {result.events}  steps: {result.step_no}  "
-        f"tools: {result.tool_calls}  tokens: {result.tokens_used}"
-    )
-    if result.answer:
-        typer.echo(f"answer:  {redact(result.answer)}")
+    _print_result(result, with_resume=False)
+    if result.status is TaskStatus.WAITING_APPROVAL:
+        _waiting_hint(result.task_id)
     if result.status is not TaskStatus.SUCCEEDED:
         raise typer.Exit(code=1)
 
@@ -217,34 +273,7 @@ def resume(
         raise typer.Exit(code=_dry())
 
     async def _resume() -> RunResult:
-        store: Store = await open_store(settings.database_url)
-        try:
-            row = await store.get_task(task_id)
-            if row is None:
-                raise ResumeError(f"没有这个任务: {task_id}")
-            spec = TaskSpec.from_stored(row.spec or {}) or TaskSpec(
-                id=row.id,
-                goal=row.goal,
-                budget_tokens=row.budget_tokens or DEFAULT_BUDGET_TOKENS,
-            )
-            stored = row.spec or {}
-            opts = stored.get("provider_opts")
-            opts = opts if isinstance(opts, dict) else {}
-            built = build_provider(
-                str(stored.get("provider") or settings.provider).lower(),
-                mock_plan=str(opts.get("mock_plan") or "default"),
-            )
-            params = stored.get("params")
-            runtime = Runtime(
-                store,
-                built,
-                spec,
-                model=str(stored.get("model") or settings.model),
-                params=params if isinstance(params, dict) else None,
-            )
-            return await runtime.resume(task_id, assume_applied=assume_applied)
-        finally:
-            await store.aclose()
+        return await _resume_task(task_id, settings, assume_applied=assume_applied)
 
     try:
         result = _run_async(_resume())
@@ -255,21 +284,138 @@ def resume(
         typer.echo(f"无法恢复：{exc}", err=True)
         raise typer.Exit(code=1) from exc
 
-    typer.echo(f"task_id: {result.task_id}")
-    typer.echo(f"status:  {result.status.value}")
-    typer.echo(
-        f"events:  {result.events}  steps: {result.step_no}  "
-        f"tools: {result.tool_calls}  tokens: {result.tokens_used}"
-    )
-    if result.resume_ms is not None:
-        typer.echo(
-            f"恢复:    重放 {result.replayed} 条事件，首条新事件耗时 {result.resume_ms:.0f} ms，"
-            f"缓存命中率 {(result.cache_hit_rate or 0.0):.2%}"
-        )
-    if result.answer:
-        typer.echo(f"answer:  {redact(result.answer)}")
+    _print_result(result, with_resume=True)
+    if result.status is TaskStatus.WAITING_APPROVAL:
+        _waiting_hint(result.task_id)
     if result.status is not TaskStatus.SUCCEEDED:
         raise typer.Exit(code=1)
+
+
+@app.command()
+def approve(
+    task_id: str = typer.Argument(..., help="等待审批的 task_id"),
+    yes: bool = typer.Option(False, "--yes", help="批准这次工具调用"),
+    no: bool = typer.Option(False, "--no", help="拒绝这次工具调用"),
+    by: str = typer.Option("cli", "--by", help="把决定记在谁名下"),
+    no_resume: bool = typer.Option(
+        False, "--no-resume", help="只记录决定，不立刻恢复任务（之后再手动 resume）"
+    ),
+) -> None:
+    """批准或拒绝等待中的中高风险工具；默认顺手把任务跑完。"""
+    if yes == no:
+        typer.echo("必须且只能给一个：--yes 或 --no。", err=True)
+        raise typer.Exit(code=2)
+    # task_id 是 uuid 列：不做这一步校验，psycopg 会抛 InvalidTextRepresentation，
+    # 人看到的是数据库报错而不是"这个 id 不对"。
+    try:
+        uuid.UUID(task_id)
+    except ValueError as exc:
+        typer.echo(f"无法审批：task_id 不是合法 UUID：{task_id}", err=True)
+        raise typer.Exit(code=1) from exc
+    settings = load_settings()
+    configure(settings.log_level)
+
+    async def _decide() -> ApprovalRow:
+        store: Store = await open_store(settings.database_url)
+        try:
+            row = await store.get_task(task_id)
+            if row is None:
+                raise ApprovalError(f"没有这个任务：{task_id}")
+            if row.status is not TaskStatus.WAITING_APPROVAL:
+                raise ApprovalError(
+                    f"任务 {task_id} 当前状态是 {row.status.value}，不在等待审批，没有可批准的动作"
+                )
+            pending = await store.pending_approval(task_id)
+            if pending is None:
+                raise ApprovalError(
+                    f"任务 {task_id} 在等待审批，但找不到 pending 的审批行；"
+                    "可能已经被决定过，用 harness pending 复查"
+                )
+            if pending.expires_at is not None and pending.expires_at <= datetime.now(UTC):
+                raise ApprovalError(
+                    f"审批已过期（expires_at={pending.expires_at.isoformat()}），不能执行；"
+                    "请重新发起任务"
+                )
+            return await store.decide_approval(pending.id, yes, by)
+        finally:
+            await store.aclose()
+
+    try:
+        decision = _run_async(_decide())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    except ApprovalError as exc:
+        typer.echo(f"无法审批：{exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    verdict = "已批准" if yes else "已拒绝"
+    typer.echo(f"task_id:  {decision.task_id}")
+    typer.echo(f"approval: {decision.id}")
+    typer.echo(f"decision: {verdict}  tool: {decision.tool}（risk {decision.risk}）")
+    typer.echo(f"by:       {decision.decided_by or by}")
+    if no_resume:
+        typer.echo("决定已记录；任务未恢复（--no-resume）。")
+        return
+
+    try:
+        result = _run_async(_resume_task(task_id, settings, assume_applied=False))
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    except (ReplayDivergence, ResumeError, ProviderError) as exc:
+        typer.echo(f"决定已记录，但恢复失败：{exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    _print_result(result, with_resume=True)
+    if not yes:
+        # 拒绝的预期终态就是 failed；决定本身成功了，不该再用退出码惩罚操作者。
+        typer.echo("已按拒绝收尾：工具没有执行。")
+        return
+    if result.status is TaskStatus.WAITING_APPROVAL:
+        _waiting_hint(task_id)  # 批准后又遇到下一个中高风险工具
+    if result.status is not TaskStatus.SUCCEEDED:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def pending() -> None:
+    """列出所有停在 waiting_approval、等着人决定的任务。"""
+    settings = load_settings()
+    configure(settings.log_level)
+
+    async def _list() -> list[tuple[ApprovalRow, TaskRow]]:
+        store: Store = await open_store(settings.database_url)
+        try:
+            rows: list[tuple[ApprovalRow, TaskRow]] = []
+            for approval in await store.list_pending_approvals():
+                task = await store.get_task(approval.task_id)
+                if task is not None:
+                    rows.append((approval, task))
+            return rows
+        finally:
+            await store.aclose()
+
+    try:
+        rows = _run_async(_list())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    if not rows:
+        typer.echo("没有等待审批的任务。")
+        return
+
+    now = datetime.now(UTC)
+    typer.echo(f"等待审批的任务：{len(rows)} 个")
+    for approval, task in rows:
+        goal = task.goal if len(task.goal) <= 40 else task.goal[:40] + "…"
+        expires = "-" if approval.expires_at is None else approval.expires_at.isoformat()
+        suffix = (
+            "（已过期）" if approval.expires_at is not None and approval.expires_at <= now else ""
+        )
+        typer.echo(f"- {task.id}")
+        typer.echo(f"  goal: {goal}")
+        typer.echo(f"  tool: {approval.tool}  risk: {approval.risk}  expires_at: {expires}{suffix}")
 
 
 @app.command()
@@ -369,6 +515,13 @@ def _summarize(event: EventRow) -> str:
                 if payload.get(flag):
                     head += f"  [{flag}]"
             return head
+        case EventKind.APPROVAL_REQUEST:
+            return (
+                f"{payload.get('tool')} risk={payload.get('risk')} "
+                f"approval={payload.get('approval_id')} expires={payload.get('expires_at')}"
+            )
+        case EventKind.APPROVAL_DECISION:
+            return f"approved={payload.get('approved')} by={payload.get('decided_by')}"
         case EventKind.NOTE:
             decision = payload.get("decision")
             if decision:
@@ -376,8 +529,6 @@ def _summarize(event: EventRow) -> str:
             return str(payload.get("message", ""))
         case EventKind.ERROR:
             return f"{payload.get('type')}: {payload.get('message')}"
-        case _:
-            return json.dumps(payload, ensure_ascii=False)
 
 
 if __name__ == "__main__":

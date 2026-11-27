@@ -22,7 +22,14 @@ from harness.fsm import TERMINAL_STATUSES, EventKind, Phase, StepEvent, StepStat
 from harness.llm.mock import MockProvider
 from harness.llm.provider import LlmResponse
 from harness.runtime import Runtime, TaskSpec
-from harness.store import EffectRow, EventRow, TaskRow
+from harness.store import (
+    ApprovalNotFound,
+    ApprovalNotPending,
+    ApprovalRow,
+    EffectRow,
+    EventRow,
+    TaskRow,
+)
 from harness.tools.registry import REGISTRY, Tool, register
 
 GOAL = "把 mock 任务跑通"
@@ -37,6 +44,7 @@ class FakeStore:
         self.snapshots: list[tuple[str, int, dict[str, Any]]] = []
         self.artifacts: dict[str, tuple[str, Any]] = {}
         self.effects: dict[tuple[str, str], dict[str, Any]] = {}
+        self.approvals: dict[str, ApprovalRow] = {}
 
     async def create_task(
         self,
@@ -138,6 +146,69 @@ class FakeStore:
             for row in await self.list_effects(task_id)
             if row is not None and row.applied_at is None
         ]
+
+    async def request_approval(
+        self,
+        task_id: str,
+        seq: int,
+        tool: str,
+        args: dict[str, Any],
+        risk: str,
+        expires_at: datetime,
+        *,
+        approval_id: str | None = None,
+    ) -> ApprovalRow:
+        row = ApprovalRow(
+            id=approval_id or f"approval-{len(self.approvals) + 1}",
+            task_id=task_id,
+            seq=seq,
+            tool=tool,
+            args=dict(args),
+            risk=risk,
+            status="pending",
+            decided_by=None,
+            decided_at=None,
+            expires_at=expires_at,
+        )
+        self.approvals[row.id] = row
+        return row
+
+    async def get_approval(self, approval_id: str) -> ApprovalRow | None:
+        return self.approvals.get(approval_id)
+
+    async def pending_approval(self, task_id: str) -> ApprovalRow | None:
+        rows = [
+            row
+            for row in self.approvals.values()
+            if row.task_id == task_id and row.status == "pending"
+        ]
+        return max(rows, key=lambda row: row.seq) if rows else None
+
+    async def decide_approval(
+        self, approval_id: str, approved: bool, decided_by: str
+    ) -> ApprovalRow:
+        row = self.approvals.get(approval_id)
+        if row is None:
+            raise ApprovalNotFound(f"没有审批行 {approval_id}")
+        if row.status != "pending":
+            raise ApprovalNotPending(f"审批 {approval_id} 已是 {row.status}，不能重复决定")
+        updated = replace(
+            row,
+            status="approved" if approved else "rejected",
+            decided_by=decided_by,
+            decided_at=datetime.now(UTC),
+        )
+        self.approvals[approval_id] = updated
+        return updated
+
+    async def list_approvals(self, task_id: str) -> list[ApprovalRow]:
+        return sorted(
+            (row for row in self.approvals.values() if row.task_id == task_id),
+            key=lambda row: row.seq,
+        )
+
+    async def list_pending_approvals(self) -> list[ApprovalRow]:
+        return [row for row in self.approvals.values() if row.status == "pending"]
 
 
 class ScriptedProvider:
@@ -311,7 +382,8 @@ async def test_未授权工具落error事件() -> None:
     assert "add" in errors[0].payload["message"]
 
 
-async def test_中风险工具被拒需要审批通道() -> None:
+async def test_中风险工具停在waiting_approval且不执行() -> None:
+    """审批闸门只负责挂起：写审批行、发请求事件，然后立刻把控制权交还调用方。"""
     register(
         Tool(
             name="danger",
@@ -330,11 +402,18 @@ async def test_中风险工具被拒需要审批通道() -> None:
         result = await runtime.run()
     finally:
         REGISTRY.pop("danger")
-    assert result.status is TaskStatus.FAILED
-    error = next(e for e in store.events if e.kind is EventKind.ERROR)
-    assert error.payload["type"] == "ApprovalRequired"
-    # 关键：拒绝发生在进入 ACT 之前，不能出现"先执行再报错"
+    assert result.status is TaskStatus.WAITING_APPROVAL
+    assert store.tasks[result.task_id].status is TaskStatus.WAITING_APPROVAL
+    # 关键：挂起发生在进入 ACT 之前，不能出现“先执行再报错”
     assert not [e for e in store.events if e.kind is EventKind.TOOL_CALL]
+    request = store.events[-1]
+    assert request.kind is EventKind.APPROVAL_REQUEST
+    assert request.payload["tool"] == "danger"
+    assert request.payload["risk"] == "medium"
+    assert [row.status for row in store.approvals.values()] == ["pending"]
+    approval = next(iter(store.approvals.values()))
+    assert approval.seq == request.seq
+    assert approval.id == request.payload["approval_id"]
 
 
 async def test_未知stop_reason落error() -> None:

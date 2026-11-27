@@ -4,8 +4,8 @@
 （温度、版本、服务端 A/B 都在变），所以凡是要进文档、进测试的数字，一律来自 mock。
 
 它不假装聪明：不解析 goal，不总结结果，只按"已经收到几条 tool 消息"推进固定脚本。
-脚本用到的三个工具都是 low risk——写文件、跑命令那类中高风险工具要等 M3 的审批
-通道，M1 里根本没有放行路径，写进脚本只会让验收跑到一半失败。
+脚本默认只用 low risk 工具；审批剧本是 M3 的例外，它故意第一步就请求中风险的
+write_file，用来验证"人没点头之前不会有 tool_call"。
 """
 
 from __future__ import annotations
@@ -32,6 +32,16 @@ RESUME_SCRIPT: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
 )
 
 RESUME_FINAL_TEXT: Final[str] = "mock: 崩溃后恢复并跑完剩余步骤，副作用未重复执行。"
+
+# M3 审批剧本：第一步是中风险写文件，必须等 harness approve --yes 才执行；
+# 之后两步 low risk 用来证明"批准后整条流程能继续跑完"，而不是批完就停。
+SCRIPT_APPROVAL: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
+    ("write_file", {"path": "approval-demo.txt", "content": "approved by human"}),
+    ("echo", {"text": "approved-step-2"}),
+    ("add", {"a": 1, "b": 1}),
+)
+
+FINAL_APPROVAL_TEXT: Final[str] = "mock: 审批通过后跑完剩余步骤，写文件只执行了一次。"
 
 
 def estimate_tokens(messages: list[dict[str, Any]]) -> int:

@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
 
+from harness.sandbox import SandboxResult
+from harness.tools import sandbox as sandbox_tools
 from harness.tools.builtin import register_builtin_tools
 from harness.tools.registry import REGISTRY, Tool, UnknownTool, get, names, register, schema_hash
+from harness.tools.sandbox import register_sandbox_tools
 
 
 @pytest.fixture(autouse=True)
@@ -14,18 +19,27 @@ def _builtins() -> None:
 
 
 def test_内置工具已注册() -> None:
-    assert names() == ["add", "echo", "sleep"]
+    # 用子集断言：注册表里可能有 runtime 注册的 run_python（sandbox 工具）。
+    assert {"add", "echo", "sleep", "write_file"} <= set(names())
 
 
 def test_重复注册幂等() -> None:
     register_builtin_tools()
     register_builtin_tools()
-    assert names() == ["add", "echo", "sleep"]
+    assert {"add", "echo", "sleep", "write_file"} <= set(names())
 
 
-def test_所有内置工具都是低风险() -> None:
-    """M1/M2 没有审批通道，注册一个 medium/high 工具就等于给 runtime 埋一颗雷。"""
-    assert {REGISTRY[name].risk for name in names()} == {"low"}
+def test_只有write_file需要审批() -> None:
+    """M3 之前"所有内置工具都是 low"；现在允许出现 medium，但只允许这一个。
+
+    这条断言是防回归用的：谁再往注册表里塞一个不写审批的副作用工具，
+    这里会立刻炸，而不是等到某次运行真的删了文件。
+    """
+    medium = {name for name, tool in REGISTRY.items() if tool.risk == "medium"}
+    high = {name for name, tool in REGISTRY.items() if tool.risk == "high"}
+    assert medium == {"write_file"}
+    # high 目前只允许 run_python（容器里跑任意代码），多一个都要重新审。
+    assert high <= {"run_python"}
 
 
 def test_sleep_有上限且拒绝负数() -> None:
@@ -58,8 +72,8 @@ def test_echo_拒绝非字符串() -> None:
         get("echo").handler({"text": 42})
 
 
-def test_内置工具都是低风险() -> None:
-    assert {tool.risk for tool in REGISTRY.values()} == {"low"}
+def test_内置工具风险等级受控() -> None:
+    assert {tool.risk for tool in REGISTRY.values()} <= {"low", "medium", "high"}
 
 
 def test_schema_hash_稳定() -> None:
@@ -92,3 +106,100 @@ def test_非法风险等级被拒() -> None:
             risk="critical",  # type: ignore[arg-type]
             handler=lambda args: {},
         )
+
+
+class _FakeSandbox:
+    """只实现 run 的替身：工具层要测的是校验/截断/透传，不是 Docker 本身。"""
+
+    def __init__(self, result: SandboxResult) -> None:
+        self.result = result
+        self.calls: list[tuple[list[str], float]] = []
+
+    async def run(self, cmd: list[str], *, timeout_s: float = 10.0) -> SandboxResult:
+        self.calls.append((cmd, timeout_s))
+        return self.result
+
+
+@pytest.fixture
+def _run_python_tool() -> Iterator[None]:
+    register_sandbox_tools()
+    try:
+        yield
+    finally:
+        REGISTRY.pop("run_python", None)
+        sandbox_tools.configure_sandbox(None)
+
+
+def test_run_python注册为高风险且幂等(_run_python_tool: None) -> None:
+    register_sandbox_tools()
+    assert names().count("run_python") == 1
+    tool = get("run_python")
+    assert tool.risk == "high"
+    assert tool.params_schema["required"] == ["code"]
+
+
+def test_run_python拒绝非法code(_run_python_tool: None) -> None:
+    handler = get("run_python").handler
+    with pytest.raises(ValueError, match="必须是字符串"):
+        handler({"code": 42})
+    with pytest.raises(ValueError, match="不能为空"):
+        handler({"code": "   "})
+    with pytest.raises(ValueError, match="超过上限"):
+        handler({"code": "x" * 4001})
+
+
+def test_run_python走沙箱并截断输出(_run_python_tool: None) -> None:
+    fake = _FakeSandbox(
+        SandboxResult(
+            stdout="a" * 5000,
+            stderr="b" * 5000,
+            exit_code=1,
+            duration_ms=12.5,
+            truncated=False,
+        )
+    )
+    sandbox_tools.configure_sandbox(fake)
+    result = get("run_python").handler({"code": "print('x')"})
+    assert result["exit_code"] == 1
+    assert result["duration_ms"] == 12.5
+    assert len(result["stdout"]) == 4000
+    assert len(result["stderr"]) == 4000
+    assert result["truncated"] is True
+    cmd, timeout_s = fake.calls[0]
+    assert cmd[:2] == ["python", "-c"]
+    assert timeout_s == 10.0
+
+
+def test_run_python短输出原样返回(_run_python_tool: None) -> None:
+    fake = _FakeSandbox(
+        SandboxResult(stdout="ok\n", stderr="", exit_code=0, duration_ms=3.0, truncated=False)
+    )
+    sandbox_tools.configure_sandbox(fake)
+    assert get("run_python").handler({"code": "print('ok')"}) == {
+        "stdout": "ok\n",
+        "stderr": "",
+        "exit_code": 0,
+        "duration_ms": 3.0,
+        "truncated": False,
+    }
+
+
+def test_write_file_落在workspace里(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    result = get("write_file").handler({"path": "sub/demo.txt", "content": "你好"})
+    assert result == {"path": "sub/demo.txt", "bytes": 6}
+    assert (tmp_path / "sub" / "demo.txt").read_text(encoding="utf-8") == "你好"
+
+
+@pytest.mark.parametrize("path", ["../escape.txt", "a/../../b.txt", "/abs.txt", "C:\\x.txt"])
+def test_write_file_拒绝越界路径(path: str, tmp_path, monkeypatch) -> None:
+    """路径白名单必须自己写：Windows 上 C:x.txt 与 \\\\server\\share 都能"解析成功"。"""
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    with pytest.raises(ValueError):
+        get("write_file").handler({"path": path, "content": "x"})
+
+
+def test_write_file_拒绝超大内容(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    with pytest.raises(ValueError, match="超过上限"):
+        get("write_file").handler({"path": "big.txt", "content": "x" * (64 * 1024 + 1)})

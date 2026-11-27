@@ -20,6 +20,12 @@ import pytest_asyncio
 from harness.db import migrate
 from harness.obs import _logger
 from harness.store import Store, open_store
+from harness.tools import builtin
+from harness.tools.registry import REGISTRY, Tool
+
+# 子进程（test_resume 起的 CLI）在 Windows 上写管道时默认用 GBK，而测试按 UTF-8
+# 解码；不统一的话，所有中文断言都会变成乱码失败。setdefault 不覆盖用户显式设置。
+os.environ.setdefault("PYTHONUTF8", "1")
 
 # Windows 默认的 ProactorEventLoop 不支持 psycopg 的异步 socket 就绪检查。
 # 不设这一行，所有 DB 用例都会在 10 秒后以 PoolTimeout 失败而不是通过。
@@ -85,3 +91,46 @@ async def store(test_dsn: str) -> AsyncIterator[Store]:
         yield instance
     finally:
         await instance.aclose()
+
+
+@pytest.fixture
+def write_file_tool() -> Iterator[tuple[Tool, list[dict[str, Any]]]]:
+    """临时顶替中风险 write_file，供审批测试使用。
+
+    builtin 里有真的 write_file（真的写盘），这里用一个"只记调用、不落盘"的替身：
+    审批测试关心的是"批准前有没有 tool_call"，不是文件内容，替身让测试不产生副作用。
+    直接改 REGISTRY 而不是调 register（会撞名），同时把名字塞进 _REGISTERED，
+    否则 cli 里的 register_builtin_tools() 会再注册一次并抛"already registered"。
+    用完后恢复原值，避免污染同进程里的其他测试。
+    """
+    calls: list[dict[str, Any]] = []
+    previous = REGISTRY.get("write_file")
+
+    def handler(args: Any) -> dict[str, Any]:
+        payload = dict(args)
+        calls.append(payload)
+        return {"path": payload["path"], "bytes": len(payload["content"].encode("utf-8"))}
+
+    tool = Tool(
+        name="write_file",
+        description="测试用中风险写文件工具（不落盘）",
+        params_schema={
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"],
+        },
+        risk="medium",
+        handler=handler,
+    )
+    already_marked = "write_file" in builtin._REGISTERED
+    REGISTRY["write_file"] = tool
+    builtin._REGISTERED.add("write_file")
+    try:
+        yield tool, calls
+    finally:
+        if previous is None:
+            REGISTRY.pop("write_file", None)
+        else:
+            REGISTRY["write_file"] = previous
+        if not already_marked:
+            builtin._REGISTERED.discard("write_file")

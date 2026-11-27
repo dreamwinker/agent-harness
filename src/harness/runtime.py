@@ -5,20 +5,24 @@
 1. 驱动 PLAN→APPROVE→ACT→OBSERVE→VERIFY 循环，把每一步写成事件；
 2. 在固定锚点存快照（PLAN 出口与 OBSERVE 出口）；
 3. 工具执行前后各写一次 `effects`（intent / applied），让"做了一半"可被查出；
-4. 恢复时先把事件重放一遍（`replay.py`），从"进程刚醒"的状态接着跑。
+4. 中高风险工具在 ACT 前落一条待审批并停在 waiting_approval，把控制权交还给人；
+   审批通过后从同一条事件日志继续，不重跑已经生效的副作用。
 
 状态永远只由 `fsm.apply()` 算，运行时自己不算状态——它只负责按顺序发事件，
 因为事件才是唯一真相。
 
 刻意不做的事：不重试 provider（重试会在事件里留下"试了几次"的歧义）、
-不并发跑工具、不做审批（M3）。
+不并发跑工具、不等审批（waiting_approval 是持久状态，等下去会把事件循环和
+"进程可以随时退出"这两条都破坏掉）。
 """
 
 from __future__ import annotations
 
 import asyncio
 import time
+import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
@@ -42,14 +46,19 @@ from .fsm import (
 from .llm.provider import LlmRequest, LlmResponse, Provider, ProviderError
 from .obs import log
 from .replay import ReplayReport, replay
-from .store import EffectRow, Store
+from .store import ApprovalRow, EffectRow, Store
 from .tools.builtin import register_builtin_tools
 from .tools.registry import Tool, UnknownTool, get
+from .tools.sandbox import register_sandbox_tools
 
 DEFAULT_PARAMS: Final[dict[str, Any]] = {"temperature": 0.0}
 DEFAULT_BUDGET_TOKENS: Final[int] = 20000
 DEFAULT_MAX_STEPS: Final[int] = 20
 DEFAULT_TOOLS: Final[tuple[str, ...]] = ("echo", "add")
+
+# 24 小时是给人留的响应窗口：太短会让"过一夜再来批"变成失败，太长则让一条
+# 早已没人记得的审批仍然能被执行。过期只拒绝新的决定，不改写已有历史。
+APPROVAL_TTL: Final[timedelta] = timedelta(hours=24)
 
 # resume_ms 的计时起点。放在模块级而不是函数里，是因为要覆盖"进程启动 →
 # 导入 → 连库 → 重放 → 打出第一条新事件"这整段——只测重放会漏掉最慢的那部分。
@@ -59,14 +68,6 @@ SYSTEM_PROMPT: Final[str] = (
     "你在一个受控执行框架里完成研发任务。每一步只能做一件事："
     "要么请求调用一个工具，要么给出最终答复。禁止编造工具结果。"
 )
-
-
-class ApprovalRequired(RuntimeError):
-    """工具风险等级高于 low，但没有可用的审批通道。
-
-    M1/M2 没有审批表写入路径，所以这里必须失败。硬闯会让"没人批准就执行了中风险工具"
-    变成一个只有日志里才看得见的默认行为，而那正是要防的事。
-    """
 
 
 class ResumeError(RuntimeError):
@@ -155,6 +156,9 @@ class Runtime:
         provider_opts: dict[str, Any] | None = None,
     ) -> None:
         register_builtin_tools()
+        # 沙箱工具只有在任务白名单里出现时才可能被调用；注册它不等于放开执行，
+        # 而且 run_python 是 high 风险，必然先停在 waiting_approval。
+        register_sandbox_tools()
         self._store = store
         self._provider = provider
         self._spec = spec
@@ -230,12 +234,22 @@ class Runtime:
         )
 
         try:
-            await self._settle_interrupted(assume_applied)
+            if self._state.status is TaskStatus.WAITING_APPROVAL:
+                # 审批没被决定时绝不在这里等：等下去会让"人可以下班、进程可以退出"
+                # 这条承诺失效。直接返回 waiting_approval，由下一次 resume 推进。
+                await self._settle_approval()
+                # 被拒绝时 _settle_approval 已经把任务落成 failed；仍 pending 时状态不变。
+                # 两者都不该继续调模型，只有 approved 才会回到 running。
+                if self._state.status in (
+                    TaskStatus.WAITING_APPROVAL,
+                    TaskStatus.FAILED,
+                ):
+                    return self._result()
+            else:
+                await self._settle_interrupted(assume_applied)
             await self._drive()
         except ResumeError:
             raise
-        except ApprovalRequired as exc:
-            await self._record_error("ApprovalRequired", exc)
         except (ProviderError, UnknownTool, ValueError, IllegalTransition) as exc:
             await self._record_error(type(exc).__name__, exc)
         except ReplayDivergence as exc:
@@ -249,8 +263,6 @@ class Runtime:
         （PLAN→PLAN 是非法转移）。"""
         try:
             await self._loop()
-        except ApprovalRequired as exc:
-            await self._record_error("ApprovalRequired", exc)
         except (ProviderError, UnknownTool, ValueError, IllegalTransition) as exc:
             # 已知的失败类型：记 error 事件、任务落 failed，不吞掉、不重试。
             await self._record_error(type(exc).__name__, exc)
@@ -263,6 +275,9 @@ class Runtime:
             # 用 _is_terminal() 而不是直接读属性：mypy 认为"方法调用不会改状态"，
             # 循环入口的窄化会一直带到这里，把预算超限的 return 判成不可达。
             if _is_terminal(self._state):
+                return
+            if self._state.status is TaskStatus.WAITING_APPROVAL:
+                # 刚发完 approval_request：循环必须立刻让出，不能靠 sleep/轮询等决定。
                 return
             if self._state.status is TaskStatus.CREATED or self._state.phase is not Phase.PLAN:
                 await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
@@ -331,13 +346,125 @@ class Runtime:
                 f"模型请求了未授权的工具 {name!r}（本任务允许：{list(self._spec.tools)}）"
             )
         tool = get(name)
-        if tool.risk != "low":
-            raise ApprovalRequired(f"工具 {name} 的风险等级是 {tool.risk}，审批通道在 M3 才可用")
-
         args = dict(response.tool_args)
-        tool_key = artifacts.tool_idem_key(tool.name, args)
 
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.APPROVE.value})
+        if tool.risk != "low":
+            # 中高风险不直接执行，也不抛错结束任务：先登记待审批并停在
+            # waiting_approval，run() 在拿到这一个 seq 之后立刻返回。
+            await self._request_approval(tool, args)
+            return
+
+        tool_key = artifacts.tool_idem_key(tool.name, args)
+        await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
+        await self._emit(EventKind.TOOL_CALL, {"tool": tool.name, "args": args}, idem_key=tool_key)
+        await self._apply_tool(tool, args, tool_key)
+
+    async def _request_approval(self, tool: Tool, args: dict[str, Any]) -> None:
+        """写 approval_request 事件与 approvals 行，然后停在 waiting_approval。
+
+        先发事件再用它返回的 seq 落库：seq 是事件与审批行之间唯一的绑定关系，
+        恢复时靠它判断"这条已决定的审批是不是最后一次请求"。
+        """
+        approval_id = str(uuid.uuid4())
+        expires_at = datetime.now(UTC) + APPROVAL_TTL
+        seq = await self._emit(
+            EventKind.APPROVAL_REQUEST,
+            {
+                "tool": tool.name,
+                "args": args,
+                "risk": tool.risk,
+                "approval_id": approval_id,
+                "expires_at": expires_at.isoformat(),
+            },
+        )
+        await self._store.request_approval(
+            self._task_id,
+            seq,
+            tool.name,
+            args,
+            tool.risk,
+            expires_at,
+            approval_id=approval_id,
+        )
+        log(
+            "approval.requested",
+            task_id=self._task_id,
+            approval_id=approval_id,
+            tool=tool.name,
+            risk=tool.risk,
+        )
+
+    async def _settle_approval(self) -> None:
+        """把 waiting_approval 上的审批决定落成事件，并执行/拒绝被批准的工具。
+
+        必须校验 approval.seq 等于最后一条 approval_request 的 seq：否则一条很早
+        以前批准过的旧行，可能在"新请求刚写进事件、审批行还没落库就崩了"时被误当成
+        当前批准，等于用旧授权执行新参数。
+        """
+        approvals = await self._store.list_approvals(self._task_id)
+        if not approvals:
+            raise ResumeError(
+                f"任务 {self._task_id} 停在 waiting_approval，但 approvals 表里没有记录"
+            )
+        approval = approvals[-1]
+        last_request_seq = self._last_approval_request_seq()
+        if last_request_seq is None or approval.seq != last_request_seq:
+            raise ResumeError(
+                f"任务 {self._task_id} 的最后一次审批请求与审批行对不上 "
+                f"（approval seq={approval.seq}），拒绝用旧授权继续"
+            )
+
+        if approval.status == "pending":
+            log("approval.still_pending", task_id=self._task_id, approval_id=approval.id)
+            return
+        if approval.status == "rejected":
+            await self._emit_approval_decision(approval, approved=False)
+            await self._emit(
+                EventKind.ERROR,
+                {
+                    "type": "ApprovalRejected",
+                    "message": (
+                        f"工具 {approval.tool} 的审批被 {approval.decided_by or '未知用户'} 拒绝，"
+                        "任务终止"
+                    ),
+                },
+            )
+            return
+        if approval.status != "approved":
+            raise ResumeError(f"审批 {approval.id} 的状态是 {approval.status}，无法继续")
+
+        await self._emit_approval_decision(approval, approved=True)
+        await self._execute_approved(approval)
+
+    async def _emit_approval_decision(self, approval: ApprovalRow, *, approved: bool) -> None:
+        await self._emit(
+            EventKind.APPROVAL_DECISION,
+            {
+                "approved": approved,
+                "approval_id": approval.id,
+                "tool": approval.tool,
+                "risk": approval.risk,
+                "decided_by": approval.decided_by,
+                "decided_at": (
+                    None if approval.decided_at is None else approval.decided_at.isoformat()
+                ),
+            },
+        )
+
+    async def _execute_approved(self, approval: ApprovalRow) -> None:
+        """按审批行里存的参数执行工具——不是模型"现在"给的参数。
+
+        从批准到 resume 之间模型可能已经变了想法；审批的对象是当时那份参数，
+        换了参数就该重新批一次。
+        """
+        if approval.tool not in self._spec.tools:
+            raise UnknownTool(
+                f"被批准的工具 {approval.tool!r} 不在本任务的工具白名单 {list(self._spec.tools)} 里"
+            )
+        tool = get(approval.tool)
+        args = dict(approval.args)
+        tool_key = artifacts.tool_idem_key(tool.name, args)
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
         await self._emit(EventKind.TOOL_CALL, {"tool": tool.name, "args": args}, idem_key=tool_key)
         await self._apply_tool(tool, args, tool_key)
@@ -468,8 +595,9 @@ class Runtime:
             return
 
         if phase is Phase.APPROVE:
-            # 崩在"批准了但还没进 ACT"之间：这条路只能退回 PLAN 重新决策
-            # （APPROVE→PLAN 是 fsr 里合法的"未执行"边），已发的 approve/act 事件保留。
+            # 崩在"批准了但还没进 ACT"之间：退回 PLAN 重新决策（APPROVE→PLAN 是
+            # fsm 里合法的"未执行"边）。若同一个中风险工具被再次选中，会重新走一次
+            # 审批——这比拿旧批准直接执行更安全。
             await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
             return
 
@@ -518,6 +646,15 @@ class Runtime:
         for event in reversed(report.events):
             if event.kind is EventKind.TOOL_CALL:
                 return event.payload
+        return None
+
+    def _last_approval_request_seq(self) -> int | None:
+        report = self._report
+        if report is None:
+            return None
+        for event in reversed(report.events):
+            if event.kind is EventKind.APPROVAL_REQUEST:
+                return event.seq
         return None
 
     def _tool_call_by_key(self, idem_key: str) -> dict[str, Any] | None:
@@ -634,4 +771,4 @@ def _response_payload(response: LlmResponse) -> dict[str, Any]:
     }
 
 
-__all__ = ["ApprovalRequired", "ResumeError", "RunResult", "Runtime", "TaskSpec"]
+__all__ = ["ResumeError", "RunResult", "Runtime", "TaskSpec"]

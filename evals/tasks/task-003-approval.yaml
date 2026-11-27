@@ -1,0 +1,9 @@
+# M3 的验收样本任务：第一步就是中风险写文件，必须先挂起等人工批准。
+#
+# 这里故意把 write_file 放在最前面：如果审批闸门失效，测试会立刻看到 tool_call
+# 出现在 approval_request 之前，而不是要翻到最后一步才发现。
+id: task-003-approval
+goal: 在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论
+tools: [write_file, echo, add]
+budget_tokens: 20000
+max_steps: 10

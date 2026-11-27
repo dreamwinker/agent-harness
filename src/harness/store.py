@@ -1,6 +1,7 @@
 """store.py — 事件、快照、artifact、任务的持久化。
 
-负责：seq 分配（advisory lock）、事件追加与读取、快照读写、artifact 存取、任务状态更新。
+负责：seq 分配（advisory lock）、事件追加与读取、快照读写、artifact 存取、任务状态更新、
+审批落库。
 不负责：业务语义（fsm/runtime 决定"该不该"），也不做状态机校验——校验只有一处，
 在 fsm.py；store 只负责把已经合法的决定如实写下去。
 """
@@ -59,6 +60,26 @@ class EventRow:
     created_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class ApprovalRow:
+    """一次人工审批。seq 指向触发它的 approval_request 事件，两者必须对得上。
+
+    args 存的是"人类当时看到的参数"而不是事后重新解析的结果——审批的语义是
+    "批准这一份具体参数"，模型后续再改参数必须重新走审批。
+    """
+
+    id: str
+    task_id: str
+    seq: int
+    tool: str
+    args: dict[str, Any]
+    risk: str
+    status: str
+    decided_by: str | None
+    decided_at: datetime | None
+    expires_at: datetime | None
+
+
 def _dict_row(raw: Any) -> dict[str, Any]:
     """把游标行收窄成 dict。
 
@@ -101,6 +122,33 @@ def _effect_from_row(row: dict[str, Any]) -> EffectRow:
         applied_at=row["applied_at"],
         result=row["result"],
     )
+
+
+def _approval_from_row(row: dict[str, Any]) -> ApprovalRow:
+    return ApprovalRow(
+        id=str(row["id"]),
+        task_id=str(row["task_id"]),
+        seq=int(row["seq"]),
+        tool=str(row["tool"]),
+        args=row["args"],
+        risk=str(row["risk"]),
+        status=str(row["status"]),
+        decided_by=row["decided_by"],
+        decided_at=row["decided_at"],
+        expires_at=row["expires_at"],
+    )
+
+
+class ApprovalError(RuntimeError):
+    """审批相关的业务错误。CLI 捕获它给人话，不把栈丢给用户。"""
+
+
+class ApprovalNotFound(ApprovalError):
+    """审批 id 不存在（或已被别的库清掉）。"""
+
+
+class ApprovalNotPending(ApprovalError):
+    """审批已经被决定过；重复决定必须报错，不能悄悄覆盖第一次的判断。"""
 
 
 class Store:
@@ -307,6 +355,134 @@ class Store:
             rows = await cursor.fetchall()
         return [_effect_from_row(_dict_row(row)) for row in rows]
 
+    # ------------------------------------------------------------------ 审批
+    async def request_approval(
+        self,
+        task_id: str,
+        seq: int,
+        tool: str,
+        args: dict[str, Any],
+        risk: str,
+        expires_at: datetime,
+        *,
+        approval_id: str | None = None,
+    ) -> ApprovalRow:
+        """登记一次待审批。seq 由调用方传入，必须是 approval_request 事件的 seq。
+
+        不在 store 里自己生成 seq：事件和审批行必须指向同一个点，否则恢复时无法
+        判断"这条审批对应的是哪一次请求"。approval_id 允许调用方预先生成，是为了
+        先把 id 写进事件 payload，再落库时保持一致。
+        """
+        row_id = approval_id or str(uuid.uuid4())
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                insert into approvals (id, task_id, seq, tool, args, risk, status, expires_at)
+                values (%s, %s, %s, %s, %s, %s, 'pending', %s)
+                returning id, task_id, seq, tool, args, risk, status,
+                          decided_by, decided_at, expires_at
+                """,
+                (row_id, task_id, seq, tool, Jsonb(args), risk, expires_at),
+            )
+            raw = await cursor.fetchone()
+        if raw is None:  # pragma: no cover - returning 一定有一行
+            raise RuntimeError("insert ... returning 没有返回行")
+        return _approval_from_row(_dict_row(raw))
+
+    async def get_approval(self, approval_id: str) -> ApprovalRow | None:
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select id, task_id, seq, tool, args, risk, status,
+                       decided_by, decided_at, expires_at
+                from approvals where id = %s
+                """,
+                (approval_id,),
+            )
+            raw = await cursor.fetchone()
+        return None if raw is None else _approval_from_row(_dict_row(raw))
+
+    async def pending_approval(self, task_id: str) -> ApprovalRow | None:
+        """任务当前待决定的那条审批。正常流程里同一任务最多一条 pending。"""
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select id, task_id, seq, tool, args, risk, status,
+                       decided_by, decided_at, expires_at
+                from approvals
+                where task_id = %s and status = 'pending'
+                order by seq desc limit 1
+                """,
+                (task_id,),
+            )
+            raw = await cursor.fetchone()
+        return None if raw is None else _approval_from_row(_dict_row(raw))
+
+    async def decide_approval(
+        self, approval_id: str, approved: bool, decided_by: str
+    ) -> ApprovalRow:
+        """把 pending 一次性改成 approved/rejected。
+
+        更新条件里带 status = 'pending'，让数据库替我们做并发仲裁：两个终端同时
+        approve，只有一个能更新到行，另一个会看到 0 行并收到明确的报错。
+        """
+        status = "approved" if approved else "rejected"
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                update approvals
+                set status = %s, decided_by = %s, decided_at = now()
+                where id = %s and status = 'pending'
+                returning id, task_id, seq, tool, args, risk, status,
+                          decided_by, decided_at, expires_at
+                """,
+                (status, decided_by, approval_id),
+            )
+            raw = await cursor.fetchone()
+        if raw is not None:
+            return _approval_from_row(_dict_row(raw))
+        existing = await self.get_approval(approval_id)
+        if existing is None:
+            raise ApprovalNotFound(f"没有这个审批：{approval_id}")
+        raise ApprovalNotPending(
+            f"审批 {approval_id} 已经是 {existing.status}（由 {existing.decided_by or '未知'} 决定），"
+            "不能重复决定"
+        )
+
+    async def list_approvals(self, task_id: str) -> list[ApprovalRow]:
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select id, task_id, seq, tool, args, risk, status,
+                       decided_by, decided_at, expires_at
+                from approvals where task_id = %s order by seq
+                """,
+                (task_id,),
+            )
+            rows = await cursor.fetchall()
+        return [_approval_from_row(_dict_row(row)) for row in rows]
+
+    async def list_pending_approvals(self) -> list[ApprovalRow]:
+        """所有"任务确实卡在 waiting_approval"的 pending 审批，供 harness pending 用。
+
+        只按 approvals.status 过滤是不够的：任务可能已经被别的路径收尾，留下一条
+        永远不会被消费的 pending 行；这里 join tasks 保证列出来的都能被 approve。
+        """
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select a.id, a.task_id, a.seq, a.tool, a.args, a.risk, a.status,
+                       a.decided_by, a.decided_at, a.expires_at
+                from approvals a
+                join tasks t on t.id = a.task_id
+                where a.status = 'pending' and t.status = %s
+                order by a.expires_at nulls last, a.seq
+                """,
+                (TaskStatus.WAITING_APPROVAL.value,),
+            )
+            rows = await cursor.fetchall()
+        return [_approval_from_row(_dict_row(row)) for row in rows]
+
     # --------------------------------------------------------------- artifact
     async def put_artifact(self, kind: str, payload: Any) -> str:
         """按内容寻址写入。同 hash 已存在就什么都不做——这正是"同内容同键"的落地。"""
@@ -344,4 +520,14 @@ async def open_store(dsn: str) -> Store:
     return store
 
 
-__all__ = ["EffectRow", "EventRow", "Store", "TaskRow", "open_store"]
+__all__ = [
+    "ApprovalError",
+    "ApprovalNotFound",
+    "ApprovalNotPending",
+    "ApprovalRow",
+    "EffectRow",
+    "EventRow",
+    "Store",
+    "TaskRow",
+    "open_store",
+]
