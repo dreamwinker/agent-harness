@@ -85,6 +85,24 @@ def _counter(pairs: list[str]) -> dict[str, int]:
     return dict(sorted(Counter(pairs).items()))
 
 
+def _coverage_summary(path: Path) -> dict[str, Any]:
+    """把 coverage 的 JSON 折成几个数字；解析失败不是致命问题，记原因就行。"""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        files = {
+            name.split("harness")[-1].lstrip("\\/").replace("\\", "/") or name: round(
+                data["summary"]["percent_covered"], 1
+            )
+            for name, data in payload["files"].items()
+        }
+        return {
+            "total_percent": round(payload["totals"]["percent_covered"], 1),
+            "by_module": dict(sorted(files.items())),
+        }
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default="docs/benchmarks/raw", help="原始证据目录")
@@ -100,6 +118,21 @@ def main(argv: list[str] | None = None) -> int:
     steps: dict[str, dict[str, Any]] = {}
     steps["migrate"] = _run([sys.executable, "-m", "harness.db", "migrate"])
     steps["pytest"] = _run([sys.executable, "-m", "pytest", "-q"])
+
+    # 覆盖率跑第二遍（约 6 秒）：把数字留在证据里，而不是靠人记
+    cov_json = ROOT / ".coverage.json"
+    steps["coverage"] = _run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "--cov=harness",
+            "--cov-branch",
+            f"--cov-report=json:{cov_json}",
+            "--cov-report=term",
+        ]
+    )
 
     run = _run([sys.executable, "-m", "harness.cli", "run", args.task, "--provider", "mock"])
     steps["run"] = run
@@ -148,6 +181,27 @@ def main(argv: list[str] | None = None) -> int:
         except (KeyError, TypeError, json.JSONDecodeError) as exc:
             evidence["summary_error"] = f"{type(exc).__name__}: {exc}"
 
+    evidence["coverage"] = _coverage_summary(cov_json)
+    cov_json.unlink(missing_ok=True)
+
+    print(f"git {sha} ({commit_date})")
+    db_line = evidence["environment"]["database"].splitlines()[0]
+    print(f"python {evidence['environment']['python']}  db {db_line[:80]}")
+    for name, step in steps.items():
+        print(f"  {name:<12} rc={step['returncode']:<3} {step['duration_s']:>6.2f}s")
+    cov = evidence["coverage"]
+    if "total_percent" in cov:
+        print(f"coverage {cov['total_percent']}%  {cov['by_module']}")
+
+    # 只把全绿的运行落进 raw/：那个目录是"可引用的证据"，不是排查日志。
+    # 失败时把 rc 和 stderr 留在终端，修复后重跑。
+    if failures:
+        for name in failures:
+            tail = steps[name]["stderr"].strip().splitlines()[-3:]
+            print(f"--- {name} stderr ---\n" + "\n".join(tail), file=sys.stderr)
+        print(f"FAILED steps: {', '.join(failures)}（证据未落盘）", file=sys.stderr)
+        return 1
+
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
@@ -155,22 +209,15 @@ def main(argv: list[str] | None = None) -> int:
     path = out_dir / f"{sha}-{stamp}.json"
     path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print(f"git {sha} ({commit_date})")
-    db_line = evidence["environment"]["database"].splitlines()[0]
-    print(f"python {evidence['environment']['python']}  db {db_line[:80]}")
-    for name, step in steps.items():
-        print(f"  {name:<12} rc={step['returncode']:<3} {step['duration_s']:>6.2f}s")
     summary = evidence.get("summary", {})
     if summary:
-        print(f"task {task_id} status={summary['task_status']} events={summary['events']} "
-              f"seq_contiguous={summary['seq_contiguous']} snapshot={summary['has_snapshot']}")
+        print(
+            f"task {task_id} status={summary['task_status']} events={summary['events']} "
+            f"seq_contiguous={summary['seq_contiguous']} snapshot={summary['has_snapshot']}"
+        )
         print(f"kinds  {summary['kinds']}")
         print(f"phases {summary['phases']}")
     print(f"evidence -> {path}")
-
-    if failures:
-        print(f"FAILED steps: {', '.join(failures)}", file=sys.stderr)
-        return 1
     return 0
 
 

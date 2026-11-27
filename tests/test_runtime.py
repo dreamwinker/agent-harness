@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections import Counter
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -198,8 +199,12 @@ async def test_两次运行产生完全相同的事件序列() -> None:
     """可复现不是感觉，是逐条比对（mock 的价值就在这里）。"""
     store_a, _ = await run_mock()
     store_b, _ = await run_mock()
-    keys_a = [(e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_a.events]
-    keys_b = [(e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_b.events]
+    keys_a = [
+        (e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_a.events
+    ]
+    keys_b = [
+        (e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_b.events
+    ]
     assert keys_a == keys_b
 
 
@@ -289,7 +294,10 @@ async def test_未知stop_reason落error() -> None:
     store = FakeStore()
     result = await Runtime(store, provider, spec(), model="m").run()
     assert result.status is TaskStatus.FAILED
-    assert next(e for e in store.events if e.kind is EventKind.ERROR).payload["type"] == "ProviderError"
+    assert (
+        next(e for e in store.events if e.kind is EventKind.ERROR).payload["type"]
+        == "ProviderError"
+    )
 
 
 async def test_工具抛异常落error() -> None:
@@ -319,4 +327,52 @@ def test_缺少必填字段的yaml被拒(tmp_path: Any) -> None:
     path = tmp_path / "bad.yaml"
     path.write_text("goal: 只有目标\n", encoding="utf-8")
     with pytest.raises(ValueError, match="id"):
+        TaskSpec.from_yaml(path)
+
+
+async def test_tool_call缺tool_name算provider违约() -> None:
+    """stop_reason=tool_call 却没有工具名：这是 provider 违约，必须当场失败。"""
+    provider = ScriptedProvider([LlmResponse(stop_reason="tool_call", tool_name=None)])
+    store = FakeStore()
+    result = await Runtime(store, provider, spec(), model="m").run()
+    assert result.status is TaskStatus.FAILED
+    error = next(e for e in store.events if e.kind is EventKind.ERROR)
+    assert error.payload["type"] == "ProviderError"
+    assert "tool_name" in error.payload["message"]
+
+
+class ExplodingProvider:
+    """抛 BaseException（模拟 Ctrl+C / 事件循环取消），用来验证"崩溃也留痕"。"""
+
+    name = "exploding"
+
+    async def complete(self, request: Any) -> LlmResponse:
+        raise asyncio.CancelledError("模拟 Ctrl+C")
+
+
+async def test_崩溃先落error事件再抛出() -> None:
+    store = FakeStore()
+    runtime = Runtime(store, ExplodingProvider(), spec(), model="m")
+    with pytest.raises(asyncio.CancelledError):
+        await runtime.run()
+    # 不吞异常（调用方要知道任务被打断），但事件流里必须留下痕迹
+    assert store.events[-1].kind is EventKind.ERROR
+    assert store.events[-1].payload["type"] == "CancelledError"
+    task_id = store.events[0].task_id
+    assert store.tasks[task_id].status is TaskStatus.FAILED
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("- 这是一个列表\n", "顶层必须是映射"),
+        ("id: t\ngoal: '   '\n", "goal"),
+        ("id: t\ngoal: g\ntools: echo\n", "tools 必须是字符串数组"),
+        ("id: t\ngoal: g\ntools: [1, 2]\n", "tools 必须是字符串数组"),
+    ],
+)
+def test_yaml字段校验(tmp_path: Any, body: str, expected: str) -> None:
+    path = tmp_path / "task.yaml"
+    path.write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError, match=expected):
         TaskSpec.from_yaml(path)

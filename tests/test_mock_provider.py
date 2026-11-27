@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import pytest
 
+from harness.llm import build_provider
 from harness.llm.mock import FINAL_TEXT, SCRIPT, MockProvider
-from harness.llm.provider import LlmRequest
+from harness.llm.provider import LlmRequest, ProviderError
 
 
 def _request(tool_turns: int) -> LlmRequest:
@@ -62,3 +63,18 @@ def test_脚本只用低风险工具() -> None:
 
     register_builtin_tools()
     assert {get(name).risk for name, _ in SCRIPT} == {"low"}
+
+
+def test_build_provider_只放行已实现的() -> None:
+    assert isinstance(build_provider("mock"), MockProvider)
+
+
+def test_build_provider_拒绝未实现的真实模型() -> None:
+    # M1 不交付没验证过的 provider：宁可显式报错，也不假装支持
+    with pytest.raises(ProviderError, match="deepseek provider 尚未实现"):
+        build_provider("deepseek")
+
+
+def test_build_provider_拒绝未知名字() -> None:
+    with pytest.raises(ProviderError, match="未知 provider"):
+        build_provider("gpt-4o")
