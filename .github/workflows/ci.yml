@@ -1,0 +1,117 @@
+name: ci
+
+# 目的：证明这套东西不只在我这台 Windows 上能跑。
+#
+# 两个 job：
+#   - test  （ubuntu + postgres 16.4）：全量测试，含真库、真 kill、Docker 沙箱
+#   - unit  （windows，不接数据库）：只跑不依赖 DB 的用例，守住平台相关的分支
+#
+# Windows job 刻意不接 postgres：GitHub 的 Windows runner 起不了 Linux 容器。
+# 真库/真 kill 的验证放在 ubuntu job 上，这是"能换机器跑"的证据。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: harness
+          POSTGRES_PASSWORD: harness
+          POSTGRES_DB: harness
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U harness -d harness"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+          --health-start-period 5s
+    env:
+      DATABASE_URL: postgresql://harness:harness@127.0.0.1:5432/harness
+      HARNESS_TEST_DATABASE_URL: postgresql://harness:harness@127.0.0.1:5432/harness_test
+      HARNESS_PROVIDER: mock
+      HARNESS_LOG_LEVEL: WARNING
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: 安装（含 dev 依赖）
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: lint（ruff）
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+
+      - name: 类型（mypy strict）
+        run: mypy
+
+      - name: 迁移（空库首次应用）
+        run: python -m harness.db migrate
+
+      - name: 冒烟（mock 端到端）
+        run: |
+          harness run evals/tasks/task-001.yaml --provider mock
+          TASK_ID=$(python -c "import psycopg; c = psycopg.connect('postgresql://harness:harness@127.0.0.1:5432/harness'); print(c.execute('select id from tasks order by created_at desc limit 1').fetchone()[0])")
+          harness inspect "$TASK_ID"
+
+      - name: 全量测试
+        # 沙箱用例需要 docker；runner 自带，缺了会自己 skip 并写明原因
+        run: pytest -q
+
+      - name: 覆盖率（只作指路牌，不作验收）
+        run: |
+          pip install coverage
+          coverage run -m pytest -q -m "not e2e"
+          coverage report
+
+  unit:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      HARNESS_PROVIDER: mock
+      HARNESS_LOG_LEVEL: WARNING
+      # 指向一个不存在的端口：让误连数据库的用例快速失败，而不是等超时
+      DATABASE_URL: postgresql://harness:harness@127.0.0.1:1/harness
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 内容寻址的 artifact hash 不能被 CRLF 漂移污染，所以仓库强制 LF
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: 安装（含 dev 依赖）
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: lint + 类型 + 不依赖数据库的测试
+        run: |
+          ruff check src tests scripts
+          mypy
+          pytest -q -m "not db"
