@@ -9,7 +9,9 @@ README 或简历里写"35 条事件""230 个测试通过"，就必须能在这�
 | 路径 | 内容 |
 |---|---|
 | `raw/<sha>-<utc>.json` | `scripts/m{1,2,3}_evidence.py` 的原始输出：每条命令的 stdout/stderr/耗时、环境版本、从 `inspect --json` 提取的汇总 |
+| `raw/m4-<sha>-<utc>.json` | `scripts/m4_evidence.py`：六步（migrate/pytest/eval/faults/prefix/langgraph）合并成一份，含真模型调用的全部原始数字 |
 | `m1-run.md` / `m2-run.md` / `m3-run.md` | 人读的验收记录，所有数字引用上面的 raw 文件 |
+| `m4-run.md` / `m4-prefix-cache.md` | M4 评测与 Prefix Cache 对比记录；真模型数字额外标注模型名与日期 |
 
 ## 重新生成
 
@@ -19,9 +21,10 @@ docker compose down -v && docker compose up -d db   # 空库 + 等 docker compos
 python scripts/m1_evidence.py                       # 全绿才落盘，任一步失败则退出码 1
 python scripts/m2_evidence.py
 python scripts/m3_evidence.py
+python scripts/m4_evidence.py --repeat 3 --fault-cases 20   # 需要 DEEPSEEK_API_KEY，约 8 分钟
 ```
 
-四份脚本各自对应一个里程碑；m1 还会跑一遍 `pytest --cov=harness --cov-branch` 取覆盖率。
+五份脚本各自对应一个里程碑；m1 还会跑一遍 `pytest --cov=harness --cov-branch` 取覆盖率。
 **换里程碑重新生成前必须 `down -v`**，否则 migrate 那一步不是"空库首次应用"，
 这份证据的语义就和文档对不上了。
 
