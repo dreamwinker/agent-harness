@@ -37,3 +37,8 @@ services:
 volumes:
   pgdata:
     name: agent-harness-pgdata
+
+# 沙箱镜像刻意不写成 compose 服务：它是一次性 `docker run --rm` 的运行时，
+# 没有常驻进程，放进 compose 只会多一个"up 了但永远 idle"的容器。
+# 构建方式（tests/test_sandbox.py 的 session fixture 也会自动执行）：
+#   docker build -t harness-sandbox:latest docker/sandbox
