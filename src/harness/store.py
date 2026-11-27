@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Self
 
@@ -29,6 +29,24 @@ class TaskRow:
     budget_tokens: int | None
     created_at: datetime
     updated_at: datetime
+    # 任务输入的完整快照（工具白名单、步数上限、模型名…）。恢复时要靠它重建
+    # 等价的 llm_request，否则 idem_key 会变、replay 必然分叉。
+    spec: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class EffectRow:
+    """副作用幂等表的一行。
+
+    intent_at 是"打算做"，applied_at 是"做完了"。两者之间被杀掉，就是
+    "不确定到底做没做"——这种情况绝不能重跑，只能交给 VERIFY 决策。
+    """
+
+    task_id: str
+    idem_key: str
+    intent_at: datetime
+    applied_at: datetime | None
+    result: Any | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +78,7 @@ def _task_from_row(row: dict[str, Any]) -> TaskRow:
         budget_tokens=row["budget_tokens"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
+        spec=row["spec"],
     )
 
 
@@ -71,6 +90,16 @@ def _event_from_row(row: dict[str, Any]) -> EventRow:
         payload=row["payload"],
         idem_key=row["idem_key"],
         created_at=row["created_at"],
+    )
+
+
+def _effect_from_row(row: dict[str, Any]) -> EffectRow:
+    return EffectRow(
+        task_id=str(row["task_id"]),
+        idem_key=str(row["idem_key"]),
+        intent_at=row["intent_at"],
+        applied_at=row["applied_at"],
+        result=row["result"],
     )
 
 
@@ -91,16 +120,21 @@ class Store:
             await conn.execute("select 1")
 
     # ------------------------------------------------------------------ 任务
-    async def create_task(self, goal: str, budget_tokens: int | None = None) -> TaskRow:
+    async def create_task(
+        self,
+        goal: str,
+        budget_tokens: int | None = None,
+        spec: dict[str, Any] | None = None,
+    ) -> TaskRow:
         row_id = str(uuid.uuid4())
         async with self._pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                insert into tasks (id, goal, status, budget_tokens)
-                values (%s, %s, %s, %s)
-                returning id, goal, status, budget_tokens, created_at, updated_at
+                insert into tasks (id, goal, status, budget_tokens, spec)
+                values (%s, %s, %s, %s, %s)
+                returning id, goal, status, budget_tokens, created_at, updated_at, spec
                 """,
-                (row_id, goal, TaskStatus.CREATED.value, budget_tokens),
+                (row_id, goal, TaskStatus.CREATED.value, budget_tokens, Jsonb(spec or {})),
             )
             raw = await cursor.fetchone()
         if raw is None:  # pragma: no cover - returning 一定有一行
@@ -111,7 +145,7 @@ class Store:
         async with self._pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                select id, goal, status, budget_tokens, created_at, updated_at
+                select id, goal, status, budget_tokens, created_at, updated_at, spec
                 from tasks where id = %s
                 """,
                 (task_id,),
@@ -207,6 +241,72 @@ class Store:
         row = _dict_row(raw)
         return int(row["seq"]), row["state"]
 
+    # ------------------------------------------------------------------ 副作用
+    async def begin_effect(self, task_id: str, idem_key: str) -> bool:
+        """登记"打算执行"。返回 True 表示这是第一次，可以放手去执行。
+
+        返回 False 说明这个 idem_key 之前已经登记过——可能是上次跑到一半被杀，
+        也可能是在重试。两种情况都不该盲目再执行一次。
+        """
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                insert into effects (task_id, idem_key) values (%s, %s)
+                on conflict (task_id, idem_key) do nothing
+                """,
+                (task_id, idem_key),
+            )
+            return cursor.rowcount == 1
+
+    async def finish_effect(self, task_id: str, idem_key: str, result: Any) -> None:
+        """补上 applied_at。`applied_at is null` 是故意的：重复调用不会改写时间戳，
+        否则"到底什么时候真正生效"会被最后一次重试覆盖掉。"""
+        async with self._pool.connection() as conn:
+            await conn.execute(
+                """
+                update effects set applied_at = now(), result = %s
+                where task_id = %s and idem_key = %s and applied_at is null
+                """,
+                (Jsonb(result), task_id, idem_key),
+            )
+
+    async def get_effect(self, task_id: str, idem_key: str) -> EffectRow | None:
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select task_id, idem_key, intent_at, applied_at, result
+                from effects where task_id = %s and idem_key = %s
+                """,
+                (task_id, idem_key),
+            )
+            raw = await cursor.fetchone()
+        return None if raw is None else _effect_from_row(_dict_row(raw))
+
+    async def list_effects(self, task_id: str) -> list[EffectRow]:
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select task_id, idem_key, intent_at, applied_at, result
+                from effects where task_id = %s order by intent_at
+                """,
+                (task_id,),
+            )
+            rows = await cursor.fetchall()
+        return [_effect_from_row(_dict_row(row)) for row in rows]
+
+    async def pending_effects(self, task_id: str) -> list[EffectRow]:
+        """有 intent、没 applied 的行：恢复时唯一需要人（或 VERIFY）拍板的地方。"""
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select task_id, idem_key, intent_at, applied_at, result
+                from effects where task_id = %s and applied_at is null order by intent_at
+                """,
+                (task_id,),
+            )
+            rows = await cursor.fetchall()
+        return [_effect_from_row(_dict_row(row)) for row in rows]
+
     # --------------------------------------------------------------- artifact
     async def put_artifact(self, kind: str, payload: Any) -> str:
         """按内容寻址写入。同 hash 已存在就什么都不做——这正是"同内容同键"的落地。"""
@@ -244,4 +344,4 @@ async def open_store(dsn: str) -> Store:
     return store
 
 
-__all__ = ["EventRow", "Store", "TaskRow", "open_store"]
+__all__ = ["EffectRow", "EventRow", "Store", "TaskRow", "open_store"]

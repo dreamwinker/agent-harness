@@ -158,3 +158,47 @@ def test_main在已迁移时打印already_up_to_date(
     monkeypatch.setenv("DATABASE_URL", test_dsn)
     assert db._main(["migrate"]) == 0
     assert "already up to date" in capsys.readouterr().out
+
+
+async def test_任务输入快照能存能读(store: Store) -> None:
+    """恢复要靠 spec 重建等价的 llm_request；只存 goal 是不够的。"""
+    created = await store.create_task("目标", 100, spec={"tools": ["echo"], "model": "mock-1"})
+    loaded = await store.get_task(created.id)
+    assert loaded is not None
+    assert loaded.spec == {"tools": ["echo"], "model": "mock-1"}
+
+
+async def test_没给spec时是空dict(store: Store) -> None:
+    created = await store.create_task("目标", 100)
+    assert created.spec == {}
+
+
+async def test_副作用先intent后applied(store: Store) -> None:
+    task = await store.create_task("目标", 100)
+    assert await store.begin_effect(task.id, "k1") is True
+    assert await store.begin_effect(task.id, "k1") is False  # 第二次不是"第一次"
+
+    pending = await store.pending_effects(task.id)
+    assert [e.idem_key for e in pending] == ["k1"]
+    assert pending[0].applied_at is None
+
+    await store.finish_effect(task.id, "k1", {"ok": True})
+    assert await store.pending_effects(task.id) == []
+    done = await store.get_effect(task.id, "k1")
+    assert done is not None and done.applied_at is not None
+    assert done.result == {"ok": True}
+
+    first_applied = done.applied_at
+    await store.finish_effect(task.id, "k1", {"ok": False})  # 不该覆盖已生效的记录
+    again = await store.get_effect(task.id, "k1")
+    assert again is not None and again.applied_at == first_applied
+    assert again.result == {"ok": True}
+
+
+async def test_副作用按任务隔离(store: Store) -> None:
+    a = await store.create_task("A", 100)
+    b = await store.create_task("B", 100)
+    assert await store.begin_effect(a.id, "same") is True
+    assert await store.begin_effect(b.id, "same") is True  # 不同任务互不影响
+    assert len(await store.list_effects(a.id)) == 1
+    assert await store.get_effect(b.id, "missing") is None
