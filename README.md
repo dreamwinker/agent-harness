@@ -1,5 +1,7 @@
 # agent-harness
 
+[![ci](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml)
+
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
 > 当前状态：**M1–M4 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
