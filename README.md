@@ -2,7 +2,8 @@
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
-> 当前状态：**M1 已完成**（2026-11-27，循环与事件）。验收记录见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，原始输出见 `docs/benchmarks/raw/af26d52-20261127T051829Z.json`。
+> 当前状态：**M1、M2 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
+> M2（崩溃恢复）验收见 [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md)，原始输出分别在 `docs/benchmarks/raw/` 下。
 > 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
 
 ## 为什么不用现成 workflow 引擎
@@ -91,7 +92,7 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 | 里程碑 | 可演示现象 | 证据 |
 |---|---|---|
 | M1 ✅ | `harness run` 跑完多步任务，事件流五段齐全 | [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md) |
-| M2 | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | `docs/benchmarks/m2-*.md` |
+| M2 ✅ | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md) |
 | M3 | 子 Agent 只回三段式摘要；高风险工具被审批队列卡住；容器断网 | `docs/benchmarks/m3-*.md` |
 | M4 | 120 条任务集跑 3 次出成功率±标准差；Prefix Cache 开/关对比 | `docs/benchmarks/m4-*.md` |
 
@@ -99,8 +100,9 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 
 - 不做多租户 SaaS、Web 编排画布、K8s 调度、任意语言 SDK、生产级 RBAC、模型微调。这些是 6 个月工程。
 - 单机单写者语义：`events` 的 seq 靠 `pg_advisory_xact_lock` 串行化，够用但不追求水平扩展。
-- M1 只注册低风险、无副作用的工具（`echo` / `add`），因此**没有沙箱**。一旦注册"写文件/跑命令"，
-  就必须同时有沙箱与审批通道（M3）——运行时对 `risk != low` 的工具直接拒绝并落 `error` 事件。
+- **没有沙箱与审批（M3 未完成）**：注册表目前只有 `echo` / `add` / `sleep` 三个无副作用工具，
+  运行时对 `risk != low` 的工具直接拒绝并落 `error` 事件——不做"先执行再报错"。
+  容器隔离与人工审批的缺口在 [`docs/05-M3-隔离与威胁模型.md`](docs/05-M3-隔离与威胁模型.md) 里逐条列了，`docker/sandbox/` 是进行中的起点。
 - `deepseek` provider 在 M1 只是显式拒绝（`build_provider` 抛 `ProviderError`）：没验证过的能力不写进 README。
 
 ## 目录
