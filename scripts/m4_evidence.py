@@ -114,7 +114,9 @@ def main() -> int:
         "git": {
             "sha": sha,
             "commit_date": _git("log", "-1", "--format=%aI"),
-            "dirty": bool(_git("status", "--porcelain")),
+            # 只认"已跟踪文件被改过"。脚本自己的临时目录是未跟踪的，
+            # 把它算进 dirty 会让每份证据都显示"树是脏的"，等于把噪声写进证据。
+            "dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
             "commit_count": int(_git("rev-list", "--count", "HEAD") or 0),
         },
         "env": {
