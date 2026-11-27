@@ -2,7 +2,8 @@
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
-> 当前状态：**M1 进行中**（循环与事件）。数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
+> 当前状态：**M1 已完成**（2026-11-27，循环与事件）。验收记录见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，原始输出见 `docs/benchmarks/raw/af26d52-20261127T051829Z.json`。
+> 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
 
 ## 为什么不用现成 workflow 引擎
 
@@ -89,7 +90,7 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 
 | 里程碑 | 可演示现象 | 证据 |
 |---|---|---|
-| M1 | `harness run` 跑完多步任务，事件流五段齐全 | `docs/benchmarks/m1-*.md` |
+| M1 ✅ | `harness run` 跑完多步任务，事件流五段齐全 | [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md) |
 | M2 | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | `docs/benchmarks/m2-*.md` |
 | M3 | 子 Agent 只回三段式摘要；高风险工具被审批队列卡住；容器断网 | `docs/benchmarks/m3-*.md` |
 | M4 | 120 条任务集跑 3 次出成功率±标准差；Prefix Cache 开/关对比 | `docs/benchmarks/m4-*.md` |
