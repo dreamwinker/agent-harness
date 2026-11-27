@@ -15,6 +15,7 @@ dependencies = [
     "typer>=0.12,<1",
     "psycopg[binary,pool]>=3.2,<4",
     "python-dotenv>=1.0,<2",
+    "pyyaml>=6.0,<7",
 ]
 
 [project.optional-dependencies]
@@ -47,6 +48,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# typer 的默认值就是函数调用，这是它唯一支持的写法
+"src/harness/cli.py" = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -57,6 +60,10 @@ mypy_path = "src"
 
 [[tool.mypy.overrides]]
 module = ["dotenv.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
