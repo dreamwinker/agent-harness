@@ -189,6 +189,9 @@ def test_assume_applied后resume能跑完且缓存全命中(test_dsn: str) -> No
     assert result.returncode == 0, result.stdout + result.stderr
     assert "status:  succeeded" in result.stdout
     assert "缓存命中率 100.00%" in result.stdout, result.stdout
+    # 恢复必须继续用当初那套 mock 剧本（spec.provider_opts），
+    # 换成默认剧本就会出现"同一条历史续出不同终稿"，那是隐蔽的非确定性。
+    assert "崩溃后恢复并跑完剩余步骤" in result.stdout, result.stdout
     # resume_ms 必须真的被量出来，而且小于 30 秒。
     line = next(line for line in result.stdout.splitlines() if "首条新事件耗时" in line)
     ms = float(line.split("耗时")[1].split("ms")[0].strip())

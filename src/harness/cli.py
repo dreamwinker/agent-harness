@@ -111,7 +111,13 @@ def run(
     async def _run() -> RunResult:
         store: Store = await open_store(settings.database_url)
         try:
-            runtime = Runtime(store, built, spec, model=settings.model)
+            runtime = Runtime(
+                store,
+                built,
+                spec,
+                model=settings.model,
+                provider_opts={"mock_plan": mock_plan} if name == "mock" else None,
+            )
             return await runtime.run()
         finally:
             await store.aclose()
@@ -222,11 +228,16 @@ def resume(
                 budget_tokens=row.budget_tokens or DEFAULT_BUDGET_TOKENS,
             )
             stored = row.spec or {}
-            provider = build_provider(str(stored.get("provider") or settings.provider).lower())
+            opts = stored.get("provider_opts")
+            opts = opts if isinstance(opts, dict) else {}
+            built = build_provider(
+                str(stored.get("provider") or settings.provider).lower(),
+                mock_plan=str(opts.get("mock_plan") or "default"),
+            )
             params = stored.get("params")
             runtime = Runtime(
                 store,
-                provider,
+                built,
                 spec,
                 model=str(stored.get("model") or settings.model),
                 params=params if isinstance(params, dict) else None,

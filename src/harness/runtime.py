@@ -152,6 +152,7 @@ class Runtime:
         *,
         model: str,
         params: dict[str, Any] | None = None,
+        provider_opts: dict[str, Any] | None = None,
     ) -> None:
         register_builtin_tools()
         self._store = store
@@ -159,6 +160,9 @@ class Runtime:
         self._spec = spec
         self._model = model
         self._params = dict(DEFAULT_PARAMS if params is None else params)
+        # provider 的"剧本"也是这次运行的输入之一（mock 用哪套脚本），
+        # 不落进 spec 的话，resume 会用一个不同的 provider 去续同一条历史。
+        self._provider_opts = dict(provider_opts or {})
         self._state = StepState(budget_tokens=spec.budget_tokens)
         self._history: list[dict[str, Any]] = [{"role": "user", "content": spec.goal}]
         self._task_id: str = ""
@@ -176,6 +180,7 @@ class Runtime:
             spec={
                 **self._spec.as_dict(),
                 "provider": self._provider.name,
+                "provider_opts": self._provider_opts,
                 "model": self._model,
                 "params": self._params,
             },
