@@ -2,10 +2,10 @@
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
-> 当前状态：**M1、M2 已完成；M3 进行中**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
-> M2（崩溃恢复）验收见 [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md)，原始输出在 `docs/benchmarks/raw/` 下。
-> M3 的审批闸门、容器沙箱、子 Agent 摘要校验**代码已落地并有测试**（230 passed），
-> 但端到端证据（`docs/benchmarks/m3-run.md`）还没跑——没跑出数字之前不写"已完成"。
+> 当前状态：**M1、M2、M3 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
+> M2（崩溃恢复）见 [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md)，
+> M3（审批闸门 + 容器沙箱 + 子 Agent 摘要）见 [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md)，
+> 原始输出在 `docs/benchmarks/raw/` 下。
 > 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
 
 ## 为什么不用现成 workflow 引擎
@@ -95,17 +95,17 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 |---|---|---|
 | M1 ✅ | `harness run` 跑完多步任务，事件流五段齐全 | [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md) |
 | M2 ✅ | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md) |
-| M3 🚧 | 子 Agent 只回三段式摘要；高风险工具被审批队列卡住；容器断网 | 代码已落地，证据待补（[威胁模型](docs/05-M3-隔离与威胁模型.md)） |
+| M3 ✅ | 中风险工具停在 `waiting_approval`，`approve --yes` 后同一任务续跑；容器断网/只读/内存/越界四条 | [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md) |
 | M4 | 120 条任务集跑 3 次出成功率±标准差；Prefix Cache 开/关对比 | `docs/benchmarks/m4-*.md` |
 
 ## 已知限制（刻意没做）
 
 - 不做多租户 SaaS、Web 编排画布、K8s 调度、任意语言 SDK、生产级 RBAC、模型微调。这些是 6 个月工程。
 - 单机单写者语义：`events` 的 seq 靠 `pg_advisory_xact_lock` 串行化，够用但不追求水平扩展。
-- **M3 只做到"能拦住"，没做到"跑出数字"**：审批（`waiting_approval` + `approve`/`pending`）、
-  容器沙箱（断网/只读/内存上限/越界四条有测试）、摘要校验都已落地；但
-  `harness run task-003-approval.yaml` → `approve` → `resume` 的端到端证据尚未产出，
-  所以 README 不写"M3 已完成"。威胁模型与不做清单见 [`docs/05-M3-隔离与威胁模型.md`](docs/05-M3-隔离与威胁模型.md)。
+- **M3 现场证据只演了审批的放行路径**：`approve --no` 的拒绝收尾在测试里
+  （`tests/test_approvals.py`、`tests/test_cli.py`），不在 `m3-run.md` 的数字里；
+  子 Agent 摘要的"被拒后重试"也只用脚本化 provider 验过，没接真实模型跑过。
+  威胁模型与不做清单见 [`docs/05-M3-隔离与威胁模型.md`](docs/05-M3-隔离与威胁模型.md)。
 - 沙箱退出码/超时在 Windows 上有平台特异性（`docker kill` 兜底、124 表示超时），
   这些行为只在 Windows 10 + Docker Desktop 29.9.3 上实测过。
 - `deepseek` provider 在 M1 只是显式拒绝（`build_provider` 抛 `ProviderError`）：没验证过的能力不写进 README。

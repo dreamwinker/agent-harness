@@ -1,0 +1,368 @@
+{
+  "generated_at": "2026-11-27T10:13:33+00:00",
+  "command": "python scripts/m3_evidence.py",
+  "note": "重生成前请先 docker compose down -v && docker compose up -d db && 等 healthy；否则 migrate 那一步不是空库首次应用。每次运行前脚本会先删掉演示文件，这样'文件存在'只能来自本次批准后的执行。",
+  "git": {
+    "sha": "1b74242",
+    "commit_date": "2026-11-27T18:12:16+08:00"
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "steps": [
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.db migrate",
+      "returncode": 0,
+      "duration_s": 0.873,
+      "stdout": "applied: 0001_init.sql, 0002_tasks_spec.sql\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m pytest -q",
+      "returncode": 0,
+      "duration_s": 48.129,
+      "stdout": "........................................................................ [ 31%]\n........................................................................ [ 62%]\n........................................................................ [ 93%]\n..............                                                           [100%]\n230 passed in 46.84s\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m pytest D:\\AIpd\\agent-harness\\tests\\test_sandbox.py -q -rA",
+      "returncode": 0,
+      "duration_s": 7.903,
+      "stdout": "................                                                         [100%]\n=================================== PASSES ====================================\n_______________________ test_select_sandbox_优先选择docker ________________________\n---------------------------- Captured stderr call -----------------------------\n{\"event\": \"sandbox.selected\", \"level\": \"info\", \"backend\": \"docker\", \"image\": \"harness-sandbox:latest\", \"workspace\": \"C:\\\\Users\\\\27320\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-27320\\\\pytest-68\\\\test_select_sandbox_优先选择docker0\"}\n=========================== short test summary info ===========================\nPASSED tests/test_sandbox.py::test_断网_容器无法外连\nPASSED tests/test_sandbox.py::test_只读挂载_workspace不可写\nPASSED tests/test_sandbox.py::test_内存上限_大分配被OOM杀掉\nPASSED tests/test_sandbox.py::test_越界写_etc_passwd被拒\nPASSED tests/test_sandbox.py::test_正常代码可以执行\nPASSED tests/test_sandbox.py::test_超时被杀且耗时接近预算\nPASSED tests/test_sandbox.py::test_输出超过沙箱上限被标记truncated\nPASSED tests/test_sandbox.py::test_select_sandbox_优先选择docker\nPASSED tests/test_sandbox.py::test_LocalSandbox_在workspace内执行python\nPASSED tests/test_sandbox.py::test_LocalSandbox_超时返回124\nPASSED tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[../../tmp/x.py-\\u7236\\u76ee\\u5f55]\nPASSED tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[/etc/passwd-\\u7edd\\u5bf9\\u8def\\u5f84]\nPASSED tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[C:\\\\Windows\\\\win.ini-\\u76d8\\u7b26]\nPASSED tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[~/x.py-\\u5bb6\\u76ee\\u5f55]\nPASSED tests/test_sandbox.py::test_LocalSandbox_只允许python解释器\nPASSED tests/test_sandbox.py::test_LocalSandbox_不继承宿主密钥\n16 passed in 6.69s\n",
+      "stderr": "",
+      "cases": [
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_断网_容器无法外连"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_只读挂载_workspace不可写"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_内存上限_大分配被OOM杀掉"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_越界写_etc_passwd被拒"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_正常代码可以执行"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_超时被杀且耗时接近预算"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_输出超过沙箱上限被标记truncated"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_select_sandbox_优先选择docker"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_在workspace内执行python"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_超时返回124"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[../../tmp/x.py-\\u7236\\u76ee\\u5f55]"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[/etc/passwd-\\u7edd\\u5bf9\\u8def\\u5f84]"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[C:\\\\Windows\\\\win.ini-\\u76d8\\u7b26]"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[~/x.py-\\u5bb6\\u76ee\\u5f55]"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_只允许python解释器"
+        },
+        {
+          "verdict": "passed",
+          "test": "tests/test_sandbox.py::test_LocalSandbox_不继承宿主密钥"
+        }
+      ]
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -c \nimport json, sys\nsys.path.insert(0, r\"D:\\AIpd\\agent-harness\\src\")\nfrom harness.subagent import InvalidSummary, estimate_tokens, pack_summary, validate_summary\n\nresult = {}\n# 1) 没有证据的结论：必须被拒，而不是被当成\"模型说它改好了\"\nbad = {\"conclusion\": \"我改好了\", \"evidence\": [], \"pending\": []}\ntry:\n    validate_summary(bad)\n    result[\"bad_summary\"] = \"accepted\"\nexcept InvalidSummary as exc:\n    result[\"bad_summary\"] = type(exc).__name__\n    result[\"bad_summary_message\"] = str(exc)\n\n# 2) 合法但装不下的摘要：压缩后必须 ≤800 token，且 evidence 一条都不能少\nlong_conclusion = \"结论：\" + (\"这一步做了很多事。\" * 100)[:990]\ngood = {\n    \"conclusion\": long_conclusion,\n    \"evidence\": [\n        {\n            \"claim\": f\"第 {i} 条断言：\" + \"证据链完整\" * 30,\n            \"source\": f\"event:tool_result:{i}\",\n            \"quote\": \"原始输出片段\" * 30,\n        }\n        for i in range(1, 11)\n    ],\n    \"pending\": [\"把 --assume-applied 的语义写进文档\"],\n}\npacked = pack_summary(validate_summary(good))\nparsed = json.loads(packed)\nresult[\"packed_tokens\"] = estimate_tokens(packed)\nresult[\"packed_chars\"] = len(packed)\nresult[\"packed_evidence_count\"] = len(parsed[\"evidence\"])\nresult[\"conclusion_chars_after\"] = len(parsed[\"conclusion\"])\nresult[\"conclusion_chars_before\"] = len(long_conclusion)\nresult[\"quote_chars_after\"] = max((len(e.get(\"quote\", \"\")) for e in parsed[\"evidence\"]), default=0)\nresult[\"quote_chars_before\"] = len(good[\"evidence\"][0][\"quote\"])\nprint(json.dumps(result, ensure_ascii=False))\n",
+      "returncode": 0,
+      "duration_s": 0.497,
+      "stdout": "{\"bad_summary\": \"InvalidSummary\", \"bad_summary_message\": \"evidence：至少要 1 条（当前 0 条）\", \"packed_tokens\": 749, \"packed_chars\": 2996, \"packed_evidence_count\": 10, \"conclusion_chars_after\": 903, \"conclusion_chars_before\": 903, \"quote_chars_after\": 0, \"quote_chars_before\": 180}\n",
+      "stderr": "{\"event\": \"subagent.summary_packed\", \"level\": \"info\", \"tokens\": 749, \"last_shrink\": \"quote\", \"evidence\": 10, \"pending_dropped\": 0}\n",
+      "result": {
+        "bad_summary": "InvalidSummary",
+        "bad_summary_message": "evidence：至少要 1 条（当前 0 条）",
+        "packed_tokens": 749,
+        "packed_chars": 2996,
+        "packed_evidence_count": 10,
+        "conclusion_chars_after": 903,
+        "conclusion_chars_before": 903,
+        "quote_chars_after": 0,
+        "quote_chars_before": 180
+      }
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli run D:\\AIpd\\agent-harness\\evals\\tasks\\task-003-approval.yaml --provider mock --mock-plan approval",
+      "returncode": 1,
+      "duration_s": 1.136,
+      "stdout": "task_id: 0a7e0f55-d895-4589-90c5-022be373fc68\nstatus:  waiting_approval\nevents:  5  steps: 1  tools: 0  tokens: 109\n任务在等待审批：运行 harness approve 0a7e0f55-d895-4589-90c5-022be373fc68 --yes 批准，或 --no 拒绝。\n",
+      "stderr": "{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"spec\": \"task-***\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 5, \"kind\": \"approval_request\", \"status\": \"waiting_approval\"}\n{\"event\": \"approval.requested\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"approval_id\": \"932c5794-5d20-4aae-9d2f-1103426f706a\", \"tool\": \"write_file\", \"risk\": \"medium\"}\n",
+      "task_id": "0a7e0f55-d895-4589-90c5-022be373fc68",
+      "status_after_run": "waiting_approval"
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli inspect 0a7e0f55-d895-4589-90c5-022be373fc68",
+      "returncode": 0,
+      "duration_s": 1.05,
+      "stdout": "task   0a7e0f55-d895-4589-90c5-022be373fc68\nstatus waiting_approval   budget 20000\ngoal   在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论\nlatest snapshot @ seq 3 (plan_exit)\n\n  1  phase_enter       -> plan\n  2  llm_request       deepseek-chat messages=2\n  3  llm_response      tool_call tokens=86/23 tool=write_file args={\"path\": \"approval-demo.txt\", \"content\": \"approved by human\"}\n  4  phase_enter       -> approve\n  5  approval_request  write_file risk=medium approval=932c5794-5d20-4aae-9d2f-1103426f706a expires=2026-11-28T10:13:25.801738+00:00\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli inspect 0a7e0f55-d895-4589-90c5-022be373fc68 --json",
+      "returncode": 0,
+      "duration_s": 1.018,
+      "stdout": "{\n  \"task\": {\n    \"id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\",\n    \"goal\": \"在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论\",\n    \"status\": \"waiting_approval\",\n    \"budget_tokens\": 20000,\n    \"created_at\": \"2026-11-27T10:13:25.708498+00:00\"\n  },\n  \"snapshot\": {\n    \"seq\": 3,\n    \"state\": {\n      \"state\": {\n        \"phase\": \"plan\",\n        \"status\": \"running\",\n        \"retries\": 0,\n        \"step_no\": 1,\n        \"tokens_in\": 86,\n        \"tokens_out\": 23,\n        \"tool_calls\": 0,\n        \"budget_tokens\": 20000\n      },\n      \"anchor\": \"plan_exit\"\n    }\n  },\n  \"events\": [\n    {\n      \"seq\": 1,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"plan\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.719052+00:00\"\n    },\n    {\n      \"seq\": 2,\n      \"kind\": \"llm_request\",\n      \"payload\": {\n        \"model\": \"deepseek-chat\",\n        \"params\": {\n          \"temperature\": 0.0\n        },\n        \"messages_len\": 2,\n        \"messages_ref\": \"019be5caee0661eeab6c22ec52fedd052e070e7bc907f7bbe93823b480538dc4\"\n      },\n      \"idem_key\": \"5b7970e61a31a1ee5cedcaaaa0851abc6f917736214b77153939204bb2e49074\",\n      \"created_at\": \"2026-11-27T10:13:25.745922+00:00\"\n    },\n    {\n      \"seq\": 3,\n      \"kind\": \"llm_response\",\n      \"payload\": {\n        \"text\": \"\",\n        \"tokens_in\": 86,\n        \"tool_args\": {\n          \"path\": \"approval-demo.txt\",\n          \"content\": \"approved by human\"\n        },\n        \"tool_name\": \"write_file\",\n        \"tokens_out\": 23,\n        \"stop_reason\": \"tool_call\",\n        \"response_ref\": \"a546c5c79618ab2cdb09ccb5497d116a149d80feb1c30de2218bc72763307f8e\"\n      },\n      \"idem_key\": \"5b7970e61a31a1ee5cedcaaaa0851abc6f917736214b77153939204bb2e49074\",\n      \"created_at\": \"2026-11-27T10:13:25.767122+00:00\"\n    },\n    {\n      \"seq\": 4,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"approve\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.787732+00:00\"\n    },\n    {\n      \"seq\": 5,\n      \"kind\": \"approval_request\",\n      \"payload\": {\n        \"args\": {\n          \"path\": \"approval-demo.txt\",\n          \"content\": \"approved by human\"\n        },\n        \"risk\": \"medium\",\n        \"tool\": \"write_file\",\n        \"expires_at\": \"2026-11-28T10:13:25.801738+00:00\",\n        \"approval_id\": \"932c5794-5d20-4aae-9d2f-1103426f706a\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.802678+00:00\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli pending",
+      "returncode": 0,
+      "duration_s": 1.07,
+      "stdout": "等待审批的任务：1 个\n- 0a7e0f55-d895-4589-90c5-022be373fc68\n  goal: 在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论\n  tool: write_file  risk: medium  expires_at: 2026-11-28T10:13:25.801738+00:00\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli approve 0a7e0f55-d895-4589-90c5-022be373fc68 --yes --by m3-evidence",
+      "returncode": 0,
+      "duration_s": 1.847,
+      "stdout": "task_id:  0a7e0f55-d895-4589-90c5-022be373fc68\napproval: 932c5794-5d20-4aae-9d2f-1103426f706a\ndecision: 已批准  tool: write_file（risk medium）\nby:       m3-evidence\ntask_id: 0a7e0f55-d895-4589-90c5-022be373fc68\nstatus:  succeeded\nevents:  37  steps: 4  tools: 3  tokens: 635\n恢复:    重放 5 条事件，首条新事件耗时 358 ms，缓存命中率 100.00%\nanswer:  mock: 审批通过后跑完剩余步骤，写文件只执行了一次。\n",
+      "stderr": "{\"event\": \"task.resumed\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"replayed\": 5, \"cache_hit_rate\": 1.0, \"snapshot_seq\": 3, \"phase\": \"approve\"}\n{\"event\": \"task.resume_first_event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 6, \"resume_ms\": 357.5209000009636}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 6, \"kind\": \"approval_decision\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 7, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 8, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 9, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 10, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 12, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 13, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 14, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 15, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 16, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 17, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 18, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 19, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 20, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 22, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 23, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 24, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 25, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 26, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 27, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 28, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 29, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 30, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 31, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 32, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 33, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 34, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 35, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 36, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\", \"seq\": 37, \"kind\": \"note\", \"status\": \"succeeded\"}\n",
+      "wall_s": 1.847
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli inspect 0a7e0f55-d895-4589-90c5-022be373fc68",
+      "returncode": 0,
+      "duration_s": 1.06,
+      "stdout": "task   0a7e0f55-d895-4589-90c5-022be373fc68\nstatus succeeded   budget 20000\ngoal   在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论\nlatest snapshot @ seq 35 (plan_exit)\n\n  1  phase_enter       -> plan\n  2  llm_request       deepseek-chat messages=2\n  3  llm_response      tool_call tokens=86/23 tool=write_file args={\"path\": \"approval-demo.txt\", \"content\": \"approved by human\"}\n  4  phase_enter       -> approve\n  5  approval_request  write_file risk=medium approval=932c5794-5d20-4aae-9d2f-1103426f706a expires=2026-11-28T10:13:25.801738+00:00\n  6  approval_decision approved=True by=m3-evidence\n  7  phase_enter       -> act\n  8  tool_call         write_file({\"path\": \"approval-demo.txt\", \"content\": \"approved by human\"})\n  9  tool_result       write_file -> {\"path\": \"approval-demo.txt\", \"bytes\": 17}\n 10  phase_enter       -> observe\n 11  phase_enter       -> verify\n 12  note              decision=retry reason=step_ok\n 13  phase_enter       -> plan\n 14  llm_request       deepseek-chat messages=4\n 15  llm_response      tool_call tokens=133/13 tool=echo args={\"text\": \"approved-step-2\"}\n 16  phase_enter       -> approve\n 17  phase_enter       -> act\n 18  tool_call         echo({\"text\": \"approved-step-2\"})\n 19  tool_result       echo -> {\"echo\": \"approved-step-2\"}\n 20  phase_enter       -> observe\n 21  phase_enter       -> verify\n 22  note              decision=retry reason=step_ok\n 23  phase_enter       -> plan\n 24  llm_request       deepseek-chat messages=6\n 25  llm_response      tool_call tokens=167/10 tool=add args={\"a\": 1, \"b\": 1}\n 26  phase_enter       -> approve\n 27  phase_enter       -> act\n 28  tool_call         add({\"a\": 1, \"b\": 1})\n 29  tool_result       add -> {\"sum\": 2}\n 30  phase_enter       -> observe\n 31  phase_enter       -> verify\n 32  note              decision=retry reason=step_ok\n 33  phase_enter       -> plan\n 34  llm_request       deepseek-chat messages=8\n 35  llm_response      final tokens=193/10 text=mock: 审批通过后跑完剩余步骤，写文件只执行了一次。\n 36  phase_enter       -> verify\n 37  note              decision=done reason=None\n",
+      "stderr": ""
+    },
+    {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli inspect 0a7e0f55-d895-4589-90c5-022be373fc68 --json",
+      "returncode": 0,
+      "duration_s": 1.032,
+      "stdout": "{\n  \"task\": {\n    \"id\": \"0a7e0f55-d895-4589-90c5-022be373fc68\",\n    \"goal\": \"在人工批准后写一个演示文件，再用两步低风险工具收尾并给出结论\",\n    \"status\": \"succeeded\",\n    \"budget_tokens\": 20000,\n    \"created_at\": \"2026-11-27T10:13:25.708498+00:00\"\n  },\n  \"snapshot\": {\n    \"seq\": 35,\n    \"state\": {\n      \"state\": {\n        \"phase\": \"plan\",\n        \"status\": \"running\",\n        \"retries\": 0,\n        \"step_no\": 4,\n        \"tokens_in\": 579,\n        \"tokens_out\": 56,\n        \"tool_calls\": 3,\n        \"budget_tokens\": 20000\n      },\n      \"anchor\": \"plan_exit\"\n    }\n  },\n  \"events\": [\n    {\n      \"seq\": 1,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"plan\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.719052+00:00\"\n    },\n    {\n      \"seq\": 2,\n      \"kind\": \"llm_request\",\n      \"payload\": {\n        \"model\": \"deepseek-chat\",\n        \"params\": {\n          \"temperature\": 0.0\n        },\n        \"messages_len\": 2,\n        \"messages_ref\": \"019be5caee0661eeab6c22ec52fedd052e070e7bc907f7bbe93823b480538dc4\"\n      },\n      \"idem_key\": \"5b7970e61a31a1ee5cedcaaaa0851abc6f917736214b77153939204bb2e49074\",\n      \"created_at\": \"2026-11-27T10:13:25.745922+00:00\"\n    },\n    {\n      \"seq\": 3,\n      \"kind\": \"llm_response\",\n      \"payload\": {\n        \"text\": \"\",\n        \"tokens_in\": 86,\n        \"tool_args\": {\n          \"path\": \"approval-demo.txt\",\n          \"content\": \"approved by human\"\n        },\n        \"tool_name\": \"write_file\",\n        \"tokens_out\": 23,\n        \"stop_reason\": \"tool_call\",\n        \"response_ref\": \"a546c5c79618ab2cdb09ccb5497d116a149d80feb1c30de2218bc72763307f8e\"\n      },\n      \"idem_key\": \"5b7970e61a31a1ee5cedcaaaa0851abc6f917736214b77153939204bb2e49074\",\n      \"created_at\": \"2026-11-27T10:13:25.767122+00:00\"\n    },\n    {\n      \"seq\": 4,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"approve\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.787732+00:00\"\n    },\n    {\n      \"seq\": 5,\n      \"kind\": \"approval_request\",\n      \"payload\": {\n        \"args\": {\n          \"path\": \"approval-demo.txt\",\n          \"content\": \"approved by human\"\n        },\n        \"risk\": \"medium\",\n        \"tool\": \"write_file\",\n        \"expires_at\": \"2026-11-28T10:13:25.801738+00:00\",\n        \"approval_id\": \"932c5794-5d20-4aae-9d2f-1103426f706a\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:25.802678+00:00\"\n    },\n    {\n      \"seq\": 6,\n      \"kind\": \"approval_decision\",\n      \"payload\": {\n        \"risk\": \"medium\",\n        \"tool\": \"write_file\",\n        \"approved\": true,\n        \"decided_at\": \"2026-11-27T10:13:30.141960+00:00\",\n        \"decided_by\": \"m3-evidence\",\n        \"approval_id\": \"932c5794-5d20-4aae-9d2f-1103426f706a\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.276145+00:00\"\n    },\n    {\n      \"seq\": 7,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"act\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.295485+00:00\"\n    },\n    {\n      \"seq\": 8,\n      \"kind\": \"tool_call\",\n      \"payload\": {\n        \"args\": {\n          \"path\": \"approval-demo.txt\",\n          \"content\": \"approved by human\"\n        },\n        \"tool\": \"write_file\"\n      },\n      \"idem_key\": \"0729e4dbac1056129169dd538275e0925b53d6d9aebf4426977cad6e0fa7fae3\",\n      \"created_at\": \"2026-11-27T10:13:30.311259+00:00\"\n    },\n    {\n      \"seq\": 9,\n      \"kind\": \"tool_result\",\n      \"payload\": {\n        \"ok\": true,\n        \"tool\": \"write_file\",\n        \"result\": {\n          \"path\": \"approval-demo.txt\",\n          \"bytes\": 17\n        },\n        \"result_ref\": \"bfe16ba88802dd47690d3ed136379fd5a19ec51f9fce87deb890e857f11dc3f3\"\n      },\n      \"idem_key\": \"0729e4dbac1056129169dd538275e0925b53d6d9aebf4426977cad6e0fa7fae3\",\n      \"created_at\": \"2026-11-27T10:13:30.356699+00:00\"\n    },\n    {\n      \"seq\": 10,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"observe\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.372300+00:00\"\n    },\n    {\n      \"seq\": 11,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"verify\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.395081+00:00\"\n    },\n    {\n      \"seq\": 12,\n      \"kind\": \"note\",\n      \"payload\": {\n        \"tool\": \"write_file\",\n        \"reason\": \"step_ok\",\n        \"decision\": \"retry\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.413047+00:00\"\n    },\n    {\n      \"seq\": 13,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"plan\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.428026+00:00\"\n    },\n    {\n      \"seq\": 14,\n      \"kind\": \"llm_request\",\n      \"payload\": {\n        \"model\": \"deepseek-chat\",\n        \"params\": {\n          \"temperature\": 0.0\n        },\n        \"messages_len\": 4,\n        \"messages_ref\": \"793b350778a70202c037838ff636fd7d292031a59571612131ed2d61231e4890\"\n      },\n      \"idem_key\": \"75ebbac263d706bf099e8e6de34c6e045ad839e6c4bf90cdb39ea30475988f8b\",\n      \"created_at\": \"2026-11-27T10:13:30.449776+00:00\"\n    },\n    {\n      \"seq\": 15,\n      \"kind\": \"llm_response\",\n      \"payload\": {\n        \"text\": \"\",\n        \"tokens_in\": 133,\n        \"tool_args\": {\n          \"text\": \"approved-step-2\"\n        },\n        \"tool_name\": \"echo\",\n        \"tokens_out\": 13,\n        \"stop_reason\": \"tool_call\",\n        \"response_ref\": \"5583f1bf24b04a8b3882b21a1a6b5f799c3e339a1b3aad7477e50be341d0fd18\"\n      },\n      \"idem_key\": \"75ebbac263d706bf099e8e6de34c6e045ad839e6c4bf90cdb39ea30475988f8b\",\n      \"created_at\": \"2026-11-27T10:13:30.469944+00:00\"\n    },\n    {\n      \"seq\": 16,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"approve\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.493001+00:00\"\n    },\n    {\n      \"seq\": 17,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"act\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.509840+00:00\"\n    },\n    {\n      \"seq\": 18,\n      \"kind\": \"tool_call\",\n      \"payload\": {\n        \"args\": {\n          \"text\": \"approved-step-2\"\n        },\n        \"tool\": \"echo\"\n      },\n      \"idem_key\": \"ff62c185878fbc7a5233403937879169f9c19764a4a009d0ccee2a872b989f1d\",\n      \"created_at\": \"2026-11-27T10:13:30.526722+00:00\"\n    },\n    {\n      \"seq\": 19,\n      \"kind\": \"tool_result\",\n      \"payload\": {\n        \"ok\": true,\n        \"tool\": \"echo\",\n        \"result\": {\n          \"echo\": \"approved-step-2\"\n        },\n        \"result_ref\": \"9ae4839d4dcf528141b033de9d7d1bdbd78bbbdb23fc13a754192acf974fda65\"\n      },\n      \"idem_key\": \"ff62c185878fbc7a5233403937879169f9c19764a4a009d0ccee2a872b989f1d\",\n      \"created_at\": \"2026-11-27T10:13:30.563614+00:00\"\n    },\n    {\n      \"seq\": 20,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"observe\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.578170+00:00\"\n    },\n    {\n      \"seq\": 21,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"verify\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.601883+00:00\"\n    },\n    {\n      \"seq\": 22,\n      \"kind\": \"note\",\n      \"payload\": {\n        \"tool\": \"echo\",\n        \"reason\": \"step_ok\",\n        \"decision\": \"retry\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.617433+00:00\"\n    },\n    {\n      \"seq\": 23,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"plan\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.633136+00:00\"\n    },\n    {\n      \"seq\": 24,\n      \"kind\": \"llm_request\",\n      \"payload\": {\n        \"model\": \"deepseek-chat\",\n        \"params\": {\n          \"temperature\": 0.0\n        },\n        \"messages_len\": 6,\n        \"messages_ref\": \"0ccb0ec7c0a6e80a6eea4fd52c1f1291872545af8287ce02adf908ec82c1bd4c\"\n      },\n      \"idem_key\": \"2b2b491fb25bb6cc920c0ba5ec9bd2c008c40cc31cdf21113898842397c08af5\",\n      \"created_at\": \"2026-11-27T10:13:30.654124+00:00\"\n    },\n    {\n      \"seq\": 25,\n      \"kind\": \"llm_response\",\n      \"payload\": {\n        \"text\": \"\",\n        \"tokens_in\": 167,\n        \"tool_args\": {\n          \"a\": 1,\n          \"b\": 1\n        },\n        \"tool_name\": \"add\",\n        \"tokens_out\": 10,\n        \"stop_reason\": \"tool_call\",\n        \"response_ref\": \"c31018daf8d01bc84f609b37fb9352532db4517ba5a78af06311f51f9dcb71c1\"\n      },\n      \"idem_key\": \"2b2b491fb25bb6cc920c0ba5ec9bd2c008c40cc31cdf21113898842397c08af5\",\n      \"created_at\": \"2026-11-27T10:13:30.678003+00:00\"\n    },\n    {\n      \"seq\": 26,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"approve\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.702901+00:00\"\n    },\n    {\n      \"seq\": 27,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"act\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.718526+00:00\"\n    },\n    {\n      \"seq\": 28,\n      \"kind\": \"tool_call\",\n      \"payload\": {\n        \"args\": {\n          \"a\": 1,\n          \"b\": 1\n        },\n        \"tool\": \"add\"\n      },\n      \"idem_key\": \"ddd4d8bf4c5775c3efbf282e9a28ebcceb7b5aab4d4b5f20f0c523f612b07c6b\",\n      \"created_at\": \"2026-11-27T10:13:30.734156+00:00\"\n    },\n    {\n      \"seq\": 29,\n      \"kind\": \"tool_result\",\n      \"payload\": {\n        \"ok\": true,\n        \"tool\": \"add\",\n        \"result\": {\n          \"sum\": 2\n        },\n        \"result_ref\": \"d2ce9005e4e40df35dfce1b804f752bb78e6e4190397732cb926421d28eb7a83\"\n      },\n      \"idem_key\": \"ddd4d8bf4c5775c3efbf282e9a28ebcceb7b5aab4d4b5f20f0c523f612b07c6b\",\n      \"created_at\": \"2026-11-27T10:13:30.769857+00:00\"\n    },\n    {\n      \"seq\": 30,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"observe\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.785611+00:00\"\n    },\n    {\n      \"seq\": 31,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"verify\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.808921+00:00\"\n    },\n    {\n      \"seq\": 32,\n      \"kind\": \"note\",\n      \"payload\": {\n        \"tool\": \"add\",\n        \"reason\": \"step_ok\",\n        \"decision\": \"retry\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.825964+00:00\"\n    },\n    {\n      \"seq\": 33,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"plan\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.842582+00:00\"\n    },\n    {\n      \"seq\": 34,\n      \"kind\": \"llm_request\",\n      \"payload\": {\n        \"model\": \"deepseek-chat\",\n        \"params\": {\n          \"temperature\": 0.0\n        },\n        \"messages_len\": 8,\n        \"messages_ref\": \"faf7eb4306c2c5cd3c6a2546fedd2d4cb6dca91b59c5dad3d734fe2ad92c6599\"\n      },\n      \"idem_key\": \"54cef95d6d9a67193da41389e6b7ce9029186991b521501e76c57b3cbfc59476\",\n      \"created_at\": \"2026-11-27T10:13:30.866119+00:00\"\n    },\n    {\n      \"seq\": 35,\n      \"kind\": \"llm_response\",\n      \"payload\": {\n        \"text\": \"mock: 审批通过后跑完剩余步骤，写文件只执行了一次。\",\n        \"tokens_in\": 193,\n        \"tool_args\": {},\n        \"tool_name\": null,\n        \"tokens_out\": 10,\n        \"stop_reason\": \"final\",\n        \"response_ref\": \"73fdc79b2f825cce80654200def470e1c933e14138f53911d3ffd8f673c0effe\"\n      },\n      \"idem_key\": \"54cef95d6d9a67193da41389e6b7ce9029186991b521501e76c57b3cbfc59476\",\n      \"created_at\": \"2026-11-27T10:13:30.888046+00:00\"\n    },\n    {\n      \"seq\": 36,\n      \"kind\": \"phase_enter\",\n      \"payload\": {\n        \"phase\": \"verify\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.909106+00:00\"\n    },\n    {\n      \"seq\": 37,\n      \"kind\": \"note\",\n      \"payload\": {\n        \"answer\": \"mock: 审批通过后跑完剩余步骤，写文件只执行了一次。\",\n        \"decision\": \"done\"\n      },\n      \"idem_key\": null,\n      \"created_at\": \"2026-11-27T10:13:30.924488+00:00\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    }
+  ],
+  "gate": {
+    "status": "waiting_approval",
+    "events": 5,
+    "approvals": [
+      {
+        "id": "932c5794-5d20-4aae-9d2f-1103426f706a",
+        "seq": 5,
+        "tool": "write_file",
+        "args": {
+          "path": "approval-demo.txt",
+          "content": "approved by human"
+        },
+        "risk": "medium",
+        "status": "pending",
+        "decided_by": null,
+        "decided_at": null,
+        "expires_at": "2026-11-28T10:13:25.801738+00:00"
+      }
+    ],
+    "summary": {
+      "events": 5,
+      "seq_contiguous": true,
+      "kinds": {
+        "phase_enter": 2,
+        "llm_request": 1,
+        "llm_response": 1,
+        "approval_request": 1
+      },
+      "phases": [
+        "plan",
+        "approve"
+      ],
+      "approval_request_seqs": [
+        5
+      ],
+      "approval_decision_seqs": [],
+      "tool_call_seqs": [],
+      "all_tool_calls_after_decision": null
+    },
+    "written_file_before_approval": {
+      "path": "runs\\workspace\\approval-demo.txt",
+      "exists": false
+    }
+  },
+  "summary": {
+    "task_id": "0a7e0f55-d895-4589-90c5-022be373fc68",
+    "status": "succeeded",
+    "events": 37,
+    "seq_contiguous": true,
+    "kinds": {
+      "phase_enter": 17,
+      "llm_request": 4,
+      "llm_response": 4,
+      "approval_request": 1,
+      "approval_decision": 1,
+      "tool_call": 3,
+      "tool_result": 3,
+      "note": 4
+    },
+    "phases": [
+      "plan",
+      "approve",
+      "act",
+      "observe",
+      "verify",
+      "plan",
+      "approve",
+      "act",
+      "observe",
+      "verify",
+      "plan",
+      "approve",
+      "act",
+      "observe",
+      "verify",
+      "plan",
+      "verify"
+    ],
+    "approval_request_seqs": [
+      5
+    ],
+    "approval_decision_seqs": [
+      6
+    ],
+    "tool_call_seqs": [
+      8,
+      18,
+      28
+    ],
+    "all_tool_calls_after_decision": true,
+    "approvals": 1,
+    "approval_status": [
+      "approved"
+    ],
+    "approval_tool": [
+      "write_file"
+    ],
+    "approval_risk": [
+      "medium"
+    ],
+    "decided_by": [
+      "m3-evidence"
+    ],
+    "tool_calls": 3,
+    "tool_result_reused": [
+      false,
+      false,
+      false
+    ],
+    "written_file": {
+      "path": "runs\\workspace\\approval-demo.txt",
+      "exists": true,
+      "bytes": 17,
+      "mtime": "2026-11-27T10:13:30+00:00",
+      "content": "approved by human"
+    },
+    "sandbox_cases": [
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_断网_容器无法外连"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_只读挂载_workspace不可写"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_内存上限_大分配被OOM杀掉"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_越界写_etc_passwd被拒"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_正常代码可以执行"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_超时被杀且耗时接近预算"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_输出超过沙箱上限被标记truncated"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_select_sandbox_优先选择docker"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_在workspace内执行python"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_超时返回124"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[../../tmp/x.py-\\u7236\\u76ee\\u5f55]"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[/etc/passwd-\\u7edd\\u5bf9\\u8def\\u5f84]"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[C:\\\\Windows\\\\win.ini-\\u76d8\\u7b26]"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_拒绝越界路径参数[~/x.py-\\u5bb6\\u76ee\\u5f55]"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_只允许python解释器"
+      },
+      {
+        "verdict": "passed",
+        "test": "tests/test_sandbox.py::test_LocalSandbox_不继承宿主密钥"
+      }
+    ],
+    "sandbox_passed": 16,
+    "sandbox_failed": 0,
+    "subagent": {
+      "bad_summary": "InvalidSummary",
+      "bad_summary_message": "evidence：至少要 1 条（当前 0 条）",
+      "packed_tokens": 749,
+      "packed_chars": 2996,
+      "packed_evidence_count": 10,
+      "conclusion_chars_after": 903,
+      "conclusion_chars_before": 903,
+      "quote_chars_after": 0,
+      "quote_chars_before": 180
+    }
+  }
+}

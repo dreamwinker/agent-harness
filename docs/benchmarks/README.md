@@ -1,27 +1,29 @@
-# M1 证据目录
+# 验收证据目录
 
 这个目录里的每个数字都要满足一条规矩：**能从仓库里重跑出来**。
-README 或简历里写"35 条事件""128 个测试通过"，就必须能在这里找到对应的
+README 或简历里写"35 条事件""230 个测试通过"，就必须能在这里找到对应的
 命令、提交号和原始输出。
 
 ## 文件约定
 
 | 路径 | 内容 |
 |---|---|
-| `raw/<sha>-<utc>.json` | `scripts/m1_evidence.py` 的原始输出：每条命令的 stdout/stderr/耗时、环境版本（Python/平台/`select version()`）、从 `inspect --json` 提取的汇总、覆盖率 |
-| `m1-run.md` | 人读的验收记录，所有数字引用上面的 raw 文件 |
+| `raw/<sha>-<utc>.json` | `scripts/m{1,2,3}_evidence.py` 的原始输出：每条命令的 stdout/stderr/耗时、环境版本、从 `inspect --json` 提取的汇总 |
+| `m1-run.md` / `m2-run.md` / `m3-run.md` | 人读的验收记录，所有数字引用上面的 raw 文件 |
 
 ## 重新生成
 
 ```bash
 pip install -e ".[dev]"
-docker compose up -d db                     # 等 docker compose ps 显示 healthy
-python scripts/m1_evidence.py               # 全绿才落盘，任一步失败则退出码 1
+docker compose down -v && docker compose up -d db   # 空库 + 等 docker compose ps 显示 healthy
+python scripts/m1_evidence.py                       # 全绿才落盘，任一步失败则退出码 1
+python scripts/m2_evidence.py
+python scripts/m3_evidence.py
 ```
 
-脚本依次跑：`python -m harness.db migrate` → `pytest -q` → `pytest --cov=harness --cov-branch`
-→ `harness run evals/tasks/task-001.yaml --provider mock` → `harness inspect <id>` →
-`harness inspect <id> --json`。
+四份脚本各自对应一个里程碑；m1 还会跑一遍 `pytest --cov=harness --cov-branch` 取覆盖率。
+**换里程碑重新生成前必须 `down -v`**，否则 migrate 那一步不是"空库首次应用"，
+这份证据的语义就和文档对不上了。
 
 两条刻意的规矩：
 
