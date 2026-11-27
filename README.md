@@ -2,9 +2,12 @@
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
-> 当前状态：**M1、M2、M3 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
+> 当前状态：**M1–M4 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
 > M2（崩溃恢复）见 [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md)，
 > M3（审批闸门 + 容器沙箱 + 子 Agent 摘要）见 [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md)，
+> M4（真实模型评测 + 故障注入 + Prefix Cache + LangGraph 对照组）见
+> [`docs/benchmarks/m4-run.md`](docs/benchmarks/m4-run.md) 与
+> [`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md)，
 > 原始输出在 `docs/benchmarks/raw/` 下。
 > 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
 
@@ -96,7 +99,7 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 | M1 ✅ | `harness run` 跑完多步任务，事件流五段齐全 | [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md) |
 | M2 ✅ | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md) |
 | M3 ✅ | 中风险工具停在 `waiting_approval`，`approve --yes` 后同一任务续跑；容器断网/只读/内存/越界四条 | [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md) |
-| M4 | 120 条任务集跑 3 次出成功率±标准差；Prefix Cache 开/关对比 | `docs/benchmarks/m4-*.md` |
+| M4 ✅ | 真实 `deepseek-chat` 跑 8 条任务 × 3 轮：成功率 ± 标准差、token、TTFT、P95；三类故障各 20/20 被正确判失败；Prefix Cache 开/关；LangGraph 对照组 | [`docs/benchmarks/m4-run.md`](docs/benchmarks/m4-run.md)、[`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md) |
 
 ## 已知限制（刻意没做）
 
@@ -108,7 +111,12 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
   威胁模型与不做清单见 [`docs/05-M3-隔离与威胁模型.md`](docs/05-M3-隔离与威胁模型.md)。
 - 沙箱退出码/超时在 Windows 上有平台特异性（`docker kill` 兜底、124 表示超时），
   这些行为只在 Windows 10 + Docker Desktop 29.9.3 上实测过。
-- `deepseek` provider 在 M1 只是显式拒绝（`build_provider` 抛 `ProviderError`）：没验证过的能力不写进 README。
+- **评估任务只有 8 条，且都是确定性工具调用**：成功率 100% 说明"流水线在真实 API 上不崩"，
+  不说明模型能力强；120 条那种规模没做，也不打算用合成任务凑数。见 `m4-run.md` 的"泼冷水"段。
+- **Prefix Cache 只测到"省钱"没测到"提速"**：命中率能压到 0 也能回到 64%，但 TTFT 在 ±7 ms 噪声里
+  看不出差别；大上下文（20k+ token）场景没有测，结论不能外推。
+- `deepseek` provider 只支持 `chat/completions` 的流式文本 + function calling：
+  没有 tool_choice 强制、没有并行工具调用的多轮合并、没有 JSON mode；这些没验证过的能力不写进 README。
 
 ## 目录
 
@@ -117,11 +125,19 @@ src/harness/
   fsm.py       纯函数状态机（零 IO，100% 分支覆盖）
   store.py     events/snapshots 读写 + seq 分配
   artifacts.py 内容寻址缓存（canonical json → sha256）
-  runtime.py   五段循环调度
-  cli.py       init/run/inspect/...
+  runtime.py   五段循环调度（run / resume）
+  replay.py    重放：seq 连续性、幂等键、快照比对
+  sandbox.py   容器隔离（DockerSandbox / LocalSandbox）
+  subagent.py  子 Agent 摘要闸门（≤800 token，必须带证据）
+  eval.py      评测口径：成功率±标准差、token、TTFT、P95
+  faults.py    故障注入（只换传输层，解析路径不变）
+  cli.py       init/run/resume/approve/inspect/pending/eval
   llm/mock.py  确定性 mock provider（测试与 CI 唯一允许的来源）
+  llm/deepseek.py  OpenAI 兼容流式客户端（真实模型）
 docs/          立项、需求、架构、benchmarks
-evals/tasks/   任务集 YAML
+evals/tasks/   端到端任务 YAML（含审批、恢复）
+evals/eval/    评测任务集（8 条确定性任务）
+scripts/       验收证据脚本（m1/m2/m3/m4）、对照组、探针
 tests/         pytest
 ```
 

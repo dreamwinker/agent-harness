@@ -1,0 +1,1930 @@
+{
+  "generated_at": "2026-11-27T11:01:44+00:00",
+  "git": {
+    "sha": "2d194de",
+    "commit_date": "2026-11-27T18:55:33+08:00",
+    "dirty": false,
+    "commit_count": 38
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "model": "deepseek-chat"
+  },
+  "repeat": 3,
+  "fault_cases": 20,
+  "steps": {
+    "migrate": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.db migrate",
+      "returncode": 0,
+      "duration_s": 0.894,
+      "stdout": "applied: 0001_init.sql, 0002_tasks_spec.sql\n",
+      "stderr": ""
+    },
+    "pytest": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m pytest -q",
+      "returncode": 0,
+      "duration_s": 50.149,
+      "stdout": "........................................................................ [ 29%]\n........................................................................ [ 59%]\n........................................................................ [ 88%]\n...........................                                              [100%]\n243 passed in 47.34s\n",
+      "stderr": ""
+    },
+    "eval": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe -m harness.cli eval --set evals/eval --repeat 3 --provider deepseek --json D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\eval.json",
+      "returncode": 0,
+      "duration_s": 70.274,
+      "stdout": "任务集: evals\\eval  任务数: 8  重复: 3  模型: deepseek\n任务        成功   次数  tokens/次  TTFT(ms)  P95(s)\n--------  ---  --  --------  --------  ------\neval-001  3/3  3   1791      441       2.72  \neval-002  3/3  3   1880      449       2.73  \neval-003  3/3  3   2584      412       3.82  \neval-004  3/3  3   1109      471       1.87  \neval-005  3/3  3   1708      451       2.62  \neval-006  3/3  3   2473      419       3.61  \neval-007  3/3  3   1874      512       3.43  \neval-008  3/3  3   2691      475       3.95  \n\n成功率 100.0% ± 0.0%（3 轮；样本标准差）\ntoken 合计: 48329  墙钟: 69.2s\nTTFT 均值: 451 ms\n原始数字已写入: D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\eval.json\n",
+      "stderr": " \"event\", \"level\": \"info\", \"task_id\": \"afdba504-4e69-479c-a4ab-420a4157dc6a\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"afdba504-4e69-479c-a4ab-420a4157dc6a\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"afdba504-4e69-479c-a4ab-420a4157dc6a\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"spec\": \"eval-004\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b61c5577-74cb-4a9b-80ad-f9ffaaaab76b\", \"seq\": 15, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"spec\": \"eval-005\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"046fb97d-837b-49cb-b1ec-35f639250953\", \"seq\": 25, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"spec\": \"eval-006\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 25, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 26, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 27, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 28, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 29, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 30, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 31, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 32, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b99b41e4-4057-4bf0-8ae5-eb0d37558d5a\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"spec\": \"eval-007\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"10715214-93b7-4a95-9944-e539b4e134b9\", \"seq\": 25, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"spec\": \"eval-008\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 25, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 26, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 27, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 28, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 29, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 30, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 31, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 32, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5bbb6221-dc53-468d-922d-ebd533c1dc0f\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n"
+    },
+    "faults": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe scripts/m4_faults.py --repeat 20 --out D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\faults.json",
+      "returncode": 0,
+      "duration_s": 11.874,
+      "stdout": "http_500       20/20  ['DeepSeekError']\nbad_json       20/20  ['DeepSeekError']\ntool_timeout   20/20  ['ToolFailed']\n写入: D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\faults.json\n",
+      "stderr": "id\": \"e1ffd9b3-1e02-48ef-a080-b2d14fa9106d\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"spec\": \"fault-tool_timeout-03\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"37bbaef0-9e42-4d54-8e30-c324ac3af93e\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"spec\": \"fault-tool_timeout-04\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"02dbd733-f8b9-498e-ab47-660b3611e0a2\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"spec\": \"fault-tool_timeout-05\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c4c43904-e89c-449e-9492-0538940acc3e\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"spec\": \"fault-tool_timeout-06\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e229bdde-490a-4bbd-ae07-190de43fce7b\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"spec\": \"fault-tool_timeout-07\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b98e07cb-81f4-44e7-bd33-51430c3344c3\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"spec\": \"fault-tool_timeout-08\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"65b847ce-2e49-48c5-8fb6-5ec618347975\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"spec\": \"fault-tool_timeout-09\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"52d9eccc-0150-4c42-9d66-96b6993c2cc2\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"spec\": \"fault-tool_timeout-10\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"b6c7a73b-56e7-4d4d-bd35-c4016628fc49\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"spec\": \"fault-tool_timeout-11\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"511b7a8a-d5cf-424a-bc19-2948541c1035\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"spec\": \"fault-tool_timeout-12\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"45cb00e6-4454-44eb-ad04-3d5494f017dc\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"spec\": \"fault-tool_timeout-13\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"18a973ea-aa68-4170-b3c6-de55517587fb\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"spec\": \"fault-tool_timeout-14\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"0674a54c-e84f-43df-b68f-6e0df3e54452\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"spec\": \"fault-tool_timeout-15\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"3af4896f-b895-4ef6-b31c-6d42634adcb4\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"spec\": \"fault-tool_timeout-16\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"c3176f69-64a1-4977-ad15-e920a8d7abfe\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"spec\": \"fault-tool_timeout-17\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"751ca784-906a-4317-855c-0135714f2e3e\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"spec\": \"fault-tool_timeout-18\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"248a31e4-cc48-41ed-9fdb-12108e550d47\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"spec\": \"fault-tool_timeout-19\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"05573fac-32bb-4fea-bd12-ded34820950f\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"spec\": \"fault-tool_timeout-20\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"bdd6d2d7-8dc1-44ec-bd83-95e8435c791f\", \"seq\": 7, \"kind\": \"error\", \"status\": \"failed\"}\n"
+    },
+    "prefix": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe scripts/m4_prefix_cache.py --repeat 3 --out D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\prefix.json",
+      "returncode": 0,
+      "duration_s": 141.921,
+      "stdout": "on   runs=24 命中率=64.35% 命中token=28020/43545 TTFT=460.5ms\noff  runs=24 命中率=0.00% 命中token=0/45478 TTFT=467.5ms\n写入: D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\prefix.json\n",
+      "stderr": " \"event\", \"level\": \"info\", \"task_id\": \"13835b38-e1b3-4abb-9098-b83a5cf16170\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"13835b38-e1b3-4abb-9098-b83a5cf16170\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"13835b38-e1b3-4abb-9098-b83a5cf16170\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"spec\": \"eval-004\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"5b513d55-d647-4707-9ec7-f7e00402d8c8\", \"seq\": 15, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"spec\": \"eval-005\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"89239b05-cde9-4341-a0c2-d09bce43441e\", \"seq\": 25, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"spec\": \"eval-006\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 25, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 26, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 27, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 28, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 29, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 30, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 31, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 32, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"9836e45b-b216-43da-b2a8-20ccbf223815\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"spec\": \"eval-007\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"e3a0f832-0028-4811-b463-4cfeece165e5\", \"seq\": 25, \"kind\": \"note\", \"status\": \"succeeded\"}\n{\"event\": \"task.created\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"spec\": \"eval-008\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 1, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 2, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 3, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 4, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 5, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 6, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 7, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 8, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 9, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 10, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 11, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 12, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 13, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 14, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 15, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 16, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 17, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 18, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 19, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 20, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 21, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 22, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 23, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 24, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 25, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 26, \"kind\": \"tool_call\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 27, \"kind\": \"tool_result\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 28, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 29, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 30, \"kind\": \"note\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 31, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 32, \"kind\": \"llm_request\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 33, \"kind\": \"llm_response\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 34, \"kind\": \"phase_enter\", \"status\": \"running\"}\n{\"event\": \"event\", \"level\": \"info\", \"task_id\": \"af9f6f02-65c8-4985-baf7-bfbaa60114a2\", \"seq\": 35, \"kind\": \"note\", \"status\": \"succeeded\"}\n"
+    },
+    "langgraph": {
+      "cmd": "D:\\AIpd\\.venv312\\Scripts\\python.exe scripts/langgraph_baseline.py --repeat 3 --out D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\langgraph.json",
+      "returncode": 0,
+      "duration_s": 63.07,
+      "stdout": "langgraph 成功率=100.00% token/次=1859 TTFT=601.5ms 墙钟=61.95s\n写入: D:\\AIpd\\agent-harness\\docs\\benchmarks\\raw\\.m4-tmp-2d194de\\langgraph.json\n",
+      "stderr": "D:\\AIpd\\.venv312\\Lib\\site-packages\\langgraph\\checkpoint\\base\\__init__.py:18: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.\n  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer\n"
+    }
+  },
+  "eval": {
+    "generated_at": "2026-11-27T10:58:07+00:00",
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "task_set": "evals\\eval",
+    "repeat": 3,
+    "success_rate": 1.0,
+    "success_rate_stddev": 0.0,
+    "per_repeat_rates": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tokens_total": 48329,
+    "ttft_mean_ms": 450.9230769230769,
+    "duration_p95_s": 3.84,
+    "wall_s": 69.165,
+    "tasks": [
+      {
+        "spec_id": "eval-001",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 1791.0,
+        "ttft_mean_ms": 441.44444444444446,
+        "duration_p95_s": 2.716
+      },
+      {
+        "spec_id": "eval-002",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 1880.0,
+        "ttft_mean_ms": 448.77777777777777,
+        "duration_p95_s": 2.728
+      },
+      {
+        "spec_id": "eval-003",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 2584.0,
+        "ttft_mean_ms": 411.5833333333333,
+        "duration_p95_s": 3.817
+      },
+      {
+        "spec_id": "eval-004",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 1108.7,
+        "ttft_mean_ms": 471.1666666666667,
+        "duration_p95_s": 1.871
+      },
+      {
+        "spec_id": "eval-005",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 1707.7,
+        "ttft_mean_ms": 451.0,
+        "duration_p95_s": 2.621
+      },
+      {
+        "spec_id": "eval-006",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 2473.3,
+        "ttft_mean_ms": 418.8333333333333,
+        "duration_p95_s": 3.614
+      },
+      {
+        "spec_id": "eval-007",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 1874.0,
+        "ttft_mean_ms": 512.1111111111111,
+        "duration_p95_s": 3.427
+      },
+      {
+        "spec_id": "eval-008",
+        "runs": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "tokens_mean": 2691.0,
+        "ttft_mean_ms": 475.0,
+        "duration_p95_s": 3.946
+      }
+    ],
+    "runs": [
+      {
+        "spec_id": "eval-001",
+        "task_id": "165b1af1-e988-4eb5-acc5-89fa3f119535",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.76,
+        "tokens_in": 1656,
+        "tokens_out": 135,
+        "tokens": 1791,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          831,
+          290,
+          423
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-002",
+        "task_id": "79781c07-386a-4dc1-a88f-d409615922d7",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.392,
+        "tokens_in": 1674,
+        "tokens_out": 209,
+        "tokens": 1883,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          423,
+          348,
+          337
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-003",
+        "task_id": "ecd3f950-c13a-4dfe-a1eb-2cfaa9aff557",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.864,
+        "tokens_in": 2334,
+        "tokens_out": 251,
+        "tokens": 2585,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          698,
+          440,
+          286,
+          519
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      },
+      {
+        "spec_id": "eval-004",
+        "task_id": "b1791759-362b-4319-abcb-0161456cb4dd",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 1.895,
+        "tokens_in": 1005,
+        "tokens_out": 109,
+        "tokens": 1114,
+        "steps": 2,
+        "tool_calls": 1,
+        "events": 15,
+        "ttft_ms": [
+          808,
+          282
+        ],
+        "cache_hit_tokens": 640,
+        "error": null
+      },
+      {
+        "spec_id": "eval-005",
+        "task_id": "df5319ae-11b2-4daa-aa8c-b64e71d246fb",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.625,
+        "tokens_in": 1598,
+        "tokens_out": 110,
+        "tokens": 1708,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          507,
+          514,
+          350
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-006",
+        "task_id": "7befc61c-a868-41a3-8c0d-5093bac9c116",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.619,
+        "tokens_in": 2194,
+        "tokens_out": 277,
+        "tokens": 2471,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          434,
+          494,
+          415,
+          296
+        ],
+        "cache_hit_tokens": 1532,
+        "error": null
+      },
+      {
+        "spec_id": "eval-007",
+        "task_id": "21dc99ee-3190-4706-8797-d236d8b41522",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.79,
+        "tokens_in": 1644,
+        "tokens_out": 231,
+        "tokens": 1875,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          401,
+          654,
+          315
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-008",
+        "task_id": "ec982cd9-0c38-444b-8762-7bc85e078462",
+        "repeat": 0,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.973,
+        "tokens_in": 2410,
+        "tokens_out": 294,
+        "tokens": 2704,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          632,
+          707,
+          276,
+          401
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      },
+      {
+        "spec_id": "eval-001",
+        "task_id": "ebfd954b-1937-46cd-bf64-c16ae3d60e6a",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.258,
+        "tokens_in": 1656,
+        "tokens_out": 135,
+        "tokens": 1791,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          411,
+          559,
+          250
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-002",
+        "task_id": "4289891a-a47d-4ff4-ae7f-67c067a5a628",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.735,
+        "tokens_in": 1674,
+        "tokens_out": 207,
+        "tokens": 1881,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          556,
+          466,
+          511
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-003",
+        "task_id": "2dd64950-e73f-4af2-8926-85a50d32c55e",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.152,
+        "tokens_in": 2334,
+        "tokens_out": 243,
+        "tokens": 2577,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          396,
+          245,
+          466,
+          280
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      },
+      {
+        "spec_id": "eval-004",
+        "task_id": "1cd37111-6dbf-4699-a406-5f3d0eb89011",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 1.576,
+        "tokens_in": 1005,
+        "tokens_out": 104,
+        "tokens": 1109,
+        "steps": 2,
+        "tool_calls": 1,
+        "events": 15,
+        "ttft_ms": [
+          383,
+          397
+        ],
+        "cache_hit_tokens": 640,
+        "error": null
+      },
+      {
+        "spec_id": "eval-005",
+        "task_id": "8fdab85b-65bd-47d6-b3ac-a73cec4304ab",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.556,
+        "tokens_in": 1598,
+        "tokens_out": 109,
+        "tokens": 1707,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          748,
+          322,
+          317
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-006",
+        "task_id": "9fdd2e2d-e54a-41e7-a969-17118170e7e8",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.561,
+        "tokens_in": 2194,
+        "tokens_out": 283,
+        "tokens": 2477,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          521,
+          300,
+          229,
+          600
+        ],
+        "cache_hit_tokens": 1532,
+        "error": null
+      },
+      {
+        "spec_id": "eval-007",
+        "task_id": "9d0576f9-992b-4ed2-a561-5e28da844098",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.498,
+        "tokens_in": 1644,
+        "tokens_out": 228,
+        "tokens": 1872,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          657,
+          680,
+          740
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-008",
+        "task_id": "aa14a4e7-f8ad-4880-82b4-daec23ecd24f",
+        "repeat": 1,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.706,
+        "tokens_in": 2410,
+        "tokens_out": 281,
+        "tokens": 2691,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          362,
+          540,
+          847,
+          279
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      },
+      {
+        "spec_id": "eval-001",
+        "task_id": "0b7f1116-6118-4e7c-88bf-0a49d672c480",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.32,
+        "tokens_in": 1656,
+        "tokens_out": 135,
+        "tokens": 1791,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          360,
+          410,
+          439
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-002",
+        "task_id": "b547a9af-9bfa-4c44-849b-c228750147a8",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.663,
+        "tokens_in": 1674,
+        "tokens_out": 202,
+        "tokens": 1876,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          565,
+          269,
+          564
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-003",
+        "task_id": "afdba504-4e69-479c-a4ab-420a4157dc6a",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.401,
+        "tokens_in": 2334,
+        "tokens_out": 256,
+        "tokens": 2590,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          466,
+          409,
+          394,
+          340
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      },
+      {
+        "spec_id": "eval-004",
+        "task_id": "b61c5577-74cb-4a9b-80ad-f9ffaaaab76b",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 1.652,
+        "tokens_in": 1005,
+        "tokens_out": 98,
+        "tokens": 1103,
+        "steps": 2,
+        "tool_calls": 1,
+        "events": 15,
+        "ttft_ms": [
+          555,
+          402
+        ],
+        "cache_hit_tokens": 640,
+        "error": null
+      },
+      {
+        "spec_id": "eval-005",
+        "task_id": "046fb97d-837b-49cb-b1ec-35f639250953",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.58,
+        "tokens_in": 1598,
+        "tokens_out": 110,
+        "tokens": 1708,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          493,
+          290,
+          518
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-006",
+        "task_id": "b99b41e4-4057-4bf0-8ae5-eb0d37558d5a",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.427,
+        "tokens_in": 2194,
+        "tokens_out": 278,
+        "tokens": 2472,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          568,
+          334,
+          334,
+          501
+        ],
+        "cache_hit_tokens": 1532,
+        "error": null
+      },
+      {
+        "spec_id": "eval-007",
+        "task_id": "10715214-93b7-4a95-9944-e539b4e134b9",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 2.461,
+        "tokens_in": 1644,
+        "tokens_out": 231,
+        "tokens": 1875,
+        "steps": 3,
+        "tool_calls": 2,
+        "events": 25,
+        "ttft_ms": [
+          452,
+          318,
+          392
+        ],
+        "cache_hit_tokens": 1024,
+        "error": null
+      },
+      {
+        "spec_id": "eval-008",
+        "task_id": "5bbb6221-dc53-468d-922d-ebd533c1dc0f",
+        "repeat": 2,
+        "success": true,
+        "status": "succeeded",
+        "duration_s": 3.621,
+        "tokens_in": 2410,
+        "tokens_out": 268,
+        "tokens": 2678,
+        "steps": 4,
+        "tool_calls": 3,
+        "events": 35,
+        "ttft_ms": [
+          330,
+          435,
+          352,
+          539
+        ],
+        "cache_hit_tokens": 1536,
+        "error": null
+      }
+    ]
+  },
+  "faults": {
+    "generated_at": "2026-11-27T10:58:19+00:00",
+    "git": {
+      "sha": "2d194de",
+      "commit_date": "2026-11-27T18:55:33+08:00",
+      "dirty": true
+    },
+    "env": {
+      "python": "3.12.14",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "database_url": "postgresql://harness:harness@127.0.0.1:5433/harness"
+    },
+    "repeat": 20,
+    "summary": {
+      "http_500": {
+        "cases": 20,
+        "handled": 20,
+        "rate": 1.0,
+        "error_types": [
+          "DeepSeekError"
+        ]
+      },
+      "bad_json": {
+        "cases": 20,
+        "handled": 20,
+        "rate": 1.0,
+        "error_types": [
+          "DeepSeekError"
+        ]
+      },
+      "tool_timeout": {
+        "cases": 20,
+        "handled": 20,
+        "rate": 1.0,
+        "error_types": [
+          "ToolFailed"
+        ]
+      }
+    },
+    "cases": {
+      "http_500": [
+        {
+          "index": 1,
+          "task_id": "82efdaa3-7c05-491b-bedb-cc9129f10afe",
+          "status": "failed",
+          "duration_s": 0.068,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 2,
+          "task_id": "17a7a0ae-c34d-41a5-ae2f-3460d2eb8bcf",
+          "status": "failed",
+          "duration_s": 0.066,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 3,
+          "task_id": "e5be0e0c-dad9-4b5c-aa25-4612e4f58ebc",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 4,
+          "task_id": "302c0728-3b8b-4491-a4c9-93a74af0e481",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 5,
+          "task_id": "29b8716b-ab38-4353-8d46-4735c376cfab",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 6,
+          "task_id": "77fbde91-fc6d-46dc-ab5f-e91c5ad0237d",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 7,
+          "task_id": "8928c433-e5ab-41cc-bae7-47a1544bf07c",
+          "status": "failed",
+          "duration_s": 0.056,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 8,
+          "task_id": "d9d25f90-9812-4d7e-b69a-8c2b09f888d9",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 9,
+          "task_id": "a532be98-1319-4d67-9af8-11489499c248",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 10,
+          "task_id": "1c8b1669-8997-4ba7-9759-1719e8e5ac8d",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 11,
+          "task_id": "41dd0510-1508-4ac3-9a53-a156435524a0",
+          "status": "failed",
+          "duration_s": 0.056,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 12,
+          "task_id": "fadc6f6a-f085-4c98-8351-c6f06ce0670d",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 13,
+          "task_id": "2fbdf892-1dc9-4895-adf3-82ccdb50293e",
+          "status": "failed",
+          "duration_s": 0.057,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 14,
+          "task_id": "c2779edb-2a06-4fb4-baa1-e392bfc3151b",
+          "status": "failed",
+          "duration_s": 0.062,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 15,
+          "task_id": "bd7aa7b2-aa7b-47c6-bd2d-95f7f959ebc9",
+          "status": "failed",
+          "duration_s": 0.06,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 16,
+          "task_id": "ff7a7219-96b8-4fcd-8482-70ee6dcfe56f",
+          "status": "failed",
+          "duration_s": 0.062,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 17,
+          "task_id": "da9f91b1-7949-4dc8-9987-329195969c7e",
+          "status": "failed",
+          "duration_s": 0.061,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 18,
+          "task_id": "e54f702f-1dc0-4b7a-a7ff-45e996ec9453",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 19,
+          "task_id": "3e14710f-87ae-4af7-b8b3-5bf2f3e48bb8",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 20,
+          "task_id": "6954ea2b-8746-4961-b9db-c79fd5f521fd",
+          "status": "failed",
+          "duration_s": 0.063,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+          "has_tool_result": false,
+          "handled": true
+        }
+      ],
+      "bad_json": [
+        {
+          "index": 1,
+          "task_id": "35cc5784-e55e-465e-b441-f42066b5c208",
+          "status": "failed",
+          "duration_s": 0.063,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 2,
+          "task_id": "53d3fc82-01bd-4ca1-a53a-c18ada7dab82",
+          "status": "failed",
+          "duration_s": 0.057,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 3,
+          "task_id": "e3ca68bf-9ac7-496f-8635-5b918fbb58d0",
+          "status": "failed",
+          "duration_s": 0.064,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 4,
+          "task_id": "dfa317b5-887a-45c2-a7af-8b61fb002199",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 5,
+          "task_id": "cc93d37f-23c8-4de3-aa7f-c39933e4eacc",
+          "status": "failed",
+          "duration_s": 0.064,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 6,
+          "task_id": "229d26fa-80eb-4cf8-871f-b9fc24e7d692",
+          "status": "failed",
+          "duration_s": 0.057,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 7,
+          "task_id": "098d5cba-1a70-4e8a-a219-362a792128a0",
+          "status": "failed",
+          "duration_s": 0.064,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 8,
+          "task_id": "09c9bcf6-71de-4d9d-a511-9a53d6ff2e62",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 9,
+          "task_id": "35c69dc1-cf39-4938-bae7-86cbbdf8ce20",
+          "status": "failed",
+          "duration_s": 0.062,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 10,
+          "task_id": "aa5a03f1-410e-4f29-8bb6-20085e980ae7",
+          "status": "failed",
+          "duration_s": 0.056,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 11,
+          "task_id": "f72d0836-8863-45e4-ab40-eab24bf075f9",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 12,
+          "task_id": "7bc9951f-e83c-4fe8-bcd4-2c2d47dd09f3",
+          "status": "failed",
+          "duration_s": 0.062,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 13,
+          "task_id": "e4c75977-99c2-45ac-9d16-a621b2ab19d5",
+          "status": "failed",
+          "duration_s": 0.063,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 14,
+          "task_id": "1fa0cf09-04a0-4149-943e-eabf90e7db9d",
+          "status": "failed",
+          "duration_s": 0.064,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 15,
+          "task_id": "88740512-198d-40cf-88e1-2f894f7367a7",
+          "status": "failed",
+          "duration_s": 0.059,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 16,
+          "task_id": "d7d82730-0e05-4a6d-83df-bf65132bc189",
+          "status": "failed",
+          "duration_s": 0.061,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 17,
+          "task_id": "d2676d07-fcad-41a0-84c7-160b6e8f161e",
+          "status": "failed",
+          "duration_s": 0.057,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 18,
+          "task_id": "6e7022dc-396b-4105-81e5-a54600c9aec2",
+          "status": "failed",
+          "duration_s": 0.058,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 19,
+          "task_id": "6fb7d994-f88a-4dd1-8e1b-b8e60b5b16b5",
+          "status": "failed",
+          "duration_s": 0.061,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 20,
+          "task_id": "c45cb2df-2acf-40f8-a538-e478f1b83d00",
+          "status": "failed",
+          "duration_s": 0.073,
+          "events": 3,
+          "error_type": "DeepSeekError",
+          "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+          "has_tool_result": false,
+          "handled": true
+        }
+      ],
+      "tool_timeout": [
+        {
+          "index": 1,
+          "task_id": "df4fc0b0-42fd-4408-8f21-1d8001bc53d2",
+          "status": "failed",
+          "duration_s": 0.299,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 2,
+          "task_id": "e1ffd9b3-1e02-48ef-a080-b2d14fa9106d",
+          "status": "failed",
+          "duration_s": 0.319,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 3,
+          "task_id": "37bbaef0-9e42-4d54-8e30-c324ac3af93e",
+          "status": "failed",
+          "duration_s": 0.246,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 4,
+          "task_id": "02dbd733-f8b9-498e-ab47-660b3611e0a2",
+          "status": "failed",
+          "duration_s": 0.268,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 5,
+          "task_id": "c4c43904-e89c-449e-9492-0538940acc3e",
+          "status": "failed",
+          "duration_s": 0.258,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 6,
+          "task_id": "e229bdde-490a-4bbd-ae07-190de43fce7b",
+          "status": "failed",
+          "duration_s": 0.267,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 7,
+          "task_id": "b98e07cb-81f4-44e7-bd33-51430c3344c3",
+          "status": "failed",
+          "duration_s": 0.252,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 8,
+          "task_id": "65b847ce-2e49-48c5-8fb6-5ec618347975",
+          "status": "failed",
+          "duration_s": 0.271,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 9,
+          "task_id": "52d9eccc-0150-4c42-9d66-96b6993c2cc2",
+          "status": "failed",
+          "duration_s": 0.246,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 10,
+          "task_id": "b6c7a73b-56e7-4d4d-bd35-c4016628fc49",
+          "status": "failed",
+          "duration_s": 0.268,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 11,
+          "task_id": "511b7a8a-d5cf-424a-bc19-2948541c1035",
+          "status": "failed",
+          "duration_s": 0.265,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 12,
+          "task_id": "45cb00e6-4454-44eb-ad04-3d5494f017dc",
+          "status": "failed",
+          "duration_s": 0.262,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 13,
+          "task_id": "18a973ea-aa68-4170-b3c6-de55517587fb",
+          "status": "failed",
+          "duration_s": 0.274,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 14,
+          "task_id": "0674a54c-e84f-43df-b68f-6e0df3e54452",
+          "status": "failed",
+          "duration_s": 0.257,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 15,
+          "task_id": "3af4896f-b895-4ef6-b31c-6d42634adcb4",
+          "status": "failed",
+          "duration_s": 0.288,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 16,
+          "task_id": "c3176f69-64a1-4977-ad15-e920a8d7abfe",
+          "status": "failed",
+          "duration_s": 0.298,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 17,
+          "task_id": "751ca784-906a-4317-855c-0135714f2e3e",
+          "status": "failed",
+          "duration_s": 0.258,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 18,
+          "task_id": "248a31e4-cc48-41ed-9fdb-12108e550d47",
+          "status": "failed",
+          "duration_s": 0.263,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 19,
+          "task_id": "05573fac-32bb-4fea-bd12-ded34820950f",
+          "status": "failed",
+          "duration_s": 0.27,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        },
+        {
+          "index": 20,
+          "task_id": "bdd6d2d7-8dc1-44ec-bd83-95e8435c791f",
+          "status": "failed",
+          "duration_s": 0.264,
+          "events": 7,
+          "error_type": "ToolFailed",
+          "error_message": "工具 slow_echo 超过 0.10s 未返回",
+          "has_tool_result": false,
+          "handled": true
+        }
+      ]
+    }
+  },
+  "prefix_cache": {
+    "generated_at": "2026-11-27T11:00:41+00:00",
+    "git": {
+      "sha": "2d194de",
+      "commit_date": "2026-11-27T18:55:33+08:00",
+      "dirty": true
+    },
+    "env": {
+      "python": "3.12.14",
+      "platform": "Windows-10-10.0.19045-SP0"
+    },
+    "model": "deepseek-chat",
+    "task_set": "evals\\eval",
+    "repeat": 3,
+    "arms": [
+      {
+        "arm": "on",
+        "runs": 24,
+        "success_rate": 1.0,
+        "tokens_in": 43545,
+        "cache_hit_tokens": 28020,
+        "cache_hit_rate": 0.6435,
+        "ttft_mean_ms": 460.5,
+        "wall_s": 68.87,
+        "per_run_cache_hits": [
+          1024,
+          1024,
+          1536,
+          640,
+          1024,
+          1532,
+          1024,
+          1536,
+          1024,
+          1024,
+          1536,
+          640,
+          1024,
+          1532,
+          1024,
+          1536,
+          1024,
+          1024,
+          1536,
+          640,
+          1024,
+          1532,
+          1024,
+          1536
+        ],
+        "per_run_tokens_in": [
+          1656,
+          1674,
+          2334,
+          1005,
+          1598,
+          2194,
+          1644,
+          2410,
+          1656,
+          1674,
+          2334,
+          1005,
+          1598,
+          2194,
+          1644,
+          2410,
+          1656,
+          1674,
+          2334,
+          1005,
+          1598,
+          2194,
+          1644,
+          2410
+        ]
+      },
+      {
+        "arm": "off",
+        "runs": 24,
+        "success_rate": 1.0,
+        "tokens_in": 45478,
+        "cache_hit_tokens": 0,
+        "cache_hit_rate": 0.0,
+        "ttft_mean_ms": 467.5,
+        "wall_s": 71.89,
+        "per_run_cache_hits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "per_run_tokens_in": [
+          1733,
+          1744,
+          2430,
+          1051,
+          1672,
+          2290,
+          1725,
+          2509,
+          1739,
+          1755,
+          2432,
+          1055,
+          1674,
+          2286,
+          1720,
+          2510,
+          1739,
+          1746,
+          2432,
+          1056,
+          1671,
+          2286,
+          1717,
+          2506
+        ]
+      }
+    ],
+    "delta": {
+      "cache_hit_tokens": 28020,
+      "tokens_in": -1933,
+      "ttft_mean_ms": -7.0
+    }
+  },
+  "langgraph": {
+    "generated_at": "2026-11-27T11:01:44+00:00",
+    "git": {
+      "sha": "2d194de",
+      "commit_date": "2026-11-27T18:55:33+08:00",
+      "dirty": true
+    },
+    "env": {
+      "python": "3.12.14",
+      "platform": "Windows-10-10.0.19045-SP0"
+    },
+    "framework": "langgraph",
+    "task_set": "evals\\eval",
+    "repeat": 3,
+    "success_rate": 1.0,
+    "tokens_total": 44626,
+    "tokens_per_run": 1859.4166666666667,
+    "ttft_mean_ms": 601.5,
+    "wall_s": 61.95,
+    "runs": [
+      {
+        "spec_id": "eval-001",
+        "success": true,
+        "duration_s": 2.449,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1539,
+        "tokens_out": 131,
+        "ttft_ms": [
+          572,
+          561,
+          911
+        ],
+        "answer_chars": 58,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-002",
+        "success": true,
+        "duration_s": 2.521,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 169,
+        "ttft_ms": [
+          796,
+          751,
+          472
+        ],
+        "answer_chars": 33,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-003",
+        "success": true,
+        "duration_s": 3.148,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2162,
+        "tokens_out": 181,
+        "ttft_ms": [
+          490,
+          542,
+          577,
+          898
+        ],
+        "answer_chars": 108,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-004",
+        "success": true,
+        "duration_s": 1.401,
+        "steps": 1,
+        "tool_calls": 1,
+        "tokens_in": 957,
+        "tokens_out": 82,
+        "ttft_ms": [
+          691,
+          321
+        ],
+        "answer_chars": 47,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-005",
+        "success": true,
+        "duration_s": 1.965,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1509,
+        "tokens_out": 93,
+        "ttft_ms": [
+          467,
+          321,
+          659
+        ],
+        "answer_chars": 38,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-006",
+        "success": true,
+        "duration_s": 3.513,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2096,
+        "tokens_out": 184,
+        "ttft_ms": [
+          393,
+          934,
+          1167,
+          425
+        ],
+        "answer_chars": 36,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-007",
+        "success": true,
+        "duration_s": 3.13,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 185,
+        "ttft_ms": [
+          1097,
+          414,
+          1298
+        ],
+        "answer_chars": 46,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-008",
+        "success": true,
+        "duration_s": 2.563,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2268,
+        "tokens_out": 206,
+        "ttft_ms": [
+          273,
+          215,
+          394,
+          569
+        ],
+        "answer_chars": 66,
+        "repeat": 0
+      },
+      {
+        "spec_id": "eval-001",
+        "success": true,
+        "duration_s": 1.872,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1539,
+        "tokens_out": 117,
+        "ttft_ms": [
+          407,
+          412,
+          714
+        ],
+        "answer_chars": 35,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-002",
+        "success": true,
+        "duration_s": 2.852,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 169,
+        "ttft_ms": [
+          463,
+          839,
+          699
+        ],
+        "answer_chars": 33,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-003",
+        "success": true,
+        "duration_s": 2.992,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2162,
+        "tokens_out": 181,
+        "ttft_ms": [
+          370,
+          960,
+          456,
+          563
+        ],
+        "answer_chars": 108,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-004",
+        "success": true,
+        "duration_s": 1.977,
+        "steps": 1,
+        "tool_calls": 1,
+        "tokens_in": 957,
+        "tokens_out": 82,
+        "ttft_ms": [
+          694,
+          728
+        ],
+        "answer_chars": 47,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-005",
+        "success": true,
+        "duration_s": 2.353,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1509,
+        "tokens_out": 93,
+        "ttft_ms": [
+          523,
+          894,
+          430
+        ],
+        "answer_chars": 39,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-006",
+        "success": true,
+        "duration_s": 3.08,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2096,
+        "tokens_out": 188,
+        "ttft_ms": [
+          462,
+          579,
+          906,
+          701
+        ],
+        "answer_chars": 47,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-007",
+        "success": true,
+        "duration_s": 2.675,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 185,
+        "ttft_ms": [
+          1010,
+          479,
+          682
+        ],
+        "answer_chars": 46,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-008",
+        "success": true,
+        "duration_s": 3.392,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2251,
+        "tokens_out": 233,
+        "ttft_ms": [
+          372,
+          558,
+          734,
+          846
+        ],
+        "answer_chars": 67,
+        "repeat": 1
+      },
+      {
+        "spec_id": "eval-001",
+        "success": true,
+        "duration_s": 1.899,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1539,
+        "tokens_out": 117,
+        "ttft_ms": [
+          541,
+          615,
+          326
+        ],
+        "answer_chars": 35,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-002",
+        "success": true,
+        "duration_s": 2.213,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 169,
+        "ttft_ms": [
+          696,
+          616,
+          379
+        ],
+        "answer_chars": 33,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-003",
+        "success": true,
+        "duration_s": 3.137,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2162,
+        "tokens_out": 181,
+        "ttft_ms": [
+          532,
+          706,
+          651,
+          734
+        ],
+        "answer_chars": 108,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-004",
+        "success": true,
+        "duration_s": 1.473,
+        "steps": 1,
+        "tool_calls": 1,
+        "tokens_in": 957,
+        "tokens_out": 103,
+        "ttft_ms": [
+          507,
+          487
+        ],
+        "answer_chars": 80,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-005",
+        "success": true,
+        "duration_s": 1.848,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1509,
+        "tokens_out": 93,
+        "ttft_ms": [
+          523,
+          413,
+          494
+        ],
+        "answer_chars": 39,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-006",
+        "success": true,
+        "duration_s": 3.13,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2096,
+        "tokens_out": 197,
+        "ttft_ms": [
+          789,
+          400,
+          611,
+          648
+        ],
+        "answer_chars": 61,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-007",
+        "success": true,
+        "duration_s": 2.311,
+        "steps": 2,
+        "tool_calls": 2,
+        "tokens_in": 1554,
+        "tokens_out": 185,
+        "ttft_ms": [
+          874,
+          458,
+          533
+        ],
+        "answer_chars": 46,
+        "repeat": 2
+      },
+      {
+        "spec_id": "eval-008",
+        "success": true,
+        "duration_s": 2.671,
+        "steps": 3,
+        "tool_calls": 3,
+        "tokens_in": 2268,
+        "tokens_out": 202,
+        "ttft_ms": [
+          362,
+          543,
+          311,
+          482
+        ],
+        "answer_chars": 63,
+        "repeat": 2
+      }
+    ]
+  }
+}

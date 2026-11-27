@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-11-27T11:02:55.000911+00:00",
+  "git": {
+    "sha": "b0fe934",
+    "commit_date": "2026-11-27T19:02:52+08:00",
+    "dirty": false
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "note": "same-* 用同一段前缀；rand-A/rand-A2 共用另一段；rand-B 又换一段。",
+  "calls": [
+    {
+      "label": "same-1",
+      "tail": "回答一个字：好",
+      "nonce": "[probe-prefix] ",
+      "tokens_in": 497,
+      "cache_hit_tokens": 256,
+      "ttft_ms": 314,
+      "text": "好",
+      "duration_s": 0.416
+    },
+    {
+      "label": "same-2",
+      "tail": "回答一个字：好",
+      "nonce": "[probe-prefix] ",
+      "tokens_in": 497,
+      "cache_hit_tokens": 256,
+      "ttft_ms": 243,
+      "text": "好",
+      "duration_s": 0.352
+    },
+    {
+      "label": "rand-A",
+      "tail": "回答一个字：好",
+      "nonce": "[2e9cdfa6498f43bb8",
+      "tokens_in": 513,
+      "cache_hit_tokens": 0,
+      "ttft_ms": 187,
+      "text": "好",
+      "duration_s": 0.309
+    },
+    {
+      "label": "rand-A2",
+      "tail": "回答一个字：好",
+      "nonce": "[2e9cdfa6498f43bb8",
+      "tokens_in": 513,
+      "cache_hit_tokens": 379,
+      "ttft_ms": 521,
+      "text": "好",
+      "duration_s": 0.636
+    },
+    {
+      "label": "rand-B",
+      "tail": "回答一个字：好",
+      "nonce": "[7c64d454326244b89",
+      "tokens_in": 508,
+      "cache_hit_tokens": 0,
+      "ttft_ms": 259,
+      "text": "好",
+      "duration_s": 0.345
+    }
+  ]
+}
