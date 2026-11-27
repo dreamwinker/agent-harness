@@ -1,9 +1,10 @@
 """cli.py — 命令行入口。
 
-五个命令对应人要做的事：把库准备好（init）、跑一次任务（run）、
+命令对应人要做的事：把库准备好（init）、跑一次任务（run）、
 事后看懂发生了什么（inspect）、给中高风险工具一个明确的决定（approve）、
-看还有哪些任务在等人（pending）。审批不是后台自动完成的动作，所以它必须有
-自己的一等命令，而不是藏在 resume 的某个参数里。
+看还有哪些任务在等人（pending）、中断之后接着跑（resume）、
+量一次成功率（eval），以及不读文档也能看懂的现场演示（demo）。
+审批不是后台自动完成的动作，所以它必须有自己的一等命令，而不是藏在 resume 的某个参数里。
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from . import __version__
 from .artifacts import ReplayDivergence
 from .config import Settings, load_settings
 from .db import migrate
+from .demo import render_report, run_demo
 from .eval import evaluate, load_specs, render_table, verdict
 from .fsm import EventKind, TaskStatus
 from .llm import build_provider
@@ -34,7 +36,7 @@ from .replay import replay
 from .runtime import DEFAULT_BUDGET_TOKENS, ResumeError, RunResult, Runtime, TaskSpec
 from .store import ApprovalError, ApprovalRow, EventRow, Store, TaskRow, open_store
 
-app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架（M3）")
+app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架：可中断、可恢复、可审计")
 
 DB_UNREACHABLE = (psycopg.OperationalError, PoolTimeout)
 
@@ -561,6 +563,45 @@ def inspect(
         typer.echo(f"{event.seq:>3}  {event.kind.value:<17} {redact(_summarize(event))}")
     if len(events) > limit:
         typer.echo(f"... 还有 {len(events) - limit} 条，用 --limit 放大")
+
+
+@app.command()
+def demo(
+    attempts: int = typer.Option(3, "--attempts", min=1, max=5, help="抓不到杀点就重来，最多几次"),
+) -> None:
+    """跑一次"跑到一半被强杀、再从事件日志接着跑完"，并把过程打给你看。
+
+    这不是模拟：真的起子进程、真的 taskkill /F、真的从库里读完事件再续跑。
+    看的人应该能当场判断三件事——杀点发生在工具执行中、恢复靠事件重放、副作用没有重复。
+    """
+    settings = load_settings()
+    configure(settings.log_level)
+
+    async def _demo() -> Any:
+        store: Store = await open_store(settings.database_url)
+        try:
+            return await run_demo(store, settings, attempts=attempts)
+        finally:
+            await store.aclose()
+
+    try:
+        report = _run_async(_demo())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    except (RuntimeError, ResumeError, ReplayDivergence) as exc:
+        typer.echo(f"演示没跑成：{exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    for line in render_report(report, summarize=_summarize):
+        typer.echo(redact(line))
+    typer.echo("")
+    typer.echo(
+        "说明：这次是 mock provider + sleep 工具，所以默认把待定副作用按 --assume-applied 处理；"
+        "真实副作用（写文件、发请求）不能这么默认，默认行为是判 failed 等人来判断。"
+    )
+    if report.status is not TaskStatus.SUCCEEDED:
+        raise typer.Exit(code=1)
 
 
 def _summarize(event: EventRow) -> str:

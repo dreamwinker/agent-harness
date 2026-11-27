@@ -201,6 +201,22 @@ class Store:
             raw = await cursor.fetchone()
         return None if raw is None else _task_from_row(_dict_row(raw))
 
+    async def newest_task(self) -> TaskRow | None:
+        """最近创建的任务。
+
+        demo 与证据脚本都要"等子进程把任务建出来"，靠 id 预生成做不到（id 在子进程里生成），
+        所以这里按 created_at 倒序取一条；created_at 相同再按 id 兜底，保证顺序稳定。
+        """
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                """
+                select id, goal, status, budget_tokens, created_at, updated_at, spec
+                from tasks order by created_at desc, id desc limit 1
+                """
+            )
+            raw = await cursor.fetchone()
+        return None if raw is None else _task_from_row(_dict_row(raw))
+
     async def set_status(self, task_id: str, status: TaskStatus) -> None:
         async with self._pool.connection() as conn:
             await conn.execute(
