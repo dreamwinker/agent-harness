@@ -14,6 +14,7 @@ dependencies = [
     "pydantic>=2.9,<3",
     "typer>=0.12,<1",
     "psycopg[binary,pool]>=3.2,<4",
+    "httpx>=0.27,<1",
     "python-dotenv>=1.0,<2",
     "pyyaml>=6.0,<7",
 ]
@@ -26,6 +27,8 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
 ]
+# 只给 M4 对照组用：装它才能"同一批任务用 LangGraph 跑一遍"，不是运行时依赖。
+baseline = ["langgraph>=0.2,<0.3"]
 
 [project.scripts]
 harness = "harness.cli:app"

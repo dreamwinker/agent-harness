@@ -69,10 +69,28 @@ def test_build_provider_只放行已实现的() -> None:
     assert isinstance(build_provider("mock"), MockProvider)
 
 
-def test_build_provider_拒绝未实现的真实模型() -> None:
-    # M1 不交付没验证过的 provider：宁可显式报错，也不假装支持
-    with pytest.raises(ProviderError, match="deepseek provider 尚未实现"):
+def test_build_provider_真实模型缺配置时显式报错() -> None:
+    # 不传 settings 时不能悄悄造出一个"看起来能用"的 provider：
+    # 那会让用户在第一次真调用时才发现 key/base_url 没配。
+    with pytest.raises(ProviderError, match="需要 Settings"):
         build_provider("deepseek")
+
+
+def test_build_provider_真实模型缺密钥时报出环境变量名() -> None:
+    from harness.config import Settings
+
+    settings = Settings(
+        database_url="postgresql://u:p@127.0.0.1:5433/x",
+        provider="deepseek",
+        model="deepseek-chat",
+        deepseek_base_url="https://api.deepseek.com",
+        deepseek_api_key=None,
+        budget_tokens=None,
+        max_steps=20,
+        log_level="INFO",
+    )
+    with pytest.raises(ProviderError, match="DEEPSEEK_API_KEY"):
+        build_provider("deepseek", settings=settings)
 
 
 def test_build_provider_拒绝未知名字() -> None:

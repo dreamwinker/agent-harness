@@ -57,6 +57,16 @@ def llm_idem_key(
     )
 
 
+def tool_call_id(tool_key: str) -> str:
+    """OpenAI 协议里的 tool_call id。
+
+    不从 provider 的响应里透传：那个 id 每次调用都不同，重放与恢复时无法复现。
+    用幂等键派生，同一工具调用在"现场"与"重放"里得到同一个 id，
+    assistant.tool_calls[].id 和 tool.tool_call_id 才能对上。
+    """
+    return "call_" + tool_key[:24]
+
+
 def tool_idem_key(tool: str, args: Mapping[str, Any], image: str = "") -> str:
     """工具调用的幂等键：工具名 + 规范化参数 + 沙箱镜像。
 

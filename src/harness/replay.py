@@ -159,13 +159,25 @@ def _append_tool_history(
         raise ReplayDivergence("tool_result 前面没有对应的 tool_call：对话历史无法重建")
     name = str(tool_call.get("tool"))
     args = dict(tool_call.get("args") or {})
+    # tool_call id 必须与 runtime 用同一条规则派生：真实模型的协议要求
+    # assistant.tool_calls[].id 与后续 tool.tool_call_id 对应，缺一个就 422。
+    call_id = artifacts.tool_call_id(artifacts.tool_idem_key(name, args))
     history.append(
         {
             "role": "assistant",
             "content": f"调用工具 {name}，参数 {artifacts.canonical_json(args)}",
+            "tool_calls": [
+                {
+                    "id": call_id,
+                    "type": "function",
+                    "function": {"name": name, "arguments": artifacts.canonical_json(args)},
+                }
+            ],
         }
     )
-    history.append({"role": "tool", "content": artifacts.canonical_json(result)})
+    history.append(
+        {"role": "tool", "tool_call_id": call_id, "content": artifacts.canonical_json(result)}
+    )
 
 
 def _check_idem(event: EventRow, recomputed: str, what: str) -> None:

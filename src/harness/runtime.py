@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 import uuid
 from dataclasses import dataclass
@@ -59,6 +60,10 @@ DEFAULT_TOOLS: Final[tuple[str, ...]] = ("echo", "add")
 # 24 小时是给人留的响应窗口：太短会让"过一夜再来批"变成失败，太长则让一条
 # 早已没人记得的审批仍然能被执行。过期只拒绝新的决定，不改写已有历史。
 APPROVAL_TTL: Final[timedelta] = timedelta(hours=24)
+# 工具执行的硬上限。工具自己也可能有超时（沙箱就有），这里是最后一道：
+# 没有它，一个卡住的工具会把整个任务挂到天荒地老，且事件日志里什么都不留。
+# 允许用环境变量压低：故障注入要能在 100ms 量级上测这条路径，而不是等 60 秒。
+DEFAULT_TOOL_TIMEOUT_S: Final[float] = 60.0
 
 # resume_ms 的计时起点。放在模块级而不是函数里，是因为要覆盖"进程启动 →
 # 导入 → 连库 → 重放 → 打出第一条新事件"这整段——只测重放会漏掉最慢的那部分。
@@ -68,6 +73,10 @@ SYSTEM_PROMPT: Final[str] = (
     "你在一个受控执行框架里完成研发任务。每一步只能做一件事："
     "要么请求调用一个工具，要么给出最终答复。禁止编造工具结果。"
 )
+
+
+class ToolFailed(RuntimeError):
+    """工具执行失败（抛异常或超时）。由运行时落成 error 事件，不向调用方抛。"""
 
 
 class ResumeError(RuntimeError):
@@ -250,7 +259,7 @@ class Runtime:
             await self._drive()
         except ResumeError:
             raise
-        except (ProviderError, UnknownTool, ValueError, IllegalTransition) as exc:
+        except (ProviderError, UnknownTool, ValueError, IllegalTransition, ToolFailed) as exc:
             await self._record_error(type(exc).__name__, exc)
         except ReplayDivergence as exc:
             await self._record_error("ReplayDivergence", exc)
@@ -263,7 +272,7 @@ class Runtime:
         （PLAN→PLAN 是非法转移）。"""
         try:
             await self._loop()
-        except (ProviderError, UnknownTool, ValueError, IllegalTransition) as exc:
+        except (ProviderError, UnknownTool, ValueError, IllegalTransition, ToolFailed) as exc:
             # 已知的失败类型：记 error 事件、任务落 failed，不吞掉、不重试。
             await self._record_error(type(exc).__name__, exc)
         except BaseException as exc:
@@ -320,20 +329,13 @@ class Runtime:
         )
 
         response = await self._provider.complete(request)
-        response_ref = await self._store.put_artifact("llm_response", _response_payload(response))
-        await self._emit(
-            EventKind.LLM_RESPONSE,
-            {
-                "stop_reason": response.stop_reason,
-                "text": response.text,
-                "tool_name": response.tool_name,
-                "tool_args": response.tool_args,
-                "tokens_in": response.tokens_in,
-                "tokens_out": response.tokens_out,
-                "response_ref": response_ref,
-            },
-            idem_key=idem_key,
-        )
+        response_payload = _response_payload(response)
+        response_ref = await self._store.put_artifact("llm_response", response_payload)
+        # 事件 payload 与 artifact 用同一份字段：评估脚本读事件就够了，
+        # 不必再去 artifacts 里捞一次；两者不一致时以 artifact 为准（它才是重放依据）。
+        event_payload = {k: v for k, v in response_payload.items()}
+        event_payload["response_ref"] = response_ref
+        await self._emit(EventKind.LLM_RESPONSE, event_payload, idem_key=idem_key)
         await self._snapshot("plan_exit")
         return response
 
@@ -492,7 +494,17 @@ class Runtime:
 
         # 放在线程里跑：工具可能阻塞几秒（sleep、网络、编译）。在事件循环里同步调用
         # 会把整个进程冻住，连"心跳/日志"都打不出来，更别提让别的任务插进来。
-        result: Any = await asyncio.to_thread(tool.handler, args)
+        try:
+            timeout_s = _tool_timeout_s()
+            async with asyncio.timeout(timeout_s):
+                result: Any = await asyncio.to_thread(tool.handler, args)
+        except TimeoutError as exc:
+            # 超时不等于失败：线程可能还在跑。但事件必须立刻落下来，
+            # 否则"任务卡住"和"进程崩了"在日志里长得一模一样。
+            raise ToolFailed(f"工具 {tool.name} 超过 {timeout_s:.2f}s 未返回") from exc
+        except Exception as exc:
+            # 任何工具异常都必须变成事件：崩溃的进程留不下可审计的痕迹。
+            raise ToolFailed(f"工具 {tool.name} 失败：{type(exc).__name__}: {exc}") from exc
         await self._store.finish_effect(self._task_id, tool_key, result)
         await self._emit_tool_result(tool.name, args, result, tool_key)
         await self._finish_step(tool.name, VERIFY_RETRY, "step_ok")
@@ -526,13 +538,26 @@ class Runtime:
         # 结果同时内联一份：它通常很小，内联能让 inspect 一步看懂"到底算出了什么"，
         # 而 result_ref 保证重放时比对的是同一份内容。
         await self._emit(EventKind.TOOL_RESULT, payload, idem_key=tool_key)
+        call_id = artifacts.tool_call_id(tool_key)
         self._history.append(
             {
                 "role": "assistant",
                 "content": f"调用工具 {name}，参数 {artifacts.canonical_json(args)}",
+                "tool_calls": [
+                    {
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": name,
+                            "arguments": artifacts.canonical_json(args),
+                        },
+                    }
+                ],
             }
         )
-        self._history.append({"role": "tool", "content": artifacts.canonical_json(result)})
+        self._history.append(
+            {"role": "tool", "tool_call_id": call_id, "content": artifacts.canonical_json(result)}
+        )
 
     async def _finish_step(self, name: str, decision: str, reason: str) -> None:
         """一步的后半段：OBSERVE → 快照 → VERIFY → 判定。"""
@@ -756,12 +781,24 @@ def call_args(call: dict[str, Any] | None) -> dict[str, Any]:
     return {} if call is None else dict(call.get("args") or {})
 
 
+def _tool_timeout_s() -> float:
+    """每次调用时读环境变量：测试可以在同一个进程里改它，不必重载模块。"""
+    raw = os.getenv("HARNESS_TOOL_TIMEOUT_S")
+    if not raw:
+        return DEFAULT_TOOL_TIMEOUT_S
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_TOOL_TIMEOUT_S
+    return value if value > 0 else DEFAULT_TOOL_TIMEOUT_S
+
+
 def _is_terminal(state: StepState) -> bool:
     return state.is_terminal
 
 
 def _response_payload(response: LlmResponse) -> dict[str, Any]:
-    return {
+    payload: dict[str, Any] = {
         "stop_reason": response.stop_reason,
         "text": response.text,
         "tool_name": response.tool_name,
@@ -769,6 +806,13 @@ def _response_payload(response: LlmResponse) -> dict[str, Any]:
         "tokens_in": response.tokens_in,
         "tokens_out": response.tokens_out,
     }
+    # 延迟与缓存命中只有真实 provider 有；mock 下不写这两个键，
+    # 免得评估脚本把 None 当 0 算进平均。
+    if response.ttft_ms is not None:
+        payload["ttft_ms"] = response.ttft_ms
+    if response.cache_hit_tokens is not None:
+        payload["cache_hit_tokens"] = response.cache_hit_tokens
+    return payload
 
 
-__all__ = ["ResumeError", "RunResult", "Runtime", "TaskSpec"]
+__all__ = ["ResumeError", "RunResult", "Runtime", "TaskSpec", "ToolFailed"]

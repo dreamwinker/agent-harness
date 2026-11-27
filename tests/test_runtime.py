@@ -435,7 +435,10 @@ async def test_工具抛异常落error() -> None:
     result = await Runtime(store, provider, spec(), model="m").run()
     assert result.status is TaskStatus.FAILED
     error = next(e for e in store.events if e.kind is EventKind.ERROR)
-    assert error.payload["type"] == "ValueError"
+    # 统一的 ToolFailed：调用方只需要认一种"工具坏了"，具体原因写在 message 里
+    assert error.payload["type"] == "ToolFailed"
+    assert "ValueError" in error.payload["message"]
+    assert "add" in error.payload["message"]
     # 失败发生在 ACT 里：tool_call 已记录，但没有 tool_result
     assert [e.kind for e in store.events][-3:] == [
         EventKind.PHASE_ENTER,

@@ -36,6 +36,10 @@ class LlmResponse:
     tool_args: dict[str, Any] = field(default_factory=dict)
     tokens_in: int = 0
     tokens_out: int = 0
+    # 只有真实 provider 能填这两个：mock 是本地函数调用，"首 token 延迟"没有意义。
+    # 留 None 而不是 0，是为了让 eval 能区分"没测"和"测出来是 0"。
+    ttft_ms: int | None = None
+    cache_hit_tokens: int | None = None
 
 
 @runtime_checkable

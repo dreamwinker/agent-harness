@@ -25,6 +25,7 @@ from . import __version__
 from .artifacts import ReplayDivergence
 from .config import Settings, load_settings
 from .db import migrate
+from .eval import evaluate, load_specs, render_table, verdict
 from .fsm import EventKind, TaskStatus
 from .llm import build_provider
 from .llm.provider import ProviderError
@@ -98,9 +99,14 @@ async def _resume_task(task_id: str, settings: Settings, *, assume_applied: bool
         stored = row.spec or {}
         opts = stored.get("provider_opts")
         opts = opts if isinstance(opts, dict) else {}
+        provider_name = str(stored.get("provider") or settings.provider).lower()
+        # 从 spec 里恢复的是"当初用的是哪套工具"，真实 provider 需要它来组 function schema；
+        # mock 不需要，所以这里只在 deepseek 分支用到。
         built = build_provider(
-            str(stored.get("provider") or settings.provider).lower(),
+            provider_name,
             mock_plan=str(opts.get("mock_plan") or "default"),
+            settings=settings,
+            tools=spec.tools,
         )
         params = stored.get("params")
         runtime = Runtime(
@@ -159,12 +165,10 @@ def run(
     if max_steps is not None:
         spec = replace(spec, max_steps=max_steps)
     name = (provider or settings.provider).lower()
-    if name == "deepseek":
-        # 提前失败：M1 没有真实 provider，别让用户以为 key 不对。
-        settings.require_api_key()
 
     try:
-        built = build_provider(name, mock_plan=mock_plan)
+        # 密钥缺失在 build_provider 里就抛，早于建库连接：别让用户以为是数据库问题。
+        built = build_provider(name, mock_plan=mock_plan, settings=settings, tools=spec.tools)
     except ProviderError as exc:
         typer.echo(f"provider 不可用: {exc}", err=True)
         raise typer.Exit(code=2) from exc
@@ -416,6 +420,74 @@ def pending() -> None:
         typer.echo(f"- {task.id}")
         typer.echo(f"  goal: {goal}")
         typer.echo(f"  tool: {approval.tool}  risk: {approval.risk}  expires_at: {expires}{suffix}")
+
+
+@app.command()
+def eval(
+    task_set: Path = typer.Option(
+        Path("evals/eval"), "--set", help="任务集目录（读其中的 *.yaml）"
+    ),
+    repeat: int = typer.Option(3, "--repeat", min=1, help="同一批任务重复几轮"),
+    provider: str | None = typer.Option(None, "--provider", help="mock|deepseek，覆盖环境变量"),
+    out: Path | None = typer.Option(None, "--json", help="把原始数字写成 JSON"),
+) -> None:
+    """在同一批任务上重复跑，报成功率、token、TTFT 与 P95 时长。
+
+    不做任何"最好一次"的挑选：每轮每任务都跑，失败的也算进分母。
+    """
+    settings = load_settings()
+    configure(settings.log_level)
+    name = (provider or settings.provider).lower()
+    try:
+        specs = load_specs(task_set)
+    except (ValueError, OSError) as exc:
+        typer.echo(f"任务集不可用: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    try:
+        built = build_provider(
+            name, settings=settings, tools=sorted({t for s in specs for t in s.tools})
+        )
+    except ProviderError as exc:
+        typer.echo(f"provider 不可用: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    async def _eval() -> Any:
+        store: Store = await open_store(settings.database_url)
+        try:
+            return await evaluate(store, built, specs, model=settings.model, repeat=repeat)
+        finally:
+            await store.aclose()
+
+    try:
+        report = _run_async(_eval())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+
+    typer.echo(f"任务集: {task_set}  任务数: {len(specs)}  重复: {repeat}  模型: {name}")
+    typer.echo(render_table(report))
+    typer.echo("")
+    typer.echo(verdict(report))
+    typer.echo(f"token 合计: {report.tokens_total}  墙钟: {report.wall_s:.1f}s")
+    if report.ttft_mean_ms is not None:
+        typer.echo(f"TTFT 均值: {report.ttft_mean_ms:.0f} ms")
+    failures = [r for r in report.runs if not r.success]
+    if failures:
+        typer.echo(f"失败样本: {len(failures)} 条（已计入分母，未剔除）")
+        for run in failures[:5]:
+            typer.echo(f"  - {run.spec_id} #{run.repeat}: {run.status} {run.error or ''}".rstrip())
+
+    if out is not None:
+        payload = {
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "provider": name,
+            "model": settings.model,
+            "task_set": str(task_set),
+            **report.to_dict(),
+        }
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        typer.echo(f"原始数字已写入: {out}")
 
 
 @app.command()
