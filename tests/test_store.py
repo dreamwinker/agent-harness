@@ -1,0 +1,131 @@
+"""test_store.py — 需要 PostgreSQL 的持久化测试。
+
+最关键的一条是并发追加：seq 必须从 1 连续无洞。没有 advisory lock 时
+"select max(seq)+1" 在并发下会撞唯一键或产生空洞，这条测试就是那个 bug 的哨兵。
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from harness.artifacts import content_hash
+from harness.fsm import EventKind, TaskStatus
+from harness.store import Store
+
+pytestmark = pytest.mark.db
+
+
+async def test_创建任务与默认状态(store: Store) -> None:
+    task = await store.create_task("把测试跑绿", budget_tokens=1000)
+    assert task.status is TaskStatus.CREATED
+    assert task.budget_tokens == 1000
+    fetched = await store.get_task(task.id)
+    assert fetched is not None
+    assert fetched.id == task.id
+    assert fetched.goal == "把测试跑绿"
+
+
+async def test_未知任务返回None(store: Store) -> None:
+    assert await store.get_task("00000000-0000-0000-0000-000000000000") is None
+
+
+async def test_状态更新(store: Store) -> None:
+    task = await store.create_task("x")
+    await store.set_status(task.id, TaskStatus.RUNNING)
+    fetched = await store.get_task(task.id)
+    assert fetched is not None
+    assert fetched.status is TaskStatus.RUNNING
+    assert fetched.updated_at >= fetched.created_at
+
+
+async def test_seq从1连续(store: Store) -> None:
+    task = await store.create_task("seq")
+    seqs = [
+        await store.append_event(task.id, EventKind.NOTE, {"i": index}) for index in range(5)
+    ]
+    assert seqs == [1, 2, 3, 4, 5]
+    assert await store.last_seq(task.id) == 5
+
+    events = await store.list_events(task.id)
+    assert [event.seq for event in events] == [1, 2, 3, 4, 5]
+    assert events[0].kind is EventKind.NOTE
+    assert events[0].payload == {"i": 0}
+
+
+async def test_并发追加200条seq仍连续(store: Store) -> None:
+    task = await store.create_task("并发")
+    results = await asyncio.gather(
+        *(store.append_event(task.id, EventKind.NOTE, {"i": index}) for index in range(200))
+    )
+    assert sorted(results) == list(range(1, 201))
+    events = await store.list_events(task.id)
+    assert [event.seq for event in events] == list(range(1, 201))
+
+
+async def test_每任务seq各自从1开始(store: Store) -> None:
+    a = await store.create_task("a")
+    b = await store.create_task("b")
+    assert await store.append_event(a.id, EventKind.NOTE, {}) == 1
+    assert await store.append_event(b.id, EventKind.NOTE, {}) == 1
+    assert await store.append_event(a.id, EventKind.NOTE, {}) == 2
+
+
+async def test_list_events支持增量读取(store: Store) -> None:
+    task = await store.create_task("增量")
+    for index in range(4):
+        await store.append_event(task.id, EventKind.NOTE, {"i": index})
+    tail = await store.list_events(task.id, since_seq=2)
+    assert [event.seq for event in tail] == [3, 4]
+
+
+async def test_idem_key落库(store: Store) -> None:
+    task = await store.create_task("idem")
+    await store.append_event(task.id, EventKind.LLM_REQUEST, {"m": 1}, idem_key="abc123")
+    (event,) = await store.list_events(task.id)
+    assert event.idem_key == "abc123"
+
+
+async def test_非法kind被数据库拒绝(store: Store) -> None:
+    """绕过 fsm 直接写一个非法 kind，必须被 events_kind_check 拦住。"""
+    task = await store.create_task("坏 kind")
+    with pytest.raises(Exception) as excinfo:
+        await store.append_event(task.id, "deploy", {})  # type: ignore[arg-type]
+    assert "events_kind_check" in str(excinfo.value)
+
+
+async def test_artifact内容寻址去重(store: Store) -> None:
+    payload = {"sum": 5}
+    first = await store.put_artifact("tool_result", payload)
+    second = await store.put_artifact("tool_result", payload)
+    assert first == second == content_hash(payload)
+    assert await store.get_artifact(first) == payload
+
+
+async def test_不存在的artifact返回None(store: Store) -> None:
+    assert await store.get_artifact("0" * 64) is None
+
+
+async def test_快照同seq只保留第一份(store: Store) -> None:
+    task = await store.create_task("快照")
+    seq = await store.append_event(task.id, EventKind.NOTE, {})
+    await store.save_snapshot(task.id, seq, {"v": 1})
+    await store.save_snapshot(task.id, seq, {"v": 2})
+    snapshot = await store.latest_snapshot(task.id)
+    assert snapshot is not None
+    assert snapshot == (seq, {"v": 1})
+
+
+async def test_最新快照按seq取(store: Store) -> None:
+    task = await store.create_task("快照2")
+    for index in range(3):
+        seq = await store.append_event(task.id, EventKind.NOTE, {})
+        await store.save_snapshot(task.id, seq, {"v": index})
+    snapshot = await store.latest_snapshot(task.id)
+    assert snapshot == (3, {"v": 2})
+
+
+async def test_无快照返回None(store: Store) -> None:
+    task = await store.create_task("空")
+    assert await store.latest_snapshot(task.id) is None
