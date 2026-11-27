@@ -21,9 +21,7 @@ from typing import Any, Final
 _SK_TOKEN: Final[re.Pattern[str]] = re.compile(r"sk-[A-Za-z0-9_\-]{6,}")
 
 # authorization 头：连 scheme（Bearer/Basic）一起抹，否则 scheme 后的凭据会漏出来
-_AUTH_HEADER: Final[re.Pattern[str]] = re.compile(
-    r'(?i)("?authorization"?\s*[:=]\s*)"?[^\r\n"}]*'
-)
+_AUTH_HEADER: Final[re.Pattern[str]] = re.compile(r'(?i)("?authorization"?\s*[:=]\s*)"?[^\r\n"}]*')
 
 # 常见密钥字段名：值抹掉，键保留，方便对着日志排查"哪个字段漏了"
 _CRED_FIELD: Final[re.Pattern[str]] = re.compile(

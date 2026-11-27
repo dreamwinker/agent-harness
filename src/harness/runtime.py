@@ -215,7 +215,9 @@ class Runtime:
         if name is None:
             raise ProviderError("stop_reason=tool_call 但没有 tool_name")
         if name not in self._spec.tools:
-            raise UnknownTool(f"模型请求了未授权的工具 {name!r}（本任务允许：{list(self._spec.tools)}）")
+            raise UnknownTool(
+                f"模型请求了未授权的工具 {name!r}（本任务允许：{list(self._spec.tools)}）"
+            )
         tool = get(name)
         if tool.risk != "low":
             raise ApprovalRequired(f"工具 {name} 的风险等级是 {tool.risk}，审批通道在 M3 才可用")
@@ -237,7 +239,10 @@ class Runtime:
             idem_key=tool_key,
         )
         self._history.append(
-            {"role": "assistant", "content": f"调用工具 {tool.name}，参数 {artifacts.canonical_json(args)}"}
+            {
+                "role": "assistant",
+                "content": f"调用工具 {tool.name}，参数 {artifacts.canonical_json(args)}",
+            }
         )
         self._history.append({"role": "tool", "content": artifacts.canonical_json(result)})
 
@@ -279,7 +284,13 @@ class Runtime:
         self._state = apply(self._state, StepEvent(kind, payload))
         self._last_seq = seq
         await self._store.set_status(self._task_id, self._state.status)
-        log("event", task_id=self._task_id, seq=seq, kind=kind.value, status=self._state.status.value)
+        log(
+            "event",
+            task_id=self._task_id,
+            seq=seq,
+            kind=kind.value,
+            status=self._state.status.value,
+        )
         return seq
 
     async def _snapshot(self, anchor: str) -> None:
@@ -294,9 +305,7 @@ class Runtime:
             log("error.ignored", task_id=self._task_id, type=error_type, message=str(exc))
             return
         try:
-            await self._emit(
-                EventKind.ERROR, {"type": error_type, "message": str(exc)}
-            )
+            await self._emit(EventKind.ERROR, {"type": error_type, "message": str(exc)})
         except IllegalTransition as nested:
             # 连 error 事件都发不出去（例如状态停在 waiting_approval）：只能落日志，
             # 但必须让调用方知道任务没有干净地结束。

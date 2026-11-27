@@ -214,7 +214,9 @@ def _summarize(event: EventRow) -> str:
         case EventKind.TOOL_CALL:
             return f"{payload.get('tool')}({json.dumps(payload.get('args'), ensure_ascii=False)})"
         case EventKind.TOOL_RESULT:
-            return f"{payload.get('tool')} -> {json.dumps(payload.get('result'), ensure_ascii=False)}"
+            return (
+                f"{payload.get('tool')} -> {json.dumps(payload.get('result'), ensure_ascii=False)}"
+            )
         case EventKind.NOTE:
             decision = payload.get("decision")
             if decision:

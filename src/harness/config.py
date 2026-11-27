@@ -38,7 +38,7 @@ class Settings:
         if not self.deepseek_api_key:
             raise ConfigError(
                 "HARNESS_PROVIDER=deepseek 需要 DEEPSEEK_API_KEY；"
-                "在终端执行 setx DEEPSEEK_API_KEY \"sk-...\" 后重开终端，"
+                '在终端执行 setx DEEPSEEK_API_KEY "sk-..." 后重开终端，'
                 "或先用 --provider mock。"
             )
         return self.deepseek_api_key
@@ -67,9 +67,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
 
     provider = (os.getenv("HARNESS_PROVIDER") or "mock").strip().lower()
     if provider not in KNOWN_PROVIDERS:
-        raise ConfigError(
-            f"HARNESS_PROVIDER 只能是 {KNOWN_PROVIDERS}，实际是 {provider!r}"
-        )
+        raise ConfigError(f"HARNESS_PROVIDER 只能是 {KNOWN_PROVIDERS}，实际是 {provider!r}")
 
     return Settings(
         database_url=os.getenv("DATABASE_URL") or DEFAULT_DATABASE_URL,
@@ -77,7 +75,9 @@ def load_settings(env_file: Path | None = None) -> Settings:
         model=os.getenv("HARNESS_MODEL") or "deepseek-chat",
         deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com",
         deepseek_api_key=os.getenv("DEEPSEEK_API_KEY") or None,
-        budget_tokens=_int_or_none(os.getenv("HARNESS_BUDGET_TOKENS"), name="HARNESS_BUDGET_TOKENS"),
+        budget_tokens=_int_or_none(
+            os.getenv("HARNESS_BUDGET_TOKENS"), name="HARNESS_BUDGET_TOKENS"
+        ),
         max_steps=_int(os.getenv("HARNESS_MAX_STEPS"), 20, name="HARNESS_MAX_STEPS"),
         log_level=(os.getenv("HARNESS_LOG_LEVEL") or "INFO").upper(),
     )

@@ -205,7 +205,9 @@ def apply(state: StepState, event: StepEvent) -> StepState:
     tests/test_fsm.py 会遍历所有 kind × 所有前置状态。
     """
     if state.is_terminal:
-        raise IllegalTransition(f"task already terminal: {state.status.value}; event {event.kind.value}")
+        raise IllegalTransition(
+            f"task already terminal: {state.status.value}; event {event.kind.value}"
+        )
 
     match event.kind:
         case EventKind.PHASE_ENTER:
@@ -236,9 +238,7 @@ def apply(state: StepState, event: StepEvent) -> StepState:
             budget = new_state.budget_tokens
             if budget is not None and new_state.tokens_used > budget:
                 # 超预算不是"错误"，是 VERIFY 都救不回来的失败：直接终态，避免无限续命。
-                return _replace(
-                    new_state, status=next_status(new_state.status, TaskStatus.FAILED)
-                )
+                return _replace(new_state, status=next_status(new_state.status, TaskStatus.FAILED))
             return new_state
 
         case EventKind.TOOL_CALL:
@@ -254,9 +254,7 @@ def apply(state: StepState, event: StepEvent) -> StepState:
         case EventKind.APPROVAL_REQUEST:
             _require_phase(state, Phase.APPROVE, event.kind)
             _require_status(state, TaskStatus.RUNNING, event.kind)
-            return _replace(
-                state, status=next_status(state.status, TaskStatus.WAITING_APPROVAL)
-            )
+            return _replace(state, status=next_status(state.status, TaskStatus.WAITING_APPROVAL))
 
         case EventKind.APPROVAL_DECISION:
             _require_phase(state, Phase.APPROVE, event.kind)

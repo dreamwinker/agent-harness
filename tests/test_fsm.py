@@ -266,7 +266,9 @@ def test_每个kind都有合法前置状态() -> None:
 
 
 def test_as_dict_往返() -> None:
-    state = running(Phase.OBSERVE, step_no=2, tool_calls=1, tokens_in=10, tokens_out=5, budget_tokens=99)
+    state = running(
+        Phase.OBSERVE, step_no=2, tool_calls=1, tokens_in=10, tokens_out=5, budget_tokens=99
+    )
     assert StepState.from_dict(state.as_dict()) == state
 
 

@@ -94,14 +94,18 @@ async def test_artifact能按事件里的引用取回并校验幂等键(store: S
     for event in llm_requests:
         payload = await store.get_artifact(event.payload["messages_ref"])
         assert payload is not None
-        assert llm_idem_key(payload["model"], payload["params"], payload["messages"]) == event.idem_key
+        assert (
+            llm_idem_key(payload["model"], payload["params"], payload["messages"]) == event.idem_key
+        )
 
     tool_calls = [e for e in events if e.kind is EventKind.TOOL_CALL]
     for event in tool_calls:
         result_event = next(
             e
             for e in events
-            if e.kind is EventKind.TOOL_RESULT and e.seq > event.seq and e.idem_key == event.idem_key
+            if e.kind is EventKind.TOOL_RESULT
+            and e.seq > event.seq
+            and e.idem_key == event.idem_key
         )
         payload = await store.get_artifact(result_event.payload["result_ref"])
         assert payload is not None

@@ -38,7 +38,9 @@ def content_hash(payload: Any) -> str:
     return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
 
 
-def llm_idem_key(model: str, params: Mapping[str, Any], messages: Sequence[Mapping[str, Any]]) -> str:
+def llm_idem_key(
+    model: str, params: Mapping[str, Any], messages: Sequence[Mapping[str, Any]]
+) -> str:
     """LLM 调用的幂等键：模型名 + 采样参数 + 完整消息都必须进 key。
 
     漏掉 temperature 是最常见的事故：同一句话在 temperature=0.7 和 0 下产出不同，

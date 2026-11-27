@@ -42,9 +42,7 @@ async def test_状态更新(store: Store) -> None:
 
 async def test_seq从1连续(store: Store) -> None:
     task = await store.create_task("seq")
-    seqs = [
-        await store.append_event(task.id, EventKind.NOTE, {"i": index}) for index in range(5)
-    ]
+    seqs = [await store.append_event(task.id, EventKind.NOTE, {"i": index}) for index in range(5)]
     assert seqs == [1, 2, 3, 4, 5]
     assert await store.last_seq(task.id) == 5
 

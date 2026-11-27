@@ -90,9 +90,11 @@ async def migrate(dsn: str | None = None) -> list[str]:
                 # 两个 migrate 同时跑时，只有一个能拿到锁；另一个进来时上面的 done 已过期，
                 # 所以这里必须重新检查一次，否则会对同一版本重复执行 DDL。
                 await conn.execute("select pg_advisory_xact_lock(hashtext('harness.migrate'))")
-                current = await (await conn.execute(
-                    "select 1 from schema_migrations where version = %s", (path.name,)
-                )).fetchone()
+                current = await (
+                    await conn.execute(
+                        "select 1 from schema_migrations where version = %s", (path.name,)
+                    )
+                ).fetchone()
                 if current is not None:
                     continue
                 await conn.execute(sql)
