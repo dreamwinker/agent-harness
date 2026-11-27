@@ -1,0 +1,9 @@
+# M1 的验收样本任务。
+#
+# 这里只列 low risk 工具：中高风险工具需要审批通道（M3），M1 里请求它们会以
+# ApprovalRequired 失败——那是正确行为，但不该出现在"验收样本"里。
+id: task-001
+goal: 用三步低风险工具调用验证「决策 → 执行 → 观测 → 核验」闭环，并给出结论
+tools: [echo, add]
+budget_tokens: 20000
+max_steps: 10
