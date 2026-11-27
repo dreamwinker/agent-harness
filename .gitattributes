@@ -1,0 +1,6 @@
+# 仓库内一律 LF：Windows 上 autocrlf/crlf 混用会让 canonical json 与文件 hash 漂移，
+# 而本项目的 artifact 是内容寻址的（sha256 内容 → 键），换行符必须稳定。
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
