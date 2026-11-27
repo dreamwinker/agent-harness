@@ -22,7 +22,7 @@ from harness.fsm import TERMINAL_STATUSES, EventKind, Phase, StepEvent, StepStat
 from harness.llm.mock import MockProvider
 from harness.llm.provider import LlmResponse
 from harness.runtime import Runtime, TaskSpec
-from harness.store import EventRow, TaskRow
+from harness.store import EffectRow, EventRow, TaskRow
 from harness.tools.registry import REGISTRY, Tool, register
 
 GOAL = "把 mock 任务跑通"
@@ -36,8 +36,14 @@ class FakeStore:
         self.events: list[EventRow] = []
         self.snapshots: list[tuple[str, int, dict[str, Any]]] = []
         self.artifacts: dict[str, tuple[str, Any]] = {}
+        self.effects: dict[tuple[str, str], dict[str, Any]] = {}
 
-    async def create_task(self, goal: str, budget_tokens: int | None = None) -> TaskRow:
+    async def create_task(
+        self,
+        goal: str,
+        budget_tokens: int | None = None,
+        spec: dict[str, Any] | None = None,
+    ) -> TaskRow:
         now = datetime.now(UTC)
         task_id = f"task-{len(self.tasks) + 1}"
         row = TaskRow(
@@ -47,6 +53,7 @@ class FakeStore:
             budget_tokens=budget_tokens,
             created_at=now,
             updated_at=now,
+            spec=spec or {},
         )
         self.tasks[task_id] = row
         return row
@@ -90,6 +97,47 @@ class FakeStore:
 
     async def get_artifact(self, digest: str) -> Any | None:
         return self.artifacts[digest][1] if digest in self.artifacts else None
+
+    async def get_task(self, task_id: str) -> TaskRow | None:
+        return self.tasks.get(task_id)
+
+    async def begin_effect(self, task_id: str, idem_key: str) -> bool:
+        if (task_id, idem_key) in self.effects:
+            return False
+        self.effects[(task_id, idem_key)] = {
+            "intent_at": datetime.now(UTC),
+            "applied_at": None,
+            "result": None,
+        }
+        return True
+
+    async def finish_effect(self, task_id: str, idem_key: str, result: Any) -> None:
+        row = self.effects[(task_id, idem_key)]
+        if row["applied_at"] is None:
+            row["applied_at"] = datetime.now(UTC)
+            row["result"] = result
+
+    async def get_effect(self, task_id: str, idem_key: str) -> Any | None:
+        row = self.effects.get((task_id, idem_key))
+        if row is None:
+            return None
+        return EffectRow(
+            task_id=task_id,
+            idem_key=idem_key,
+            intent_at=row["intent_at"],
+            applied_at=row["applied_at"],
+            result=row["result"],
+        )
+
+    async def list_effects(self, task_id: str) -> list[Any]:
+        return [await self.get_effect(task_id, key[1]) for key in self.effects if key[0] == task_id]
+
+    async def pending_effects(self, task_id: str) -> list[Any]:
+        return [
+            row
+            for row in await self.list_effects(task_id)
+            if row is not None and row.applied_at is None
+        ]
 
 
 class ScriptedProvider:

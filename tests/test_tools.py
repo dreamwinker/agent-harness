@@ -14,13 +14,23 @@ def _builtins() -> None:
 
 
 def test_内置工具已注册() -> None:
-    assert names() == ["add", "echo"]
+    assert names() == ["add", "echo", "sleep"]
 
 
 def test_重复注册幂等() -> None:
     register_builtin_tools()
     register_builtin_tools()
-    assert names() == ["add", "echo"]
+    assert names() == ["add", "echo", "sleep"]
+
+
+def test_所有内置工具都是低风险() -> None:
+    """M1/M2 没有审批通道，注册一个 medium/high 工具就等于给 runtime 埋一颗雷。"""
+    assert {REGISTRY[name].risk for name in names()} == {"low"}
+
+
+def test_sleep_有上限且拒绝负数() -> None:
+    with pytest.raises(ValueError, match="不能为负"):
+        get("sleep").handler({"ms": -1})
 
 
 def test_未知工具抛UnknownTool() -> None:

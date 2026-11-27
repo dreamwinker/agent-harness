@@ -1,15 +1,23 @@
-"""runtime.py — 一次任务执行的唯一入口。
+"""runtime.py — 一次任务执行的唯一入口（首次运行与崩溃恢复共用）。
 
-这里做三件事：驱动 PLAN→APPROVE→ACT→OBSERVE→VERIFY 循环、把每一步写成事件、
-在固定锚点存快照。所有状态变化都走 fsm.apply()，运行时自己不算状态——它只负责
-"按顺序发事件"，因为事件才是唯一真相。
+这里做四件事：
 
-刻意不做的事：不重试 provider（重试策略会在事件里留下"试了几次"的坑，M2 再谈）、
+1. 驱动 PLAN→APPROVE→ACT→OBSERVE→VERIFY 循环，把每一步写成事件；
+2. 在固定锚点存快照（PLAN 出口与 OBSERVE 出口）；
+3. 工具执行前后各写一次 `effects`（intent / applied），让"做了一半"可被查出；
+4. 恢复时先把事件重放一遍（`replay.py`），从"进程刚醒"的状态接着跑。
+
+状态永远只由 `fsm.apply()` 算，运行时自己不算状态——它只负责按顺序发事件，
+因为事件才是唯一真相。
+
+刻意不做的事：不重试 provider（重试会在事件里留下"试了几次"的歧义）、
 不并发跑工具、不做审批（M3）。
 """
 
 from __future__ import annotations
 
+import asyncio
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -17,7 +25,9 @@ from typing import Any, Final
 import yaml
 
 from . import artifacts
+from .artifacts import ReplayDivergence
 from .fsm import (
+    TERMINAL_STATUSES,
     VERIFY_DONE,
     VERIFY_GIVE_UP,
     VERIFY_RETRY,
@@ -31,14 +41,19 @@ from .fsm import (
 )
 from .llm.provider import LlmRequest, LlmResponse, Provider, ProviderError
 from .obs import log
-from .store import Store
+from .replay import ReplayReport, replay
+from .store import EffectRow, Store
 from .tools.builtin import register_builtin_tools
-from .tools.registry import UnknownTool, get
+from .tools.registry import Tool, UnknownTool, get
 
 DEFAULT_PARAMS: Final[dict[str, Any]] = {"temperature": 0.0}
 DEFAULT_BUDGET_TOKENS: Final[int] = 20000
 DEFAULT_MAX_STEPS: Final[int] = 20
 DEFAULT_TOOLS: Final[tuple[str, ...]] = ("echo", "add")
+
+# resume_ms 的计时起点。放在模块级而不是函数里，是因为要覆盖"进程启动 →
+# 导入 → 连库 → 重放 → 打出第一条新事件"这整段——只测重放会漏掉最慢的那部分。
+PROCESS_START: Final[float] = time.perf_counter()
 
 SYSTEM_PROMPT: Final[str] = (
     "你在一个受控执行框架里完成研发任务。每一步只能做一件事："
@@ -49,9 +64,13 @@ SYSTEM_PROMPT: Final[str] = (
 class ApprovalRequired(RuntimeError):
     """工具风险等级高于 low，但没有可用的审批通道。
 
-    M1 没有审批表写入路径，所以这里必须失败。硬闯会让"没人批准就执行了中风险工具"
+    M1/M2 没有审批表写入路径，所以这里必须失败。硬闯会让"没人批准就执行了中风险工具"
     变成一个只有日志里才看得见的默认行为，而那正是要防的事。
     """
+
+
+class ResumeError(RuntimeError):
+    """任务不可恢复：不存在、已终态、或事件日志不足以重建状态。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +102,31 @@ class TaskSpec:
             tools=tuple(tools),
         )
 
+    @classmethod
+    def from_stored(cls, raw: dict[str, Any]) -> TaskSpec | None:
+        """从 `tasks.spec` 还原。字段不全就返回 None，让调用方显式退回到兜底值，
+        而不是悄悄跑一个 tools 列表为空的等价任务。"""
+        try:
+            return cls(
+                id=str(raw["id"]),
+                goal=str(raw["goal"]),
+                budget_tokens=int(raw["budget_tokens"]),
+                max_steps=int(raw["max_steps"]),
+                tools=tuple(str(tool) for tool in raw["tools"]),
+            )
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    def as_dict(self) -> dict[str, Any]:
+        """落到 `tasks.spec` 的那一份。恢复时要靠它重建等价的 llm_request。"""
+        return {
+            "id": self.id,
+            "goal": self.goal,
+            "tools": list(self.tools),
+            "max_steps": self.max_steps,
+            "budget_tokens": self.budget_tokens,
+        }
+
 
 @dataclass(frozen=True, slots=True)
 class RunResult:
@@ -93,6 +137,10 @@ class RunResult:
     tool_calls: int
     tokens_used: int
     answer: str = ""
+    # 只有 resume 才有值：从进程启动到第一条新事件的毫秒数。
+    resume_ms: float | None = None
+    replayed: int = 0
+    cache_hit_rate: float | None = None
 
 
 class Runtime:
@@ -116,13 +164,84 @@ class Runtime:
         self._task_id: str = ""
         self._last_seq: int = 0
         self._answer: str = ""
+        self._report: ReplayReport | None = None
+        self._resume_ms: float | None = None
+        self._measure_resume: bool = False
 
     # ---------------------------------------------------------------- 公开入口
     async def run(self) -> RunResult:
-        task = await self._store.create_task(self._spec.goal, self._spec.budget_tokens)
+        task = await self._store.create_task(
+            self._spec.goal,
+            self._spec.budget_tokens,
+            spec={
+                **self._spec.as_dict(),
+                "provider": self._provider.name,
+                "model": self._model,
+                "params": self._params,
+            },
+        )
         self._task_id = task.id
         log("task.created", task_id=task.id, spec=self._spec.id)
 
+        await self._drive()
+        return self._result()
+
+    async def resume(self, task_id: str, *, assume_applied: bool = False) -> RunResult:
+        """从事件日志恢复并继续跑。
+
+        `assume_applied` 决定"有 intent 没 applied"的副作用怎么处理：
+        默认**不重跑**、直接判失败（宁可停，也不要重复副作用）；打开它则视为已生效。
+        """
+        task = await self._store.get_task(task_id)
+        if task is None:
+            raise ResumeError(f"没有这个任务：{task_id}")
+        if task.status in TERMINAL_STATUSES:
+            raise ResumeError(f"任务 {task_id} 已经是终态 {task.status.value}，不需要恢复")
+
+        stored = TaskSpec.from_stored(task.spec or {})
+        if stored is not None:
+            # 恢复时以库里那份输入为准：拿 yaml 重跑一遍会得到不同的 llm_request，
+            # 幂等键随之改变，缓存必然不命中。
+            self._spec = stored
+        report = await replay(
+            self._store,
+            task_id,
+            goal=task.goal,
+            budget_tokens=task.budget_tokens or self._spec.budget_tokens,
+        )
+        self._task_id = task_id
+        self._state = report.state
+        self._history = list(report.history)
+        self._last_seq = report.last_seq
+        self._report = report
+        self._measure_resume = True
+        log(
+            "task.resumed",
+            task_id=task_id,
+            replayed=report.event_count,
+            cache_hit_rate=report.cache_hit_rate,
+            snapshot_seq=report.snapshot_seq,
+            phase=report.state.phase.value if report.state.phase else "none",
+        )
+
+        try:
+            await self._settle_interrupted(assume_applied)
+            await self._drive()
+        except ResumeError:
+            raise
+        except ApprovalRequired as exc:
+            await self._record_error("ApprovalRequired", exc)
+        except (ProviderError, UnknownTool, ValueError, IllegalTransition) as exc:
+            await self._record_error(type(exc).__name__, exc)
+        except ReplayDivergence as exc:
+            await self._record_error("ReplayDivergence", exc)
+        return self._result()
+
+    # ------------------------------------------------------------------ 主循环
+    async def _drive(self) -> None:
+        """首次运行与恢复共用。两者唯一的差别是"要不要先发一条 phase_enter(plan)"：
+        首次运行从 created 进来要发；恢复时状态已经停在 PLAN 里就不能再发一次
+        （PLAN→PLAN 是非法转移）。"""
         try:
             await self._loop()
         except ApprovalRequired as exc:
@@ -134,26 +253,14 @@ class Runtime:
             await self._record_error(type(exc).__name__, exc)
             raise
 
-        events = await self._store.last_seq(self._task_id)
-        log("task.finished", task_id=self._task_id, status=self._state.status.value, events=events)
-        return RunResult(
-            task_id=self._task_id,
-            status=self._state.status,
-            events=events,
-            step_no=self._state.step_no,
-            tool_calls=self._state.tool_calls,
-            tokens_used=self._state.tokens_used,
-            answer=self._answer,
-        )
-
-    # ------------------------------------------------------------------ 主循环
     async def _loop(self) -> None:
         while True:
             # 用 _is_terminal() 而不是直接读属性：mypy 认为"方法调用不会改状态"，
             # 循环入口的窄化会一直带到这里，把预算超限的 return 判成不可达。
             if _is_terminal(self._state):
                 return
-            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
+            if self._state.status is TaskStatus.CREATED or self._state.phase is not Phase.PLAN:
+                await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
             response = await self._plan()
             if _is_terminal(self._state):
                 # 预算在 apply(llm_response) 里被判定超限，已直接终态。不再发后续事件：
@@ -228,42 +335,213 @@ class Runtime:
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.APPROVE.value})
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
         await self._emit(EventKind.TOOL_CALL, {"tool": tool.name, "args": args}, idem_key=tool_key)
+        await self._apply_tool(tool, args, tool_key)
 
-        result: Any = tool.handler(args)
+    async def _apply_tool(self, tool: Tool, args: dict[str, Any], tool_key: str) -> None:
+        """执行工具，并保证"同一个 idem_key 最多真正执行一次"。
+
+        begin_effect 是这条路线上唯一的闸门：它由数据库主键裁决谁是第一次。
+        已经 applied 过的直接复用记录里的结果，绝不重跑——重跑一次可能是又写了一个
+        文件、又扣了一次钱，而"恢复"最不能做的事就是让副作用翻倍。
+        """
+        first_time = await self._store.begin_effect(self._task_id, tool_key)
+        if not first_time:
+            existing = await self._store.get_effect(self._task_id, tool_key)
+            if existing is None or existing.applied_at is None:
+                # 有 intent 没 applied：不知道做没做。这里不能猜，交给恢复流程按策略处理。
+                raise ReplayDivergence(
+                    f"工具 {tool.name} 的副作用 {tool_key[:12]}… 处于'不确定'状态，"
+                    "请用 harness resume 处理（默认不重跑）"
+                )
+            log("tool.reused", task_id=self._task_id, tool=tool.name, idem_key=tool_key)
+            await self._emit_tool_result(tool.name, args, existing.result, tool_key, reused=True)
+            await self._finish_step(tool.name, VERIFY_RETRY, "effect_already_applied")
+            return
+
+        # 放在线程里跑：工具可能阻塞几秒（sleep、网络、编译）。在事件循环里同步调用
+        # 会把整个进程冻住，连"心跳/日志"都打不出来，更别提让别的任务插进来。
+        result: Any = await asyncio.to_thread(tool.handler, args)
+        await self._store.finish_effect(self._task_id, tool_key, result)
+        await self._emit_tool_result(tool.name, args, result, tool_key)
+        await self._finish_step(tool.name, VERIFY_RETRY, "step_ok")
+
+    async def _emit_tool_result(
+        self,
+        name: str,
+        args: dict[str, Any],
+        result: Any,
+        tool_key: str,
+        *,
+        assumed: bool = False,
+        uncertain: bool = False,
+        reused: bool = False,
+    ) -> None:
         result_ref = await self._store.put_artifact("tool_result", result)
+        payload: dict[str, Any] = {
+            "tool": name,
+            "ok": not uncertain,
+            "result": result,
+            "result_ref": result_ref,
+        }
+        if assumed:
+            # 名字写全：`assumed_applied` 表示"没证据证明它生效了，是我们按策略认的"，
+            # 和 `reused`（有记录证明执行过）、`uncertain`（不知道）三者在 inspect 里一眼可辨。
+            payload["assumed_applied"] = True
+        if uncertain:
+            payload["uncertain"] = True
+        if reused:
+            payload["reused"] = True
         # 结果同时内联一份：它通常很小，内联能让 inspect 一步看懂"到底算出了什么"，
         # 而 result_ref 保证重放时比对的是同一份内容。
-        await self._emit(
-            EventKind.TOOL_RESULT,
-            {"tool": tool.name, "ok": True, "result": result, "result_ref": result_ref},
-            idem_key=tool_key,
-        )
+        await self._emit(EventKind.TOOL_RESULT, payload, idem_key=tool_key)
         self._history.append(
             {
                 "role": "assistant",
-                "content": f"调用工具 {tool.name}，参数 {artifacts.canonical_json(args)}",
+                "content": f"调用工具 {name}，参数 {artifacts.canonical_json(args)}",
             }
         )
         self._history.append({"role": "tool", "content": artifacts.canonical_json(result)})
 
+    async def _finish_step(self, name: str, decision: str, reason: str) -> None:
+        """一步的后半段：OBSERVE → 快照 → VERIFY → 判定。"""
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.OBSERVE.value})
         await self._snapshot("observe_exit")
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.VERIFY.value})
+        if decision == VERIFY_RETRY and self._state.step_no >= self._spec.max_steps:
+            # 步数用完了：这不算错误，是策略。事件里留下 reason，inspect 能看出区别。
+            await self._emit(
+                EventKind.NOTE,
+                {"decision": VERIFY_GIVE_UP, "tool": name, "reason": "max_steps_reached"},
+            )
+            return
+        await self._emit(EventKind.NOTE, {"decision": decision, "tool": name, "reason": reason})
 
-        # M1 的核验规则只有一条：工具没抛异常、且步数还有余量，就继续规划。
-        # 这不是"智能核验"，但它是可解释的，而且能证明 VERIFY 这一环不是摆设。
-        if self._state.step_no < self._spec.max_steps:
+    # ------------------------------------------------------------------ 恢复
+    async def _settle_interrupted(self, assume_applied: bool) -> None:
+        """把"上次被杀时正在做的那一步"收尾，让状态回到可继续的边界上。"""
+        pending = await self._store.pending_effects(self._task_id)
+        if pending:
+            await self._settle_pending_effects(pending, assume_applied)
+            return
+
+        if _is_terminal(self._state):
+            return
+
+        phase = self._state.phase
+        if phase is Phase.ACT:
+            last_call = self._last_tool_call()
+            if last_call is None:
+                raise ReplayDivergence("状态停在 ACT，但事件里找不到 tool_call")
+            name = str(last_call["tool"])
+            args = dict(last_call["args"])
+            key = artifacts.tool_idem_key(name, args)
+            if self._has_tool_result(key):
+                # 崩在 tool_result 之后、phase_enter(observe) 之前：结果已经在库里，
+                # 只差收尾。再发一条 tool_result 会让同一个工具出现两次结果。
+                await self._finish_step(name, VERIFY_RETRY, "resumed_after_result")
+                return
+            await self._apply_tool(get(name), args, key)
+            return
+
+        if phase is Phase.OBSERVE:
+            await self._finish_step(name="", decision=VERIFY_RETRY, reason="resumed_in_observe")
+            return
+
+        if phase is Phase.VERIFY:
+            stop, text = self._last_response_kind()
+            if stop == "final":
+                # 崩在"已拿到最终答复、还没记 done"之间：不要重新规划，直接记账。
+                self._answer = text
+                await self._emit(
+                    EventKind.NOTE, {"decision": VERIFY_DONE, "answer": text, "resumed": True}
+                )
+                return
             await self._emit(
                 EventKind.NOTE,
-                {"decision": VERIFY_RETRY, "tool": tool.name, "reason": "step_ok"},
+                {"decision": VERIFY_RETRY, "tool": "", "reason": "resumed_in_verify"},
             )
-        else:
+            return
+
+        if phase is Phase.APPROVE:
+            # 崩在"批准了但还没进 ACT"之间：这条路只能退回 PLAN 重新决策
+            # （APPROVE→PLAN 是 fsr 里合法的"未执行"边），已发的 approve/act 事件保留。
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
+            return
+
+    async def _settle_pending_effects(self, pending: list[EffectRow], assume_applied: bool) -> None:
+        """有 intent 没 applied：工具可能执行了一半。默认不重跑。"""
+        for effect in pending:
+            call = self._tool_call_by_key(effect.idem_key)
+            name = str(call["tool"]) if call else "unknown"
+            if assume_applied:
+                assumed = {
+                    "assumed_applied": True,
+                    "reason": "进程在工具执行中被杀，--assume-applied 视为已生效",
+                }
+                await self._store.finish_effect(self._task_id, effect.idem_key, assumed)
+                await self._emit_tool_result(
+                    name, call_args(call), assumed, effect.idem_key, assumed=True
+                )
+                await self._finish_step(name, VERIFY_RETRY, "resumed_assumed_applied")
+                continue
+
+            uncertain = {
+                "uncertain": True,
+                "reason": "有 intent 没有 applied_at：无法判断副作用是否生效，按策略不重跑",
+            }
+            await self._emit_tool_result(
+                name, call_args(call), uncertain, effect.idem_key, uncertain=True
+            )
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.OBSERVE.value})
+            await self._snapshot("observe_exit")
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.VERIFY.value})
             await self._emit(
                 EventKind.NOTE,
-                {"decision": VERIFY_GIVE_UP, "tool": tool.name, "reason": "max_steps_reached"},
+                {
+                    "decision": VERIFY_GIVE_UP,
+                    "tool": name,
+                    "reason": "uncertain_effect",
+                },
             )
+            return  # 一次只可能有一个在飞的工具，且此时任务已终态
 
     # -------------------------------------------------------------------- 基础
+    def _last_tool_call(self) -> dict[str, Any] | None:
+        report = self._report
+        if report is None:
+            return None
+        for event in reversed(report.events):
+            if event.kind is EventKind.TOOL_CALL:
+                return event.payload
+        return None
+
+    def _tool_call_by_key(self, idem_key: str) -> dict[str, Any] | None:
+        report = self._report
+        if report is None:
+            return None
+        for event in reversed(report.events):
+            if event.kind is EventKind.TOOL_CALL and event.idem_key == idem_key:
+                return event.payload
+        return None
+
+    def _has_tool_result(self, idem_key: str) -> bool:
+        report = self._report
+        if report is None:
+            return False
+        return any(
+            event.kind is EventKind.TOOL_RESULT and event.idem_key == idem_key
+            for event in report.events
+        )
+
+    def _last_response_kind(self) -> tuple[str | None, str]:
+        report = self._report
+        if report is None:
+            return None, ""
+        for event in reversed(report.events):
+            if event.kind is EventKind.LLM_RESPONSE:
+                return str(event.payload.get("stop_reason")), str(event.payload.get("text") or "")
+        return None, ""
+
     def _build_messages(self) -> list[dict[str, Any]]:
         manifest = "；".join(
             f"{tool.name}({artifacts.canonical_json(tool.params_schema.get('properties', {}))})"
@@ -284,6 +562,11 @@ class Runtime:
         self._state = apply(self._state, StepEvent(kind, payload))
         self._last_seq = seq
         await self._store.set_status(self._task_id, self._state.status)
+        if self._measure_resume and self._resume_ms is None:
+            self._resume_ms = (time.perf_counter() - PROCESS_START) * 1000.0
+            log(
+                "task.resume_first_event", task_id=self._task_id, seq=seq, resume_ms=self._resume_ms
+            )
         log(
             "event",
             task_id=self._task_id,
@@ -311,6 +594,25 @@ class Runtime:
             # 但必须让调用方知道任务没有干净地结束。
             log("error.unrecorded", task_id=self._task_id, type=error_type, message=str(nested))
 
+    def _result(self) -> RunResult:
+        report = self._report
+        return RunResult(
+            task_id=self._task_id,
+            status=self._state.status,
+            events=self._last_seq,
+            step_no=self._state.step_no,
+            tool_calls=self._state.tool_calls,
+            tokens_used=self._state.tokens_used,
+            answer=self._answer,
+            resume_ms=self._resume_ms,
+            replayed=0 if report is None else report.event_count,
+            cache_hit_rate=None if report is None else report.cache_hit_rate,
+        )
+
+
+def call_args(call: dict[str, Any] | None) -> dict[str, Any]:
+    return {} if call is None else dict(call.get("args") or {})
+
 
 def _is_terminal(state: StepState) -> bool:
     return state.is_terminal
@@ -327,4 +629,4 @@ def _response_payload(response: LlmResponse) -> dict[str, Any]:
     }
 
 
-__all__ = ["ApprovalRequired", "RunResult", "Runtime", "TaskSpec"]
+__all__ = ["ApprovalRequired", "ResumeError", "RunResult", "Runtime", "TaskSpec"]

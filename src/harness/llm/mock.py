@@ -23,6 +23,16 @@ SCRIPT: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
 
 FINAL_TEXT: Final[str] = "mock: 三步工具调用已完成，未执行任何真实副作用。"
 
+# M2 的恢复剧本：最后一步是 sleep，把"工具执行到一半"的窗口拉到 3 秒。
+# 测试要的是确定性：不能靠"希望刚好在写 intent 和写 applied 之间杀掉进程"。
+RESUME_SCRIPT: Final[tuple[tuple[str, dict[str, Any]], ...]] = (
+    ("echo", {"text": "resume-step-1"}),
+    ("add", {"a": 7, "b": 8}),
+    ("sleep", {"ms": 3000}),
+)
+
+RESUME_FINAL_TEXT: Final[str] = "mock: 崩溃后恢复并跑完剩余步骤，副作用未重复执行。"
+
 
 def estimate_tokens(messages: list[dict[str, Any]]) -> int:
     """极粗的 token 估算：4 字符 ≈ 1 token。
@@ -33,13 +43,27 @@ def estimate_tokens(messages: list[dict[str, Any]]) -> int:
 
 
 class MockProvider:
+    """script=None 用 SCRIPT；想换剧本（比如 M2 的 sleep 剧本）就显式传进来。
+
+    不用环境变量或配置文件切换剧本：剧本是测试的输入，应该跟着测试走，
+    藏在环境变量里会让"同一命令为什么跑出不同事件"变成谜案。
+    """
+
     name = "mock"
+
+    def __init__(
+        self,
+        script: tuple[tuple[str, dict[str, Any]], ...] | None = None,
+        final_text: str = FINAL_TEXT,
+    ) -> None:
+        self.script = SCRIPT if script is None else script
+        self.final_text = final_text
 
     async def complete(self, request: LlmRequest) -> LlmResponse:
         done = sum(1 for message in request.messages if message.get("role") == "tool")
         tokens_in = estimate_tokens(request.messages)
-        if done < len(SCRIPT):
-            tool_name, tool_args = SCRIPT[done]
+        if done < len(self.script):
+            tool_name, tool_args = self.script[done]
             return LlmResponse(
                 stop_reason="tool_call",
                 tool_name=tool_name,
@@ -49,7 +73,7 @@ class MockProvider:
             )
         return LlmResponse(
             stop_reason="final",
-            text=FINAL_TEXT,
+            text=self.final_text,
             tokens_in=tokens_in,
-            tokens_out=estimate_tokens([{"text": FINAL_TEXT}]),
+            tokens_out=estimate_tokens([{"text": self.final_text}]),
         )
