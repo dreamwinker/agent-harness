@@ -125,11 +125,12 @@ M2 做恢复与重放时会有更自然的测试入口。
 
 ### 5. ≥8 次写"为什么"的 commit
 
-实际 **17 次**（`git rev-list --count HEAD` = 17），正文都写了取舍理由，例如：
+实际 **18 次**（截至证据提交 `acdb921`，`git rev-list --count acdb921` = 18；此后只新增过文档修订），正文都写了取舍理由，例如：
 
 - `da943aa feat(db): 事件 seq 交给 advisory lock，不靠 max()+1 裸写`
 - `fa8960f fix: localhost 在 Windows 上会先走 ::1，连不上还卡住不报错`
 - `d78f341 fix(store): 裸字符串 kind 在入口就报清楚，别拖到下面变成 AttributeError`
+- `af26d52 test(db): 补 ProactorEventLoop 检测与迁移幂等，把 db.py 的兜底分支也钉住`
 
 ## 连上真库之后才发现的问题（都在这次运行前修掉了）
 
