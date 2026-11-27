@@ -1,0 +1,23 @@
+{
+  "conclusion": "task-001 是 M1 的验收样本：用 echo、add 两个低风险工具走完三步，证明「决策 → 执行 → 观测 → 核验」闭环；预算 20000 token、最多 10 步，不涉及审批与沙箱。",
+  "evidence": [
+    {
+      "claim": "样本任务只声明了 echo 与 add，没有中高风险工具",
+      "source": "tool:read_file:7",
+      "quote": "tools: [echo, add]"
+    },
+    {
+      "claim": "任务目标是跑通五段闭环并给出结论，而不是产出业务结果",
+      "source": "tool:read_file:6",
+      "quote": "goal: 用三步低风险工具调用验证「决策 → 执行 → 观测 → 核验」闭环，并给出结论"
+    },
+    {
+      "claim": "样本任务的 token 预算写在任务文件里，是 20000",
+      "source": "tool:read_file:8",
+      "quote": "budget_tokens: 20000"
+    }
+  ],
+  "pending": [
+    "没有核对 max_steps=10 在超出时是报 failed 还是 aborted，需要看 runtime 的终态判定"
+  ]
+}
