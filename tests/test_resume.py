@@ -1,0 +1,254 @@
+"""test_resume.py — 真的把进程杀掉，再看它能不能接着跑。
+
+这里的"崩溃"不是模拟：起一个子进程跑任务，等它在 sleep 工具里（intent 已写、
+applied_at 未写）时用 taskkill /F 杀掉，然后 resume。跨进程、跨连接池、
+跨事件循环——只有这样才能证明恢复逻辑没有偷偷依赖内存里的东西。
+
+三条硬性质：
+  1. 杀的时候确实停在"做了一半"，杀掉后副作用仍只有一行 intent；
+  2. 默认 resume **不重跑**可疑副作用，宁可失败也不让副作用翻倍；
+  3. `--assume-applied` 下能跑完，缓存命中率 100%，首条新事件 < 30 秒。
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import psycopg
+import pytest
+
+pytestmark = [pytest.mark.db, pytest.mark.e2e]
+
+TASK_FILE = Path(__file__).resolve().parents[1] / "evals" / "tasks" / "task-002-resume.yaml"
+PYTHON = sys.executable
+KILL_TIMEOUT_S = 30.0
+
+
+def _env(test_dsn: str) -> dict[str, str]:
+    env = dict(os.environ)
+    env["DATABASE_URL"] = test_dsn
+    env["HARNESS_PROVIDER"] = "mock"
+    env["HARNESS_LOG_LEVEL"] = "WARNING"
+    return env
+
+
+def _cli(
+    args: list[str], test_dsn: str, *, timeout: float = 120.0
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [PYTHON, "-m", "harness.cli", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=_env(test_dsn),
+        timeout=timeout,
+    )
+
+
+def _newest_task_id(test_dsn: str) -> str | None:
+    with psycopg.connect(test_dsn, autocommit=True) as conn:
+        row = conn.execute("select id from tasks order by created_at desc limit 1").fetchone()
+    return None if row is None else str(row[0])
+
+
+def _wait_for_sleep_tool_call(test_dsn: str, task_id: str, timeout: float = KILL_TIMEOUT_S) -> bool:
+    """轮询到"sleep 的 tool_call 已落库"就返回：此刻 handler 正在 sleep，窗口是开的。"""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        with psycopg.connect(test_dsn, autocommit=True) as conn:
+            row = conn.execute(
+                "select 1 from events where task_id = %s and kind = 'tool_call' "
+                "and payload->>'tool' = 'sleep' limit 1",
+                (task_id,),
+            ).fetchone()
+        if row is not None:
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def _kill(pid: int) -> None:
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True, check=False)
+    else:
+        os.kill(pid, 9)
+
+
+def _kill_during_sleep(test_dsn: str) -> str:
+    """起子进程跑到 sleep 中间，然后强杀，返回 task_id。"""
+    before = _newest_task_id(test_dsn)
+    child = subprocess.Popen(
+        [
+            PYTHON,
+            "-m",
+            "harness.cli",
+            "run",
+            str(TASK_FILE),
+            "--provider",
+            "mock",
+            "--mock-plan",
+            "resume",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=_env(test_dsn),
+    )
+    try:
+        task_id = None
+        deadline = time.monotonic() + KILL_TIMEOUT_S
+        while time.monotonic() < deadline and task_id is None:
+            task_id = _newest_task_id(test_dsn)
+            if task_id == before:
+                task_id = None
+                time.sleep(0.02)
+        assert task_id is not None, "子进程没有创建任务"
+        assert _wait_for_sleep_tool_call(test_dsn, task_id), "没等到 sleep 的 tool_call"
+        _kill(child.pid)
+    finally:
+        try:
+            child.wait(timeout=10)
+        except subprocess.TimeoutExpired:  # pragma: no cover - 极端情况下兜底
+            child.kill()
+    return task_id
+
+
+def _task_row(test_dsn: str, task_id: str) -> dict[str, Any]:
+    with psycopg.connect(test_dsn, autocommit=True) as conn:
+        conn.row_factory = psycopg.rows.dict_row
+        row = conn.execute("select * from tasks where id = %s", (task_id,)).fetchone()
+    assert row is not None
+    return dict(row)
+
+
+def _effects(test_dsn: str, task_id: str) -> list[dict[str, Any]]:
+    with psycopg.connect(test_dsn, autocommit=True) as conn:
+        conn.row_factory = psycopg.rows.dict_row
+        rows = conn.execute(
+            "select * from effects where task_id = %s order by intent_at", (task_id,)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _events(test_dsn: str, task_id: str) -> list[dict[str, Any]]:
+    with psycopg.connect(test_dsn, autocommit=True) as conn:
+        conn.row_factory = psycopg.rows.dict_row
+        rows = conn.execute(
+            "select * from events where task_id = %s order by seq", (task_id,)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def test_杀在sleep中间时副作用停在intent(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn)
+
+    assert _task_row(test_dsn, task_id)["status"] == "running"
+    effects = _effects(test_dsn, task_id)
+    assert len(effects) == 3  # echo / add / sleep 各一行
+    pending = [e for e in effects if e["applied_at"] is None]
+    assert len(pending) == 1
+    assert pending[0]["result"] is None
+
+
+def test_默认resume不重跑可疑副作用而是失败(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn)
+
+    result = _cli(["resume", task_id], test_dsn)
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert _task_row(test_dsn, task_id)["status"] == "failed"
+    effects = _effects(test_dsn, task_id)
+    sleep_effect = next(e for e in effects if e["applied_at"] is None)
+    assert sleep_effect["result"] is None  # 没有被"顺手补上"
+    events = _events(test_dsn, task_id)
+    assert any(e["kind"] == "tool_result" and e["payload"].get("uncertain") is True for e in events)
+    assert any(
+        e["kind"] == "note"
+        and e["payload"].get("decision") == "give_up"
+        and e["payload"].get("reason") == "uncertain_effect"
+        for e in events
+    )
+    # 关键：resume 之后没有多出一次 tool_call（没有重跑）。
+    assert sum(1 for e in events if e["kind"] == "tool_call") == 3
+
+
+def test_assume_applied后resume能跑完且缓存全命中(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn)
+    before = len(_events(test_dsn, task_id))
+
+    result = _cli(["resume", task_id, "--assume-applied"], test_dsn)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "status:  succeeded" in result.stdout
+    assert "缓存命中率 100.00%" in result.stdout, result.stdout
+    # resume_ms 必须真的被量出来，而且小于 30 秒。
+    line = next(line for line in result.stdout.splitlines() if "首条新事件耗时" in line)
+    ms = float(line.split("耗时")[1].split("ms")[0].strip())
+    assert 0 < ms < 30_000, line
+
+    effects = _effects(test_dsn, task_id)
+    assert len(effects) == 3
+    assert all(e["applied_at"] is not None for e in effects)
+    events = _events(test_dsn, task_id)
+    assert len(events) > before
+    assert [e["seq"] for e in events] == list(range(1, len(events) + 1))
+    assert any(
+        e["kind"] == "tool_result" and e["payload"].get("assumed_applied") is True for e in events
+    )
+    assert _task_row(test_dsn, task_id)["status"] == "succeeded"
+
+
+def test_恢复后的事件仍可重放且状态一致(test_dsn: str) -> None:
+    import asyncio
+
+    from harness.replay import replay
+    from harness.store import Store
+
+    task_id = _kill_during_sleep(test_dsn)
+    result = _cli(["resume", task_id, "--assume-applied"], test_dsn)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    async def _check() -> None:
+        store = await Store.connect(test_dsn)
+        try:
+            row = await store.get_task(task_id)
+            assert row is not None
+            report = await replay(store, task_id, goal=row.goal, budget_tokens=row.budget_tokens)
+            assert report.cache_hit_rate == 1.0
+            assert report.state.status.value == "succeeded"
+        finally:
+            await store.aclose()
+
+    asyncio.run(_check(), loop_factory=asyncio.SelectorEventLoop)
+
+
+def test_dry_run只读不写(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn)
+    before = len(_events(test_dsn, task_id))
+
+    result = _cli(["resume", task_id, "--dry-run"], test_dsn)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "dry-run：没有写入任何事件。" in result.stdout
+    assert "待定副作用" in result.stdout
+    assert len(_events(test_dsn, task_id)) == before
+    assert _task_row(test_dsn, task_id)["status"] == "running"
+
+
+def test_终态任务不能恢复(test_dsn: str) -> None:
+    run = _cli(["run", str(TASK_FILE.with_name("task-001.yaml")), "--provider", "mock"], test_dsn)
+    assert run.returncode == 0, run.stdout + run.stderr
+    task_id = run.stdout.split("task_id:")[1].split()[0]
+
+    result = _cli(["resume", task_id], test_dsn)
+
+    assert result.returncode == 1
+    assert "不需要恢复" in result.stderr

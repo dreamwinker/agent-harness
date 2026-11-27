@@ -1,0 +1,16 @@
+# 恢复场景的任务模板：三步工具调用，最后一步是 sleep(3000ms)。
+#
+# 为什么最后一步要 sleep：崩溃恢复最难的部分不是"重启进程"，而是"工具执行到一半
+# 进程没了"。sleep 把那个窗口拉到 3 秒，测试才能确定地在 intent 写完、applied_at
+# 还没写的时候把进程杀掉，而不是靠运气撞时间窗口。
+#
+# 跑法（M2 验收用）：
+#   harness run evals/tasks/task-002-resume.yaml --provider mock --mock-plan resume
+id: task-002-resume
+goal: 验证进程在工具执行中途被强杀后，能从事件日志恢复并跑完，且副作用不重复
+tools:
+  - echo
+  - add
+  - sleep
+budget_tokens: 20000
+max_steps: 10

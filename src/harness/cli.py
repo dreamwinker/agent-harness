@@ -18,13 +18,15 @@ import typer
 from psycopg_pool import PoolTimeout
 
 from . import __version__
+from .artifacts import ReplayDivergence
 from .config import load_settings
 from .db import migrate
 from .fsm import EventKind, TaskStatus
 from .llm import build_provider
 from .llm.provider import ProviderError
 from .obs import configure, redact
-from .runtime import RunResult, Runtime, TaskSpec
+from .replay import replay
+from .runtime import DEFAULT_BUDGET_TOKENS, ResumeError, RunResult, Runtime, TaskSpec
 from .store import EventRow, Store, TaskRow, open_store
 
 app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架（M1）")
@@ -80,6 +82,11 @@ def run(
     provider: str | None = typer.Option(None, "--provider", help="mock|deepseek，覆盖环境变量"),
     budget: int | None = typer.Option(None, "--budget", min=1, help="覆盖 token 预算"),
     max_steps: int | None = typer.Option(None, "--max-steps", min=1, help="覆盖步数上限"),
+    mock_plan: str = typer.Option(
+        "default",
+        "--mock-plan",
+        help="mock 剧本：default|resume（resume 最后一步是 sleep，供恢复演示）",
+    ),
 ) -> None:
     """跑一次任务，输出 task_id 与终态。"""
     settings = load_settings()
@@ -95,10 +102,16 @@ def run(
         # 提前失败：M1 没有真实 provider，别让用户以为 key 不对。
         settings.require_api_key()
 
+    try:
+        built = build_provider(name, mock_plan=mock_plan)
+    except ProviderError as exc:
+        typer.echo(f"provider 不可用: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
     async def _run() -> RunResult:
         store: Store = await open_store(settings.database_url)
         try:
-            runtime = Runtime(store, build_provider(name), spec, model=settings.model)
+            runtime = Runtime(store, built, spec, model=settings.model)
             return await runtime.run()
         finally:
             await store.aclose()
@@ -118,6 +131,130 @@ def run(
         f"events:  {result.events}  steps: {result.step_no}  "
         f"tools: {result.tool_calls}  tokens: {result.tokens_used}"
     )
+    if result.answer:
+        typer.echo(f"answer:  {redact(result.answer)}")
+    if result.status is not TaskStatus.SUCCEEDED:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def resume(
+    task_id: str = typer.Argument(..., help="要恢复的 task_id"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="只重放与体检，不写任何事件"),
+    assume_applied: bool = typer.Option(
+        False, "--assume-applied", help="把'有 intent 没 applied'的副作用视为已生效"
+    ),
+) -> None:
+    """从事件日志恢复一个中断的任务，并继续跑到终态。
+
+    恢复时不读 yaml：输入以 `tasks.spec` 为准，否则重建出的 llm_request 与原来不等价，
+    幂等键全变、缓存全不命中——那不是恢复，是重跑。
+    """
+    settings = load_settings()
+    configure(settings.log_level)
+
+    def _dry() -> int:
+        async def _report() -> dict[str, Any]:
+            store: Store = await open_store(settings.database_url)
+            try:
+                row = await store.get_task(task_id)
+                if row is None:
+                    raise ResumeError(f"没有这个任务: {task_id}")
+                spec = TaskSpec.from_stored(row.spec or {}) or TaskSpec(
+                    id=row.id,
+                    goal=row.goal,
+                    budget_tokens=row.budget_tokens or DEFAULT_BUDGET_TOKENS,
+                )
+                data = await replay(store, task_id, goal=row.goal, budget_tokens=spec.budget_tokens)
+                pending = await store.pending_effects(task_id)
+                return {
+                    "status": row.status.value,
+                    "events": data.event_count,
+                    "last_seq": data.last_seq,
+                    "snapshot_seq": data.snapshot_seq,
+                    "phase": data.state.phase.value if data.state.phase else "none",
+                    "llm_requests": data.llm_requests,
+                    "tool_calls": data.tool_calls,
+                    "cache_hit_rate": data.cache_hit_rate,
+                    "pending_effects": [effect.idem_key for effect in pending],
+                }
+            finally:
+                await store.aclose()
+
+        try:
+            data = _run_async(_report())
+        except DB_UNREACHABLE as exc:
+            typer.echo(_db_hint(exc), err=True)
+            return 3
+        except ReplayDivergence as exc:
+            typer.echo(f"重放对不上：{exc}", err=True)
+            return 1
+        except ResumeError as exc:
+            typer.echo(str(exc), err=True)
+            return 1
+        typer.echo(f"task     {task_id}")
+        typer.echo(f"status   {data['status']}")
+        typer.echo(f"events   {data['events']}（最后 seq {data['last_seq']}）")
+        typer.echo(f"phase    {data['phase']}   snapshot@{data['snapshot_seq']}")
+        typer.echo(
+            f"重放     llm_request {data['llm_requests']} 次 / tool_call {data['tool_calls']} 次，"
+            f"缓存命中率 {data['cache_hit_rate']:.2%}"
+        )
+        if data["pending_effects"]:
+            typer.echo(f"待定副作用 {len(data['pending_effects'])} 个（默认不重跑）")
+            for key in data["pending_effects"]:
+                typer.echo(f"  - {key}")
+        typer.echo("dry-run：没有写入任何事件。")
+        return 0
+
+    if dry_run:
+        raise typer.Exit(code=_dry())
+
+    async def _resume() -> RunResult:
+        store: Store = await open_store(settings.database_url)
+        try:
+            row = await store.get_task(task_id)
+            if row is None:
+                raise ResumeError(f"没有这个任务: {task_id}")
+            spec = TaskSpec.from_stored(row.spec or {}) or TaskSpec(
+                id=row.id,
+                goal=row.goal,
+                budget_tokens=row.budget_tokens or DEFAULT_BUDGET_TOKENS,
+            )
+            stored = row.spec or {}
+            provider = build_provider(str(stored.get("provider") or settings.provider).lower())
+            params = stored.get("params")
+            runtime = Runtime(
+                store,
+                provider,
+                spec,
+                model=str(stored.get("model") or settings.model),
+                params=params if isinstance(params, dict) else None,
+            )
+            return await runtime.resume(task_id, assume_applied=assume_applied)
+        finally:
+            await store.aclose()
+
+    try:
+        result = _run_async(_resume())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    except (ReplayDivergence, ResumeError) as exc:
+        typer.echo(f"无法恢复：{exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(f"task_id: {result.task_id}")
+    typer.echo(f"status:  {result.status.value}")
+    typer.echo(
+        f"events:  {result.events}  steps: {result.step_no}  "
+        f"tools: {result.tool_calls}  tokens: {result.tokens_used}"
+    )
+    if result.resume_ms is not None:
+        typer.echo(
+            f"恢复:    重放 {result.replayed} 条事件，首条新事件耗时 {result.resume_ms:.0f} ms，"
+            f"缓存命中率 {(result.cache_hit_rate or 0.0):.2%}"
+        )
     if result.answer:
         typer.echo(f"answer:  {redact(result.answer)}")
     if result.status is not TaskStatus.SUCCEEDED:
@@ -214,9 +351,13 @@ def _summarize(event: EventRow) -> str:
         case EventKind.TOOL_CALL:
             return f"{payload.get('tool')}({json.dumps(payload.get('args'), ensure_ascii=False)})"
         case EventKind.TOOL_RESULT:
-            return (
+            head = (
                 f"{payload.get('tool')} -> {json.dumps(payload.get('result'), ensure_ascii=False)}"
             )
+            for flag in ("reused", "assumed_applied", "uncertain"):
+                if payload.get(flag):
+                    head += f"  [{flag}]"
+            return head
         case EventKind.NOTE:
             decision = payload.get("decision")
             if decision:
