@@ -139,6 +139,10 @@ class Store:
         seq 的连续性靠 pg_advisory_xact_lock(task_id)：同一任务的并发追加被串行化，
         事务结束时锁自动释放。不用 DB sequence 是因为它全局递增，会在每个任务内留空洞。
         """
+        if not isinstance(kind, EventKind):
+            # 传进来裸字符串是调用方的 bug；报清楚类型，别让它在下面变成
+            # "str has no attribute value" 这种看不出源头的 AttributeError。
+            raise TypeError(f"kind 必须是 EventKind，收到 {type(kind).__name__}: {kind!r}")
         async with self._pool.connection() as conn, conn.transaction():
             await conn.execute("select pg_advisory_xact_lock(hashtext(%s)::bigint)", (task_id,))
             cursor = await conn.execute(

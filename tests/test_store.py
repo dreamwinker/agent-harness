@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 
+import psycopg
 import pytest
 
 from harness.artifacts import content_hash
@@ -85,12 +86,27 @@ async def test_idem_key落库(store: Store) -> None:
     assert event.idem_key == "abc123"
 
 
-async def test_非法kind被数据库拒绝(store: Store) -> None:
-    """绕过 fsm 直接写一个非法 kind，必须被 events_kind_check 拦住。"""
+async def test_非法kind被数据库拒绝(store: Store, test_dsn: str) -> None:
+    """绕过 fsm 直接写一个非法 kind，必须被 events_kind_check 拦住。
+
+    刻意用裸 SQL 而不是 append_event：要验证的是数据库这一层兜底，
+    即"就算有人绕过 store 的 API，坏数据也进不来"。
+    """
     task = await store.create_task("坏 kind")
-    with pytest.raises(Exception) as excinfo:
-        await store.append_event(task.id, "deploy", {})  # type: ignore[arg-type]
+    async with await psycopg.AsyncConnection.connect(test_dsn) as conn:
+        with pytest.raises(psycopg.errors.CheckViolation) as excinfo:
+            await conn.execute(
+                "insert into events (task_id, seq, kind, payload) values (%s, 1, 'deploy', '{}')",
+                (task.id,),
+            )
     assert "events_kind_check" in str(excinfo.value)
+
+
+async def test_append_event拒绝裸字符串kind(store: Store) -> None:
+    """传错类型要在入口就报清楚，而不是在下面变成 AttributeError。"""
+    task = await store.create_task("类型")
+    with pytest.raises(TypeError, match="kind 必须是 EventKind"):
+        await store.append_event(task.id, "deploy", {})  # type: ignore[arg-type]
 
 
 async def test_artifact内容寻址去重(store: Store) -> None:
