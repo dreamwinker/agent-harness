@@ -74,10 +74,15 @@ python -m harness.db migrate     # 期望：applied: 0001_init.sql
 pytest -q                        # 期望：全绿（DB 用例需要上面那个库，否则 skip）
 harness run evals/tasks/task-001.yaml --provider mock
 harness inspect <task_id>
+harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 5 秒）
 ```
 
-只用 mock provider、零 API 成本：`pytest -q` 与上面两条命令都不联网。
+只用 mock provider、零 API 成本：`pytest -q` 与上面几条命令都不联网。
 没有 Docker 时 `pytest -q -m "not db"` 只跑纯函数部分（状态机、幂等键、脱敏、mock 剧本）。
+
+`harness demo` 是给"不想读文档的人"准备的一分钟：它把 M2 的崩溃恢复当场演一遍，
+报表里每个数字都来自这一次真实运行。想先看"现在坏没坏"就跑 `python scripts/ops_report.py`
+（退出码 0/1/3，能进 cron），细节见 [`docs/06-运维与监控.md`](docs/06-运维与监控.md)。
 
 ## 两个设计问答（开工前先想清楚）
 
@@ -102,6 +107,7 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 | M2 ✅ | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md) |
 | M3 ✅ | 中风险工具停在 `waiting_approval`，`approve --yes` 后同一任务续跑；容器断网/只读/内存/越界四条 | [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md) |
 | M4 ✅ | 真实 `deepseek-chat` 跑 8 条任务 × 3 轮：成功率 ± 标准差、token、TTFT、P95；三类故障各 20/20 被正确判失败；Prefix Cache 开/关；LangGraph 对照组 | [`docs/benchmarks/m4-run.md`](docs/benchmarks/m4-run.md)、[`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md) |
+| 运维 | `harness demo` 现场杀一次并恢复；`scripts/ops_report.py` 体检带退出码 | [`docs/06-运维与监控.md`](docs/06-运维与监控.md) |
 
 ## 已知限制（刻意没做）
 
@@ -133,13 +139,15 @@ src/harness/
   subagent.py  子 Agent 摘要闸门（≤800 token，必须带证据）
   eval.py      评测口径：成功率±标准差、token、TTFT、P95
   faults.py    故障注入（只换传输层，解析路径不变）
-  cli.py       init/run/resume/approve/inspect/pending/eval
+  demo.py      一条命令演一遍"被杀 → 从事件日志续跑"
+  cli.py       init/run/resume/approve/inspect/pending/eval/demo
   llm/mock.py  确定性 mock provider（测试与 CI 唯一允许的来源）
   llm/deepseek.py  OpenAI 兼容流式客户端（真实模型）
 docs/          立项、需求、架构、benchmarks
 evals/tasks/   端到端任务 YAML（含审批、恢复）
 evals/eval/    评测任务集（8 条确定性任务）
-scripts/       验收证据脚本（m1/m2/m3/m4）、对照组、探针
+scripts/       验收证据脚本（m1/m2/m3/m4）、对照组、探针、ops_report.py 体检
+docs/06-运维与监控.md  日志/指标/告警/排查手册
 tests/         pytest
 ```
 
