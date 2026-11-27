@@ -12,7 +12,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-DEFAULT_DATABASE_URL = "postgresql://harness:harness@localhost:5433/harness"
+# 用 127.0.0.1 而不是 localhost：Windows 上 localhost 会先解析到 ::1，
+# 而 compose 发布的端口只在 IPv4 上，连 ::1 会被防火墙静默丢弃，表现为"卡住不报错"。
+DEFAULT_DATABASE_URL = "postgresql://harness:harness@127.0.0.1:5433/harness"
 KNOWN_PROVIDERS = ("mock", "deepseek")
 
 

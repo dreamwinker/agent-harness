@@ -26,7 +26,7 @@ from harness.store import Store, open_store
 if sys.platform == "win32":  # pragma: no cover - 平台相关
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-DEFAULT_DSN = "postgresql://harness:harness@localhost:5433/harness_test"
+DEFAULT_DSN = "postgresql://harness:harness@127.0.0.1:5433/harness_test"
 
 
 def _run_async[T](coro: Coroutine[Any, Any, T]) -> T:

@@ -48,7 +48,7 @@ def _db_hint(exc: BaseException) -> str:
     return (
         f"连不上数据库（{type(exc).__name__}: {exc}）\n"
         f"  - 起来了吗：docker compose up -d db 然后等 docker compose ps 显示 healthy\n"
-        f"  - 地址对不对：DATABASE_URL 默认 postgresql://harness:harness@localhost:5433/harness"
+        f"  - 地址对不对：DATABASE_URL 默认 postgresql://harness:harness@127.0.0.1:5433/harness"
     )
 
 

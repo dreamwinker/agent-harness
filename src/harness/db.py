@@ -69,7 +69,9 @@ async def migrate(dsn: str | None = None) -> list[str]:
     """按文件名顺序应用迁移，返回本次新应用的版本列表（幂等）。"""
     conninfo = dsn or load_settings().database_url
     applied: list[str] = []
-    async with await psycopg.AsyncConnection.connect(conninfo, autocommit=True) as conn:
+    async with await psycopg.AsyncConnection.connect(
+        conninfo, autocommit=True, connect_timeout=5
+    ) as conn:
         await conn.execute(
             """
             create table if not exists schema_migrations (
@@ -105,7 +107,15 @@ def _main(argv: list[str]) -> int:
     if not argv or argv[0] != "migrate":
         sys.stderr.write("用法: python -m harness.db migrate\n")
         return 2
-    applied = asyncio.run(migrate())
+    try:
+        applied = asyncio.run(migrate(), loop_factory=asyncio.SelectorEventLoop)
+    except psycopg.OperationalError as exc:
+        sys.stderr.write(
+            f"连不上数据库: {exc}\n"
+            "先 docker compose up -d db 并等 docker compose ps 显示 healthy，"
+            "或检查 DATABASE_URL（默认 postgresql://harness:harness@127.0.0.1:5433/harness）\n"
+        )
+        return 3
     if applied:
         sys.stdout.write("applied: " + ", ".join(applied) + "\n")
     else:
