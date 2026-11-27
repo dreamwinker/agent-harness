@@ -1,0 +1,39 @@
+# 规范路径的数据库环境：M1 起所有"可复算"的验证都必须能在这里跑出来。
+#
+# 为什么固定到 16.4 而不是 postgres:16：
+#   latest/major 浮动标签会让"三个月后同一份命令跑出不同结果"，而本项目的 benchmark
+#   要求命令可复算。小版本升级时改这一行，并记进 commit message。
+#
+# 为什么是 5433：本机可能已有 5432 的 PostgreSQL 实例，容器直接占 5432 有过冲突风险。
+#
+# 为什么不开 fsync=off 之类的"提速开关"：恢复语义是本项目要演示的核心，
+#   用牺牲持久性换测试速度，等于在恒温箱里测冰箱。
+
+name: agent-harness
+
+services:
+  db:
+    image: postgres:16.4-alpine
+    container_name: harness-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: harness
+      POSTGRES_DB: harness
+      # UTF8 + C 排序：事件 payload 是 jsonb，排序规则稳定比本地化排序更重要
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # 依赖 compose 的 healthcheck 而不是 sleep：脚本里 `up -d` 后立刻 migrate 是常态
+      test: ["CMD-SHELL", "pg_isready -U harness -d harness"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  pgdata:
+    name: agent-harness-pgdata
