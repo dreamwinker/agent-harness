@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from pathlib import Path
@@ -59,3 +60,33 @@ def test_初始迁移包含六个契约表() -> None:
 def test_迁移目录是真路径而不是打包后的相对路径() -> None:
     assert db.MIGRATIONS_DIR.is_absolute()
     assert Path(db.__file__).with_name("migrations") == db.MIGRATIONS_DIR
+
+
+def test_检测到ProactorEventLoop时报出修法(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Windows 默认事件循环是 Proactor，psycopg 异步模式不支持：要报出怎么改。"""
+
+    class FakeProactor:
+        pass
+
+    loop = FakeProactor()
+    monkeypatch.setattr(asyncio, "ProactorEventLoop", FakeProactor, raising=False)
+    monkeypatch.setattr(asyncio, "get_running_loop", lambda: loop)
+    with pytest.raises(RuntimeError, match="SelectorEventLoop"):
+        db._reject_proactor_loop()
+
+
+def test_没有ProactorEventLoop时不报错(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(asyncio, "ProactorEventLoop", None, raising=False)
+    db._reject_proactor_loop()  # 不抛就是通过
+
+
+def test_没有运行中的循环时交给上层(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeProactor:
+        pass
+
+    def _no_loop() -> None:
+        raise RuntimeError("no running event loop")
+
+    monkeypatch.setattr(asyncio, "ProactorEventLoop", FakeProactor, raising=False)
+    monkeypatch.setattr(asyncio, "get_running_loop", _no_loop)
+    db._reject_proactor_loop()

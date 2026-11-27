@@ -11,6 +11,7 @@ import asyncio
 import psycopg
 import pytest
 
+from harness import db
 from harness.artifacts import content_hash
 from harness.fsm import EventKind, TaskStatus
 from harness.store import Store
@@ -143,3 +144,17 @@ async def test_最新快照按seq取(store: Store) -> None:
 async def test_无快照返回None(store: Store) -> None:
     task = await store.create_task("空")
     assert await store.latest_snapshot(task.id) is None
+
+
+async def test_migrate幂等第二次什么都不做(test_dsn: str) -> None:
+    """重复迁移必须是空操作：CI 与本地都会反复跑，重复执行 DDL 会炸。"""
+    assert await db.migrate(test_dsn) == []
+    assert await db.migrate(test_dsn) == []
+
+
+def test_main在已迁移时打印already_up_to_date(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], test_dsn: str
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", test_dsn)
+    assert db._main(["migrate"]) == 0
+    assert "already up to date" in capsys.readouterr().out
