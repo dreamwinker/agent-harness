@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Iterator
 
 import pytest
@@ -191,7 +192,20 @@ def test_write_file_落在workspace里(tmp_path, monkeypatch) -> None:
     assert (tmp_path / "sub" / "demo.txt").read_text(encoding="utf-8") == "你好"
 
 
-@pytest.mark.parametrize("path", ["../escape.txt", "a/../../b.txt", "/abs.txt", "C:\\x.txt"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "../escape.txt",
+        "a/../../b.txt",
+        "/abs.txt",
+        # 盘符只在 Windows 上有特殊含义；在 POSIX 上 C:\x.txt 就是一个普通文件名，
+        # 拒掉它反而不对，所以这条用例按平台决定跑不跑。
+        pytest.param(
+            "C:\\x.txt",
+            marks=pytest.mark.skipif(sys.platform != "win32", reason="盘符语义只在 Windows 上成立"),
+        ),
+    ],
+)
 def test_write_file_拒绝越界路径(path: str, tmp_path, monkeypatch) -> None:
     """路径白名单必须自己写：Windows 上 C:x.txt 与 \\\\server\\share 都能"解析成功"。"""
     monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))

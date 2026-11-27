@@ -80,8 +80,8 @@ def _kill(pid: int) -> None:
         os.kill(pid, 9)
 
 
-def _kill_during_sleep(test_dsn: str) -> str:
-    """起子进程跑到 sleep 中间，然后强杀，返回 task_id。"""
+def _kill_during_sleep_once(test_dsn: str) -> str | None:
+    """杀一次。窗口没抓住（杀晚了一点、副作用已经 applied）时返回 None。"""
     before = _newest_task_id(test_dsn)
     child = subprocess.Popen(
         [
@@ -118,7 +118,25 @@ def _kill_during_sleep(test_dsn: str) -> str:
             child.wait(timeout=10)
         except subprocess.TimeoutExpired:  # pragma: no cover - 极端情况下兜底
             child.kill()
-    return task_id
+
+    # 只有"intent 已写、applied_at 未写"才算抓住了窗口。负载高时可能杀晚一点点，
+    # 那时工具已经返回，恢复路径会走"正常续跑"而不是"可疑副作用"，用例的前提就不成立。
+    pending = [e for e in _effects(test_dsn, task_id) if e["applied_at"] is None]
+    return task_id if pending else None
+
+
+def _kill_during_sleep(test_dsn: str, *, attempts: int = 3) -> str:
+    """起子进程跑到 sleep 中间，然后强杀，返回 task_id。
+
+    抓住窗口才算成功；没抓住就换个新任务重来，而不是让断言随机失败——
+    这个用例要测的是恢复语义，不是调度器的运气。
+    """
+    for attempt in range(1, attempts + 1):
+        task_id = _kill_during_sleep_once(test_dsn)
+        if task_id is not None:
+            return task_id
+        print(f"第 {attempt} 次没抓住 sleep 窗口（杀晚了一点），重来")
+    raise AssertionError(f"连续 {attempts} 次都没能在工具执行中杀掉进程")
 
 
 def _task_row(test_dsn: str, task_id: str) -> dict[str, Any]:
