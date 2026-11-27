@@ -58,16 +58,17 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 
-copy .env.example .env
-docker compose up -d db
-python -m harness.db migrate
+Copy-Item .env.example .env      # 只是本地默认值；密钥从环境变量读
+docker compose up -d db          # 等 docker compose ps 显示 healthy 再做下一步
+python -m harness.db migrate     # 期望：applied: 0001_init.sql
 
-pytest -q
+pytest -q                        # 期望：全绿（DB 用例需要上面那个库，否则 skip）
 harness run evals/tasks/task-001.yaml --provider mock
 harness inspect <task_id>
 ```
 
-无 Docker 时 M1 可先看纯函数测试：`pytest -q -m "not db"`。
+只用 mock provider、零 API 成本：`pytest -q` 与上面两条命令都不联网。
+没有 Docker 时 `pytest -q -m "not db"` 只跑纯函数部分（状态机、幂等键、脱敏、mock 剧本）。
 
 ## 两个设计问答（开工前先想清楚）
 
@@ -97,8 +98,9 @@ fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，�
 
 - 不做多租户 SaaS、Web 编排画布、K8s 调度、任意语言 SDK、生产级 RBAC、模型微调。这些是 6 个月工程。
 - 单机单写者语义：`events` 的 seq 靠 `pg_advisory_xact_lock` 串行化，够用但不追求水平扩展。
-- 本机开发用原生 PostgreSQL 17（端口 5433）替代容器验证；`docker-compose.yml` 是规范路径，M1 末尾会用容器复跑一遍。
-- 沙箱在 M1/M2 用 `LocalSandbox`（subprocess + 超时 + 目录限制），M3 换 `DockerSandbox`，接口不变。
+- M1 只注册低风险、无副作用的工具（`echo` / `add`），因此**没有沙箱**。一旦注册"写文件/跑命令"，
+  就必须同时有沙箱与审批通道（M3）——运行时对 `risk != low` 的工具直接拒绝并落 `error` 事件。
+- `deepseek` provider 在 M1 只是显式拒绝（`build_provider` 抛 `ProviderError`）：没验证过的能力不写进 README。
 
 ## 目录
 
