@@ -60,6 +60,27 @@ Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可
 - **OBSERVE** 结果落事件 + 打 `untrusted` 标签，大文本只留 `artifact_hash`
 - **VERIFY** 判定 达成 / 重试 / 放弃（重试有预算）
 
+## 面试演示（Mock，无 API Key）
+
+首次演示只需要准备好 **Python 3.12** 和已启动的 **Docker Desktop**。无需手动填写环境变量或单独建库：
+
+1. 克隆仓库，并等待 Docker Desktop 显示引擎已就绪。
+2. 在仓库根目录运行下面这一条命令：
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1
+   ```
+
+3. 脚本自动创建虚拟环境、安装依赖、启动 PostgreSQL、执行迁移并运行 `harness demo`。Demo 使用确定性 mock，不需要 API Key；它会启动子进程、强制终止一次，再从 PostgreSQL 事件日志恢复并打印时间线。脚本不会删除数据库卷。
+
+仓库同时提供终端 GIF 和面试现场备用 MP4：
+
+![Agent Harness 中断恢复 Demo](docs/assets/agent-harness-demo.gif)
+
+[下载 MP4 备用视频](docs/assets/agent-harness-demo.mp4)
+
+屏幕共享时建议把终端字号调到 16–18 pt，并保留至少 120 列宽度。
+
 ## 快速开始
 
 ```powershell
