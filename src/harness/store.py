@@ -80,6 +80,17 @@ class ApprovalRow:
     expires_at: datetime | None
 
 
+@dataclass(frozen=True, slots=True)
+class ApprovalRequestWrite:
+    """与 approval_request 事件在同一事务中写入的审批行数据。"""
+
+    approval_id: str
+    tool: str
+    args: dict[str, Any]
+    risk: str
+    expires_at: datetime
+
+
 def _dict_row(raw: Any) -> dict[str, Any]:
     """把游标行收窄成 dict。
 
@@ -231,16 +242,20 @@ class Store:
         kind: EventKind,
         payload: dict[str, Any],
         idem_key: str | None = None,
+        *,
+        task_status: TaskStatus | None = None,
+        approval: ApprovalRequestWrite | None = None,
     ) -> int:
-        """追加一条事件，返回新 seq。
+        """原子追加事件，并同步任务状态投影及可选审批行。
 
-        seq 的连续性靠 pg_advisory_xact_lock(task_id)：同一任务的并发追加被串行化，
-        事务结束时锁自动释放。不用 DB sequence 是因为它全局递增，会在每个任务内留空洞。
+        seq 的连续性靠 pg_advisory_xact_lock(task_id)：同一任务的追加被串行化。
+        事件、tasks.status 与审批行在同一事务里提交，避免崩溃留下"有审批请求事件、
+        却没有可供 approve 命令操作的审批行"这类半状态。
         """
         if not isinstance(kind, EventKind):
-            # 传进来裸字符串是调用方的 bug；报清楚类型，别让它在下面变成
-            # "str has no attribute value" 这种看不出源头的 AttributeError。
             raise TypeError(f"kind 必须是 EventKind，收到 {type(kind).__name__}: {kind!r}")
+        if approval is not None and kind is not EventKind.APPROVAL_REQUEST:
+            raise ValueError("approval 只能与 APPROVAL_REQUEST 事件一起写入")
         async with self._pool.connection() as conn, conn.transaction():
             await conn.execute("select pg_advisory_xact_lock(hashtext(%s)::bigint)", (task_id,))
             cursor = await conn.execute(
@@ -258,6 +273,27 @@ class Store:
                 """,
                 (task_id, seq, kind.value, Jsonb(payload), idem_key),
             )
+            if task_status is not None:
+                await conn.execute(
+                    "update tasks set status = %s, updated_at = now() where id = %s",
+                    (task_status.value, task_id),
+                )
+            if approval is not None:
+                await conn.execute(
+                    """
+                    insert into approvals (id, task_id, seq, tool, args, risk, status, expires_at)
+                    values (%s, %s, %s, %s, %s, %s, 'pending', %s)
+                    """,
+                    (
+                        approval.approval_id,
+                        task_id,
+                        seq,
+                        approval.tool,
+                        Jsonb(approval.args),
+                        approval.risk,
+                        approval.expires_at,
+                    ),
+                )
         return seq
 
     async def list_events(self, task_id: str, since_seq: int = 0) -> list[EventRow]:

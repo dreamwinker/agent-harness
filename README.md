@@ -1,6 +1,6 @@
 # agent-harness
 
-[![ci](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml)
+[![ci](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml)
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
@@ -12,6 +12,7 @@
 > [`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md)，
 > 原始输出在 `docs/benchmarks/raw/` 下。
 > 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
+> 简历指标与证据边界见 [`docs/07-简历项目评估.md`](docs/07-简历项目评估.md)。
 
 ## 为什么不用现成 workflow 引擎
 
@@ -47,7 +48,7 @@ Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可
                │ miss
         ┌──────▼───────┐   ┌───────────────┐   ┌──────────────┐
         │ Tool Executor │──▶│ Policy → HITL │──▶│ Sandbox      │
-        │ (MCP + 内置)  │   │ (风险分级)     │   │ (Docker)     │
+        │ (内置工具)     │   │ (风险分级)     │   │ (Docker)     │
         └──────────────┘   └───────────────┘   └──────────────┘
 ```
 

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
@@ -14,7 +15,7 @@ import pytest
 from harness import db
 from harness.artifacts import content_hash
 from harness.fsm import EventKind, TaskStatus
-from harness.store import Store
+from harness.store import ApprovalRequestWrite, Store
 
 pytestmark = pytest.mark.db
 
@@ -40,6 +41,46 @@ async def test_状态更新(store: Store) -> None:
     assert fetched is not None
     assert fetched.status is TaskStatus.RUNNING
     assert fetched.updated_at >= fetched.created_at
+
+
+
+async def test_event_and_task_status_commit_together(store: Store) -> None:
+    task = await store.create_task("atomic status")
+    seq = await store.append_event(
+        task.id,
+        EventKind.PHASE_ENTER,
+        {"phase": "plan"},
+        task_status=TaskStatus.RUNNING,
+    )
+    assert seq == 1
+    fetched = await store.get_task(task.id)
+    assert fetched is not None
+    assert fetched.status is TaskStatus.RUNNING
+    assert len(await store.list_events(task.id)) == 1
+
+
+async def test_approval_event_row_and_status_roll_back_together(store: Store) -> None:
+    """审批行写入失败时，事件与 waiting_approval 投影也必须回滚。"""
+    task = await store.create_task("atomic approval")
+    with pytest.raises(psycopg.Error):
+        await store.append_event(
+            task.id,
+            EventKind.APPROVAL_REQUEST,
+            {"tool": "danger", "approval_id": "not-a-uuid"},
+            task_status=TaskStatus.WAITING_APPROVAL,
+            approval=ApprovalRequestWrite(
+                approval_id="not-a-uuid",
+                tool="danger",
+                args={},
+                risk="high",
+                expires_at=datetime.now(UTC),
+            ),
+        )
+    fetched = await store.get_task(task.id)
+    assert fetched is not None
+    assert fetched.status is TaskStatus.CREATED
+    assert await store.list_events(task.id) == []
+    assert await store.list_approvals(task.id) == []
 
 
 async def test_seq从1连续(store: Store) -> None:

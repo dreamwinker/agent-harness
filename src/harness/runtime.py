@@ -47,7 +47,7 @@ from .fsm import (
 from .llm.provider import LlmRequest, LlmResponse, Provider, ProviderError
 from .obs import log
 from .replay import ReplayReport, replay
-from .store import ApprovalRow, EffectRow, Store
+from .store import ApprovalRequestWrite, ApprovalRow, EffectRow, Store
 from .tools.builtin import register_builtin_tools
 from .tools.registry import Tool, UnknownTool, get
 from .tools.sandbox import register_sandbox_tools
@@ -370,7 +370,7 @@ class Runtime:
         """
         approval_id = str(uuid.uuid4())
         expires_at = datetime.now(UTC) + APPROVAL_TTL
-        seq = await self._emit(
+        await self._emit(
             EventKind.APPROVAL_REQUEST,
             {
                 "tool": tool.name,
@@ -379,15 +379,13 @@ class Runtime:
                 "approval_id": approval_id,
                 "expires_at": expires_at.isoformat(),
             },
-        )
-        await self._store.request_approval(
-            self._task_id,
-            seq,
-            tool.name,
-            args,
-            tool.risk,
-            expires_at,
-            approval_id=approval_id,
+            approval=ApprovalRequestWrite(
+                approval_id=approval_id,
+                tool=tool.name,
+                args=args,
+                risk=tool.risk,
+                expires_at=expires_at,
+            ),
         )
         log(
             "approval.requested",
@@ -585,6 +583,28 @@ class Runtime:
             return
 
         phase = self._state.phase
+        if phase is Phase.PLAN:
+            # llm_response 已经持久化、但 tool_call/VERIFY 尚未写入时，沿用 artifact
+            # 中的决定继续执行；重新询问模型会产生重复费用，也可能换一条执行路线。
+            response = await self._pending_response()
+            if response is not None:
+                if response.stop_reason == "final":
+                    self._answer = response.text
+                    await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.VERIFY.value})
+                    await self._emit(
+                        EventKind.NOTE,
+                        {"decision": VERIFY_DONE, "answer": response.text, "resumed": True},
+                    )
+                    return
+                if response.stop_reason == "tool_call":
+                    await self._execute(response)
+                    return
+                raise ReplayDivergence(
+                    f"已保存的 LLM 响应 stop_reason 无效：{response.stop_reason!r}"
+                )
+            # 没有 llm_response 事件表示模型调用尚未被确认；_drive 会重新请求模型。
+            return
+
         if phase is Phase.ACT:
             last_call = self._last_tool_call()
             if last_call is None:
@@ -700,6 +720,44 @@ class Runtime:
             for event in report.events
         )
 
+    async def _pending_response(self) -> LlmResponse | None:
+        """取最后一条已保存的 LLM 决策，仅用于 PLAN 出口的崩溃恢复。"""
+        report = self._report
+        if report is None or not report.events:
+            return None
+        event = report.events[-1]
+        if event.kind is not EventKind.LLM_RESPONSE:
+            return None
+        ref = event.payload.get("response_ref")
+        if not isinstance(ref, str):
+            raise ReplayDivergence(f"第 {event.seq} 条 llm_response 缺少 response_ref")
+        payload = await self._store.get_artifact(ref)
+        if not isinstance(payload, dict):
+            raise ReplayDivergence(f"第 {event.seq} 条 llm_response artifact 缺失或格式错误")
+        try:
+            return LlmResponse(
+                stop_reason=str(payload["stop_reason"]),
+                text=str(payload.get("text") or ""),
+                tool_name=(
+                    None if payload.get("tool_name") is None else str(payload["tool_name"])
+                ),
+                tool_args=dict(payload.get("tool_args") or {}),
+                tokens_in=int(payload.get("tokens_in") or 0),
+                tokens_out=int(payload.get("tokens_out") or 0),
+                ttft_ms=(
+                    None if payload.get("ttft_ms") is None else int(payload["ttft_ms"])
+                ),
+                cache_hit_tokens=(
+                    None
+                    if payload.get("cache_hit_tokens") is None
+                    else int(payload["cache_hit_tokens"])
+                ),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ReplayDivergence(
+                f"第 {event.seq} 条 llm_response artifact 无法还原：{exc}"
+            ) from exc
+
     def _last_response_kind(self) -> tuple[str | None, str]:
         report = self._report
         if report is None:
@@ -718,17 +776,29 @@ class Runtime:
         return [{"role": "system", "content": system}, *self._history]
 
     async def _emit(
-        self, kind: EventKind, payload: dict[str, Any], *, idem_key: str | None = None
+        self,
+        kind: EventKind,
+        payload: dict[str, Any],
+        *,
+        idem_key: str | None = None,
+        approval: ApprovalRequestWrite | None = None,
     ) -> int:
-        """追加事件并推进状态。
+        """先用纯状态机校验，再原子追加事件、状态投影与审批行。
 
-        顺序不能反：先落库再 apply，意味着"库里的事件"严格领先于"内存里的状态"。
-        反过来的话，进程在两者之间挂掉会留下"状态改了但事件没写"的幽灵。
+        DB 事务提交后再替换内存状态。非法事件不会进入事件表；进程若在提交后退出，
+        resume 会从已提交事件重建状态。
         """
-        seq = await self._store.append_event(self._task_id, kind, payload, idem_key)
-        self._state = apply(self._state, StepEvent(kind, payload))
+        next_state = apply(self._state, StepEvent(kind, payload))
+        seq = await self._store.append_event(
+            self._task_id,
+            kind,
+            payload,
+            idem_key,
+            task_status=next_state.status,
+            approval=approval,
+        )
+        self._state = next_state
         self._last_seq = seq
-        await self._store.set_status(self._task_id, self._state.status)
         if self._measure_resume and self._resume_ms is None:
             self._resume_ms = (time.perf_counter() - PROCESS_START) * 1000.0
             log(
