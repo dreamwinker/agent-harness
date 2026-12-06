@@ -18,7 +18,16 @@ from typing import Any
 import pytest
 
 from harness.artifacts import content_hash
-from harness.fsm import TERMINAL_STATUSES, EventKind, Phase, StepEvent, StepState, TaskStatus, apply
+from harness.fsm import (
+    TERMINAL_STATUSES,
+    EventKind,
+    IllegalTransition,
+    Phase,
+    StepEvent,
+    StepState,
+    TaskStatus,
+    apply,
+)
 from harness.llm.mock import MockProvider
 from harness.llm.provider import LlmResponse
 from harness.runtime import Runtime, TaskSpec
@@ -70,7 +79,14 @@ class FakeStore:
         self.tasks[task_id] = replace(self.tasks[task_id], status=status)
 
     async def append_event(
-        self, task_id: str, kind: EventKind, payload: dict[str, Any], idem_key: str | None = None
+        self,
+        task_id: str,
+        kind: EventKind,
+        payload: dict[str, Any],
+        idem_key: str | None = None,
+        *,
+        task_status: TaskStatus | None = None,
+        approval: Any | None = None,
     ) -> int:
         seq = len(self.events) + 1
         self.events.append(
@@ -83,6 +99,18 @@ class FakeStore:
                 created_at=datetime.now(UTC),
             )
         )
+        if task_status is not None:
+            await self.set_status(task_id, task_status)
+        if approval is not None:
+            await self.request_approval(
+                task_id,
+                seq,
+                approval.tool,
+                approval.args,
+                approval.risk,
+                approval.expires_at,
+                approval_id=approval.approval_id,
+            )
         return seq
 
     async def list_events(self, task_id: str, since_seq: int = 0) -> list[EventRow]:
@@ -469,6 +497,87 @@ async def test_tool_call缺tool_name算provider违约() -> None:
     error = next(e for e in store.events if e.kind is EventKind.ERROR)
     assert error.payload["type"] == "ProviderError"
     assert "tool_name" in error.payload["message"]
+
+
+async def test_非法事件在持久化前被状态机拒绝() -> None:
+    store = FakeStore()
+    task = await store.create_task(GOAL)
+    runtime = Runtime(store, ScriptedProvider([]), spec(), model="m")
+    runtime._task_id = task.id
+
+    with pytest.raises(IllegalTransition):
+        await runtime._emit(EventKind.TOOL_RESULT, {"result": "should not persist"})
+
+    assert store.events == []
+    assert store.tasks[task.id].status is TaskStatus.CREATED
+
+
+class SimulatedProcessExit(BaseException):
+    """测试中模拟在两条事件之间被强制终止的进程。"""
+
+
+@pytest.mark.parametrize(
+    ("response", "expected_provider_calls", "expected_tool_calls"),
+    [
+        (
+            LlmResponse(stop_reason="tool_call", tool_name="echo", tool_args={"text": "pending"}),
+            2,
+            1,
+        ),
+        (LlmResponse(stop_reason="final", text="done before verify"), 1, 0),
+    ],
+)
+async def test_恢复时复用已落库的llm决策(
+    monkeypatch: pytest.MonkeyPatch,
+    response: LlmResponse,
+    expected_provider_calls: int,
+    expected_tool_calls: int,
+) -> None:
+    """在 llm_response 落库后模拟断电；恢复不能重新询问模型或丢掉该决策。"""
+    responses = [response]
+    if response.stop_reason == "tool_call":
+        responses.append(LlmResponse(stop_reason="final", text="finished"))
+    provider = ScriptedProvider(responses)
+    store = FakeStore()
+    runtime = Runtime(store, provider, spec(), model="m")
+    original_emit = runtime._emit
+
+    async def leave_event_log_unchanged(*_args: Any, **_kwargs: Any) -> None:
+        # 真正的 SIGKILL 不会追加 error 事件；测试也保留同样的持久化边界。
+        return None
+
+    async def crash_before_verify(
+        kind: EventKind,
+        payload: dict[str, Any],
+        *,
+        idem_key: str | None = None,
+        approval: Any | None = None,
+    ) -> int:
+        if kind is EventKind.PHASE_ENTER and payload.get("phase") == Phase.VERIFY.value:
+            raise SimulatedProcessExit()
+        return await original_emit(kind, payload, idem_key=idem_key, approval=approval)
+
+    async def crash_before_execute(_response: LlmResponse) -> None:
+        raise SimulatedProcessExit()
+
+    monkeypatch.setattr(runtime, "_record_error", leave_event_log_unchanged)
+    if response.stop_reason == "tool_call":
+        monkeypatch.setattr(runtime, "_execute", crash_before_execute)
+    else:
+        monkeypatch.setattr(runtime, "_emit", crash_before_verify)
+
+    with pytest.raises(SimulatedProcessExit):
+        await runtime.run()
+
+    task_id = next(iter(store.tasks))
+    assert store.events[-1].kind is EventKind.LLM_RESPONSE
+    resumed = Runtime(store, provider, spec(), model="m")
+    result = await resumed.resume(task_id)
+
+    assert result.status is TaskStatus.SUCCEEDED
+    assert provider.calls == expected_provider_calls
+    assert sum(event.kind is EventKind.TOOL_CALL for event in store.events) == expected_tool_calls
+    assert not [event for event in store.events if event.kind is EventKind.ERROR]
 
 
 class ExplodingProvider:

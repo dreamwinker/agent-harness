@@ -577,10 +577,14 @@ def demo(
     settings = load_settings()
     configure(settings.log_level)
 
+    def show_progress(message: str) -> None:
+        typer.echo("")
+        typer.echo(message)
+
     async def _demo() -> Any:
         store: Store = await open_store(settings.database_url)
         try:
-            return await run_demo(store, settings, attempts=attempts)
+            return await run_demo(store, settings, attempts=attempts, progress=show_progress)
         finally:
             await store.aclose()
 

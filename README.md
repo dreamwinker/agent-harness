@@ -1,6 +1,6 @@
 # agent-harness
 
-[![ci](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml)
+[![ci](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml)
 
 把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
 
@@ -12,6 +12,7 @@
 > [`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md)，
 > 原始输出在 `docs/benchmarks/raw/` 下。
 > 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
+> 简历指标与证据边界见 [`docs/07-简历项目评估.md`](docs/07-简历项目评估.md)。
 
 ## 为什么不用现成 workflow 引擎
 
@@ -47,7 +48,7 @@ Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可
                │ miss
         ┌──────▼───────┐   ┌───────────────┐   ┌──────────────┐
         │ Tool Executor │──▶│ Policy → HITL │──▶│ Sandbox      │
-        │ (MCP + 内置)  │   │ (风险分级)     │   │ (Docker)     │
+        │ (内置工具)     │   │ (风险分级)     │   │ (Docker)     │
         └──────────────┘   └───────────────┘   └──────────────┘
 ```
 
@@ -58,6 +59,27 @@ Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可
 - **ACT** 沙箱内真实执行；先写 `effects.intent`，成功再补 `applied_at`
 - **OBSERVE** 结果落事件 + 打 `untrusted` 标签，大文本只留 `artifact_hash`
 - **VERIFY** 判定 达成 / 重试 / 放弃（重试有预算）
+
+## 面试演示（Mock，无 API Key）
+
+首次演示只需要准备好 **Python 3.12** 和已启动的 **Docker Desktop**。无需手动填写环境变量或单独建库：
+
+1. 克隆仓库，并等待 Docker Desktop 显示引擎已就绪。
+2. 在仓库根目录运行下面这一条命令：
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1
+   ```
+
+3. 脚本自动创建虚拟环境、安装依赖、启动 PostgreSQL、执行迁移并运行 `harness demo`。Demo 使用确定性 mock，不需要 API Key；终端会逐步显示子进程启动、检查点落库、强制终止、待定副作用核验和恢复重放，再输出事件时间线与重复调用检查。脚本不会删除数据库卷。
+
+仓库同时提供终端 GIF 和面试现场备用 MP4：
+
+![Agent Harness 中断恢复 Demo](docs/assets/agent-harness-demo.gif)
+
+[下载 MP4 备用视频](docs/assets/agent-harness-demo.mp4)
+
+屏幕共享时建议把终端字号调到 16–18 pt，并保留至少 120 列宽度。
 
 ## 快速开始
 
@@ -74,7 +96,7 @@ python -m harness.db migrate     # 期望：applied: 0001_init.sql
 pytest -q                        # 期望：全绿（DB 用例需要上面那个库，否则 skip）
 harness run evals/tasks/task-001.yaml --provider mock
 harness inspect <task_id>
-harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 5 秒）
+harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 6 秒）
 ```
 
 只用 mock provider、零 API 成本：`pytest -q` 与上面几条命令都不联网。
