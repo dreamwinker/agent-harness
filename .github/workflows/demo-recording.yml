@@ -10,7 +10,6 @@ on:
       - "src/harness/**"
       - "pyproject.toml"
       - "README.md"
-      - "docs/assets/**"
 
 permissions:
   contents: write

@@ -18,6 +18,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -104,7 +105,12 @@ async def _wait_for_kill_tool(store: Store, task_id: str, timeout_s: float) -> b
     return False
 
 
-async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
+Progress = Callable[[str], None]
+
+
+async def _attempt(
+    store: Store, settings: Settings, progress: Progress | None = None
+) -> DemoReport | None:
     """跑一次"起子进程 → 等到窗口 → 强杀 → 恢复"。窗口没抓住返回 None（调用方重试）。"""
     before = await store.newest_task()
     before_id = before.id if before is not None else None
@@ -119,6 +125,8 @@ async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
         "--mock-plan",
         "resume",
     ]
+    if progress is not None:
+        progress("[1/5] 启动真实子进程，运行确定性的 mock 多步任务。")
     # 起进程在 Windows 上要几十毫秒，直接放在事件循环里会让轮询线程跟着停一下；
     # 丢给线程池，等待窗口的那段轮询才是连续的。
     proc = await asyncio.to_thread(
@@ -133,8 +141,14 @@ async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
     )
     try:
         task_id = await _wait_for_task(store, before_id, START_TIMEOUT_S)
+        if progress is not None:
+            progress(f"[2/5] 任务已写入 PostgreSQL：{task_id}。等待 sleep 工具调用进入事件日志。")
         if not await _wait_for_kill_tool(store, task_id, START_TIMEOUT_S):
+            if progress is not None:
+                progress("没有观察到目标工具调用；本次不作为有效演示，准备重试。")
             return None
+        if progress is not None:
+            progress("[3/5] 已观察到 tool_call(sleep) 落库；现在强制终止子进程，不执行清理逻辑。")
         _kill(proc)
     finally:
         try:
@@ -146,7 +160,15 @@ async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
     pending = await store.pending_effects(task_id)
     if not pending:
         # 杀晚了一点点：副作用已经 applied，恢复会走"正常续跑"，演示的重点（可疑副作用）就没了。
+        if progress is not None:
+            progress("子进程已终止，但工具副作用已完成；本次不算有效演示，准备重试。")
         return None
+    if progress is not None:
+        progress(
+            f"[4/5] 子进程已终止；数据库确认 {len(events)} 条事件、{len(pending)} 个副作用只有 intent，"
+            "尚无 applied_at。暂停 1 秒后从检查点恢复。"
+        )
+    await asyncio.sleep(1.0)
 
     row = await store.get_task(task_id)
     assert row is not None
@@ -172,7 +194,14 @@ async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
         model=str(stored.get("model") or settings.model),
         params=params if isinstance(params, dict) else None,
     )
+    if progress is not None:
+        progress("[5/5] 调用 Runtime.resume：从已保存事件重放，不重新请求已缓存的模型决策。")
     result = await runtime.resume(task_id, assume_applied=True)
+    if progress is not None:
+        progress(
+            f"恢复完成：status={result.status.value}，重放 {result.replayed} 条事件，"
+            f"工具调用总数 {result.tool_calls}。下面核对时间线和副作用记录。"
+        )
     return DemoReport(
         task_id=task_id,
         events_before_kill=len(events),
@@ -188,15 +217,19 @@ async def _attempt(store: Store, settings: Settings) -> DemoReport | None:
 
 
 async def run_demo(
-    store: Store, settings: Settings, *, attempts: int = DEMO_ATTEMPTS
+    store: Store,
+    settings: Settings,
+    *,
+    attempts: int = DEMO_ATTEMPTS,
+    progress: Progress | None = None,
 ) -> DemoReport:
     """最多试 `attempts` 次，直到真的抓到"intent 已写、applied 未写"的窗口。"""
     for attempt in range(1, attempts + 1):
-        report = await _attempt(store, settings)
+        report = await _attempt(store, settings, progress=progress)
         if report is not None:
             return report
-        if attempt < attempts:
-            print(f"第 {attempt} 次没抓住工具执行中的窗口（杀晚了），重来")
+        if attempt < attempts and progress is not None:
+            progress(f"第 {attempt} 次没抓住工具执行中的窗口（杀晚了），重来。")
     raise RuntimeError(f"连续 {attempts} 次都没能在工具执行中杀掉进程")
 
 
@@ -215,6 +248,11 @@ def render_report(report: DemoReport, *, summarize: Any) -> list[str]:
         "",
         "副作用（每个 idem_key 只应该有一行）：",
     ]
+    tool_calls = [event for event in report.timeline if event.kind is EventKind.TOOL_CALL]
+    duplicate_idem_keys = len(tool_calls) - len({event.idem_key for event in tool_calls})
+    lines.insert(
+        -2, f"工具调用核对  共 {len(tool_calls)} 次，重复 idem_key {duplicate_idem_keys} 次"
+    )
     for effect in report.effects:
         state = "applied" if effect.applied_at is not None else "pending"
         result = effect.result if isinstance(effect.result, dict) else {}

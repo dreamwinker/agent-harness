@@ -71,7 +71,7 @@ Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1
    ```
 
-3. 脚本自动创建虚拟环境、安装依赖、启动 PostgreSQL、执行迁移并运行 `harness demo`。Demo 使用确定性 mock，不需要 API Key；它会启动子进程、强制终止一次，再从 PostgreSQL 事件日志恢复并打印时间线。脚本不会删除数据库卷。
+3. 脚本自动创建虚拟环境、安装依赖、启动 PostgreSQL、执行迁移并运行 `harness demo`。Demo 使用确定性 mock，不需要 API Key；终端会逐步显示子进程启动、检查点落库、强制终止、待定副作用核验和恢复重放，再输出事件时间线与重复调用检查。脚本不会删除数据库卷。
 
 仓库同时提供终端 GIF 和面试现场备用 MP4：
 
@@ -96,7 +96,7 @@ python -m harness.db migrate     # 期望：applied: 0001_init.sql
 pytest -q                        # 期望：全绿（DB 用例需要上面那个库，否则 skip）
 harness run evals/tasks/task-001.yaml --provider mock
 harness inspect <task_id>
-harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 5 秒）
+harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 6 秒）
 ```
 
 只用 mock provider、零 API 成本：`pytest -q` 与上面几条命令都不联网。

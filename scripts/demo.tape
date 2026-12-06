@@ -13,4 +13,4 @@ Env HARNESS_LOG_LEVEL "WARNING"
 Type "python -m harness.cli demo"
 Sleep 500ms
 Enter
-Sleep 18s
+Sleep 8s

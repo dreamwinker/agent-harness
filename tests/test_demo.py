@@ -21,17 +21,24 @@ pytestmark = pytest.mark.db
 
 def test_演示能杀掉并恢复(store: Store, test_dsn: str) -> None:
     settings = replace(load_settings(), database_url=test_dsn)
+    progress: list[str] = []
 
     async def _go() -> tuple[object, Store]:
         own = await open_store(test_dsn)
         try:
-            return await run_demo(own, settings, attempts=DEMO_ATTEMPTS), own
+            return await run_demo(
+                own, settings, attempts=DEMO_ATTEMPTS, progress=progress.append
+            ), own
         finally:
             await own.aclose()
 
     report, _ = asyncio.run(_go())
 
     assert report.status is TaskStatus.SUCCEEDED
+    assert any("强制终止子进程" in message for message in progress)
+    assert any("只有 intent" in message for message in progress)
+    assert any("Runtime.resume" in message for message in progress)
+    assert any("恢复完成" in message for message in progress)
     # 杀点在工具执行中：恢复必须从事件重放开始，而不是从头再跑
     assert report.replayed > 0
     assert report.pending_before_resume >= 1
@@ -65,4 +72,5 @@ def test_演示报表把关键数字都打出来(store: Store, test_dsn: str) ->
     assert "tool_call" in text
     assert "缓存命中率 100.00%" in text
     assert "终态      succeeded" in text
+    assert "重复 idem_key 0 次" in text
     assert text.count("applied") >= 1
