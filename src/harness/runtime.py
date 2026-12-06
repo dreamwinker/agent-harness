@@ -738,15 +738,11 @@ class Runtime:
             return LlmResponse(
                 stop_reason=str(payload["stop_reason"]),
                 text=str(payload.get("text") or ""),
-                tool_name=(
-                    None if payload.get("tool_name") is None else str(payload["tool_name"])
-                ),
+                tool_name=(None if payload.get("tool_name") is None else str(payload["tool_name"])),
                 tool_args=dict(payload.get("tool_args") or {}),
                 tokens_in=int(payload.get("tokens_in") or 0),
                 tokens_out=int(payload.get("tokens_out") or 0),
-                ttft_ms=(
-                    None if payload.get("ttft_ms") is None else int(payload["ttft_ms"])
-                ),
+                ttft_ms=(None if payload.get("ttft_ms") is None else int(payload["ttft_ms"])),
                 cache_hit_tokens=(
                     None
                     if payload.get("cache_hit_tokens") is None

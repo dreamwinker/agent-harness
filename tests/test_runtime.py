@@ -498,8 +498,6 @@ async def test_tool_call缺tool_name算provider违约() -> None:
     assert error.payload["type"] == "ProviderError"
     assert "tool_name" in error.payload["message"]
 
-
-
 async def test_非法事件在持久化前被状态机拒绝() -> None:
     store = FakeStore()
     task = await store.create_task(GOAL)

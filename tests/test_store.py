@@ -43,7 +43,6 @@ async def test_状态更新(store: Store) -> None:
     assert fetched.updated_at >= fetched.created_at
 
 
-
 async def test_event_and_task_status_commit_together(store: Store) -> None:
     task = await store.create_task("atomic status")
     seq = await store.append_event(
