@@ -37,9 +37,10 @@ def main() -> int:
         "--provider",
         "deepseek",
     ]
-    with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open(
-        "w", encoding="utf-8"
-    ) as stderr:
+    with (
+        stdout_path.open("w", encoding="utf-8") as stdout,
+        stderr_path.open("w", encoding="utf-8") as stderr,
+    ):
         child = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr)
         print("[1/3] Started a real DeepSeek task; waiting for its persisted sleep call.")
         deadline = time.monotonic() + 90
