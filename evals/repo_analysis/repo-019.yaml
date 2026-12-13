@@ -1,0 +1,15 @@
+id: repo-019
+title: 数据库迁移中的任务规格
+goal: "调用 read_file 读取 harness/migrations/0002_tasks_spec.sql。说明新增任务规格字段的类型和用途，并分析为什么恢复时应优先使用已存规格而不是当前磁盘上的 YAML。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [JSONB, jsonb]
+  - [spec, 规格]
+  - [恢复, resume]
+  - [幂等键, llm_request, 重放]

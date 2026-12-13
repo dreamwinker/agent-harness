@@ -1,0 +1,15 @@
+id: repo-018
+title: 运行日志的可观测性
+goal: "先读取 harness/obs.py。解释结构化日志如何携带任务与阶段上下文，敏感内容为何要经过脱敏，以及日志适合补充还是替代 PostgreSQL 事件日志。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: basic
+  must_call: [read_file]
+  must_mention:
+  - [JSON, 结构化]
+  - [redact, 脱敏]
+  - [task_id, 任务]
+  - [事件日志, PostgreSQL, 不能替代]

@@ -1,0 +1,15 @@
+id: repo-015
+title: CLI 审批的身份与过期
+goal: "先读取 harness/cli.py。解释 CLI 怎样校验审批任务状态、过期时间和批准人，若只记录批准却不恢复任务，怎样继续执行。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [waiting_approval, 等待审批]
+  - [expires_at, 过期]
+  - [decided_by, by]
+  - [no-resume, resume]

@@ -1,0 +1,15 @@
+id: repo-006
+title: 文件工具的边界防护
+goal: "调用 read_file 读取 harness/tools/builtin.py。分析 read_file 与 write_file 如何限制路径和文件大小，指出符号链接为何也需要校验，以及还应通过什么测试验证越界拒绝。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [workspace, 工作区]
+  - [.., 路径穿越, 越界]
+  - [符号链接, symlink]
+  - [64 KiB, "64 * 1024", "65536", 大小上限]

@@ -1,0 +1,20 @@
+id: review-021
+title: 把任务跑完当成回答正确
+goal: 模型调用工具后返回 `status=succeeded`，但把 17+25 回答成 41。当前报表只按终态统计成功。说明需要分开的指标，并写一个让运行成功但答案判错的评测用例。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: testing_evaluation
+  difficulty: intermediate
+  must_mention:
+  - - 运行成功
+    - 执行成功
+  - - 内容正确
+    - 答案正确
+    - quality
+  - - rubric
+    - 评分规则
+    - 断言
+  - - 分开
+    - 分别统计

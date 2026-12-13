@@ -1,0 +1,19 @@
+id: review-019
+title: 旧审批授权被用于新参数
+goal: 审批记录只用 `tool_name` 关联执行。用户批准 `write_file(path="a.txt")` 后，模型又生成 `write_file(path="b.txt")`，恢复时复用了旧批准。说明授权绑定应包含什么，以及并发决定如何原子化。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: security_approvals
+  difficulty: advanced
+  must_mention:
+  - - 参数
+    - args
+  - - seq
+    - 事件序号
+  - - approval_id
+    - 审批 id
+  - - pending
+    - 原子更新
+    - where status

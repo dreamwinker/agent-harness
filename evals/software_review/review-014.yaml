@@ -1,0 +1,28 @@
+id: review-014
+title: 路径穿越写入
+goal: '工具把用户路径拼到工作区：
+
+  ```python
+
+  target = workspace / user_path
+
+  target.write_text(content)
+
+  ```
+
+  恶意参数可访问工作区外文件。给出路径校验思路，说明为什么只检查字符串是否以 `../` 开头不够，并设计一个越界测试。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: security_approvals
+  difficulty: basic
+  must_mention:
+  - - resolve()
+    - 解析真实路径
+  - - workspace
+    - 工作区
+  - - 父目录
+    - ..
+  - - 越界测试
+    - 拒绝越界

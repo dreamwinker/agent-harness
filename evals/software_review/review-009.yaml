@@ -1,0 +1,18 @@
+id: review-009
+title: JSON 内容哈希不稳定
+goal: 缓存键用 `sha256(json.dumps(payload).encode())` 生成；同一映射从不同来源构造时键偶尔不同。指出序列化问题，给出规范化设置，并说明用什么输入验证稳定性。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: basic
+  must_mention:
+  - - 键排序
+    - sort_keys=True
+  - - canonical
+    - 规范化
+  - - 相同内容
+    - 键顺序不同
+  - - hash
+    - 哈希

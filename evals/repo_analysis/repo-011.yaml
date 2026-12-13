@@ -1,0 +1,15 @@
+id: repo-011
+title: 批准前后的外部副作用
+goal: "调用 read_file 查看 harness/runtime.py。对照审批前和审批后的代码路径，说明为什么 write_file 不能在审批之前产生效果，以及如何从实际文件与事件确认审批后只写入一次。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [risk, medium, 中风险]
+  - [APPROVE, 审批]
+  - [applied_at, applied]
+  - [幂等, idem_key, 一次]

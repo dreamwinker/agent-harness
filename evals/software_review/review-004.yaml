@@ -1,0 +1,19 @@
+id: review-004
+title: 把协程对象误当作任务结果
+goal: "下面函数返回值不是预期的数据：\n```python\nasync def load_all(ids):\n    return [load_one(item_id) for item_id\
+  \ in ids]\n```\n指出列表里实际是什么，给出能等待所有工作且能传播异常的修复，并写一个回归测试关注点。"
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: basic
+  must_mention:
+  - - 协程对象
+    - coroutine
+  - - asyncio.gather
+    - TaskGroup
+  - - await
+    - 等待
+  - - 异常
+    - exception

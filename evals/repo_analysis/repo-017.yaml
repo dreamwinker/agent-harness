@@ -1,0 +1,15 @@
+id: repo-017
+title: 工具注册与授权白名单
+goal: "请用 read_file 查看 harness/tools/registry.py。说明工具注册表如何保存工具元数据，运行任务提供的 tools 列表怎样形成授权边界，以及模型请求未授权工具时应如何失败。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [REGISTRY, 注册表]
+  - [tools, 白名单, 授权]
+  - [UnknownTool, 未授权]
+  - [risk, 风险]

@@ -1,0 +1,15 @@
+id: repo-009
+title: 事件存储顺序与一致性
+goal: "请调用 read_file 读取 harness/store.py。查明事件追加如何保证同一任务的序号唯一连续，并说明事件记录与任务状态更新为什么需要事务边界。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [transaction, 事务]
+  - [seq, 序号]
+  - [锁, lock, advisory]
+  - [原子, atomic, 一致性]

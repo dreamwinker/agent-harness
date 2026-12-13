@@ -1,0 +1,19 @@
+id: review-023
+title: 合成任务变体凑数量
+goal: 评测集有 100 个 YAML 文件，但都只把 `add` 题中的两个数字换掉。说明为什么任务数不等于覆盖广度，并提出任务集应如何分层、避免重复变体。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: testing_evaluation
+  difficulty: basic
+  must_mention:
+  - - 同题变体
+    - 只改数字
+    - 重复题
+  - - 覆盖
+    - 场景
+  - - 分层
+    - 类别
+  - - 预期结果
+    - 验收断言

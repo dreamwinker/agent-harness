@@ -1,0 +1,15 @@
+id: repo-010
+title: 评测运行成功与答案质量
+goal: "先用 read_file 读取 harness/eval.py。说明运行成功率和 rubric 内容通过率分别回答什么问题，required tool call 怎样进入评分，以及为什么真实模型任务不能只用 mock 判分。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [runtime, 运行时]
+  - [quality, 内容通过, rubric]
+  - [required_tools, must_call]
+  - [mock, 真实模型, provider]

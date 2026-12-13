@@ -1,0 +1,16 @@
+id: review-002
+title: 异步函数里的阻塞等待
+goal: "异步任务中有如下代码：\n```python\nasync def poll():\n    time.sleep(2)\n    return await fetch_status()\n\
+  ```\n说明它对同一事件循环中其他任务的影响，给出合适替代方式，并提出一个验证并发响应性的回归测试。"
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: basic
+  must_mention:
+  - - time.sleep
+  - - asyncio.sleep
+    - asyncio.to_thread
+  - - 事件循环
+    - event loop

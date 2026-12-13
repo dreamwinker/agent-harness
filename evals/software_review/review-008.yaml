@@ -1,0 +1,27 @@
+id: review-008
+title: 并发事件序号分配
+goal: '两个写者同时分配每个 task 的下一个事件序号：
+
+  ```sql
+
+  select coalesce(max(seq), 0) + 1 from events where task_id = $1;
+
+  ```
+
+  说明竞争条件，并给出 PostgreSQL 内可事务释放的序列化办法，以及并发测试需要检查的性质。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: intermediate
+  must_mention:
+  - - pg_advisory_xact_lock
+    - advisory lock
+  - - 同一 task
+    - 同一任务
+  - - 连续
+    - 不重复
+    - 唯一
+  - - 并发测试
+    - 并发用例

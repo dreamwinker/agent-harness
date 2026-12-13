@@ -1,0 +1,30 @@
+id: review-007
+title: 事件与任务状态分开提交
+goal: '一个事件存储按以下顺序写状态：
+
+  ```python
+
+  await insert_event(event)
+
+  await update_task_status(task_id, "running")
+
+  ```
+
+  数据库可能在两步之间断连。解释会留下什么不一致，建议事务边界，并说明回滚测试应断言什么。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: intermediate
+  must_mention:
+  - - 同一事务
+    - 一个事务
+    - 原子事务
+  - - 状态投影
+    - 任务状态
+  - - 回滚
+    - rollback
+  - - 事件不存在
+    - 两者都不存在
+    - 一起回滚

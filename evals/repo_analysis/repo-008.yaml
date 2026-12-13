@@ -1,0 +1,15 @@
+id: repo-008
+title: Provider 输出与流式统计
+goal: "先读取 harness/llm/provider.py。解释 provider 响应中 token 与 TTFT 字段的来源和限制，哪些 provider/响应场景下 TTFT 不应伪造为 0。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: basic
+  must_call: [read_file]
+  must_mention:
+  - [tokens_in, 输入 token]
+  - [tokens_out, 输出 token]
+  - [ttft_ms, TTFT]
+  - [None, 不可用, 没有流式]

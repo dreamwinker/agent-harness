@@ -1,0 +1,15 @@
+id: repo-014
+title: 子 Agent 摘要隔离
+goal: "请调用 read_file 查看 harness/subagent.py。说明子 Agent 的输入上下文如何受限、结果如何返回给主 Agent，以及如何避免摘要丢失证据或未决事项。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [结论, conclusion]
+  - [证据, evidence]
+  - [未决项, unresolved]
+  - [隔离, context]

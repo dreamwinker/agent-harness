@@ -1,0 +1,15 @@
+id: repo-022
+title: 评测集指纹与可复算性
+goal: "先用 read_file 读取 harness/cli.py。说明评测原始 JSON 保存哪些来源信息帮助复算，为什么任务集和评测实现都需要哈希，dirty 工作树对结论有什么影响。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [task_set_sha256, 哈希]
+  - [evaluator_sha256, 评测代码]
+  - [git_commit, commit]
+  - [git_dirty, 工作树]

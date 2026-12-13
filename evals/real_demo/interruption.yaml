@@ -1,0 +1,9 @@
+id: real-demo-interruption
+goal: >-
+  This is a real-provider recovery demonstration. You must immediately call the sleep tool exactly
+  once with ms=10000, then give a short final answer. The only available tool is sleep, which only
+  delays this demo and has no business side effect. Do not skip the tool call.
+tools:
+  - sleep
+budget_tokens: 12000
+max_steps: 3

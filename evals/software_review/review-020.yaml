@@ -1,0 +1,19 @@
+id: review-020
+title: sleep 固定等待导致竞态测试
+goal: 恢复测试启动子进程后固定 `sleep(0.5)` 再 kill。CI 上偶尔发现副作用早已完成，测试走了另一条路径。说明为什么固定延时不稳定，并提出基于持久状态的同步条件和重试上限。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: testing_evaluation
+  difficulty: basic
+  must_mention:
+  - - 固定延时
+    - sleep
+  - - intent
+    - applied_at
+  - - 轮询状态
+    - 观察数据库
+    - 持久状态
+  - - 有界重试
+    - 重试上限

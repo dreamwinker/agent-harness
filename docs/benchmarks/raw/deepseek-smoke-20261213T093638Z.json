@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-13T09:36:45+00:00",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "task_set": "C:\\Users\\27320\\AppData\\Local\\Temp\\agent-harness-real-smoke-d4010484719a4cf4ac482c21e53eb92c",
+  "provenance": {
+    "git_commit": "e9b6f6e3a2ed7cc450f0711ffb34d4afa4b896dd",
+    "git_dirty": true,
+    "task_count": 1,
+    "task_set_sha256": "9e33152d34852d1b5e8df9b90241e966a1abaff653e77fe46eacdfd3a7fb2197",
+    "evaluator_sha256": "8781ad63165abd2c5d3b2a4e048e74448b79826fbeba87c8b33564c7709e3f5e",
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "repeat": 1,
+  "success_rate": 1.0,
+  "success_rate_stddev": 0.0,
+  "per_repeat_rates": [
+    1.0
+  ],
+  "tokens_total": 846,
+  "ttft_mean_ms": 1512.0,
+  "duration_p95_s": 5.47,
+  "wall_s": 5.474,
+  "quality_rate": 0.0,
+  "quality_stddev": 0.0,
+  "per_repeat_quality_rates": [
+    0.0
+  ],
+  "tasks": [
+    {
+      "spec_id": "review-012",
+      "category": "persistence_recovery",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 0,
+      "tokens_mean": 846.0,
+      "ttft_mean_ms": 1512.0,
+      "duration_p95_s": 5.47
+    }
+  ],
+  "runs": [
+    {
+      "spec_id": "review-012",
+      "task_id": "643ddfeb-95d6-4bd2-9a56-67c8d0dfd260",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 5.47,
+      "tokens_in": 91,
+      "tokens_out": 755,
+      "tokens": 846,
+      "steps": 1,
+      "tool_calls": 0,
+      "events": 5,
+      "ttft_ms": [
+        1512
+      ],
+      "cache_hit_tokens": 0,
+      "error": null,
+      "answer": "先说明：当前可用工具列表为空，我无法实际调用 `effects.intent`、支付服务或写 `applied_at`。以下只做风险解释与恢复核验步骤。\n\n## 风险：自动重试可能造成重复扣款/重复副作用\n\n崩溃点位于“支付服务已成功返回”与“`applied_at` 已落库”之间，此时系统状态是：\n\n- `effects.intent` 已写入（意图存在）\n- 支付服务侧已成功（外部副作用已发生）\n- `applied_at` 未写入（本地未确认完成）\n\n如果恢复时直接自动重试支付调用，会出现：\n\n1. **本地无法区分“未调用”与“已成功但未记录”**：`applied_at` 为空既可能是支付没发生，也可能是支付成功但确认丢失。盲目重试会把后者当成前者。\n2. **重复扣款**：若支付服务不幂等，第二次调用会产生第二笔真实支付。\n3. **状态不一致**：即使支付服务幂等，若重试使用了不同的幂等键/请求参数，仍可能生成新交易。\n4. **意图与结果错配**：`effects.intent` 只证明“打算做”，不证明“做成了”；不能据此推断支付未发生。\n5. **并发恢复放大风险**：多个恢复进程同时重试，会进一步放大重复副作用。\n\n结论：该窗口内**不能无条件自动重试支付**；重试必须建立在“先核验外部真实状态”的基础上，且支付调用本身要带稳定幂等键。\n\n## 恢复时的核验步骤\n\n1. **冻结自动重试**：恢复流程先进入“待核验”状态，禁止对这笔 `effects.intent` 直接重放支付。\n2. **读取意图记录**：取出 `effects.intent` 中的业务单号、金额、币种、收款方、幂等键/请求 ID、创建时间等，作为核验依据。\n3. **以幂等键向支付服务查询**：用意图中记录的稳定幂等键或商户订单号查询支付服务真实状态（成功/失败/处理中/不存在），而不是重新发起支付。\n4. **按查询结果分支**：\n   - 支付服务显示**成功**：补写 `applied_at`（记录外部交易号、查询时间、核验来源），标记完成，不重试支付。\n   - 显示**失败且确定未扣款**：可安全重试，但必须复用同一幂等键。\n   - 显示**处理中/状态未知**：保持待核验，设置退避轮询或转人工，不得自动重试。\n   - 显示**不存在**：确认查询口径覆盖了该幂等键后，才可按幂等键重试。\n5. **补写需幂等且可审计**：`applied_at` 写入应带唯一约束/条件更新，避免并发恢复重复写；记录核验时间、外部交易号、操作者/进程标识。\n6. **对账兜底**：对处于该窗口的记录做支付侧与本地侧对账，发现“外部成功、本地未确认”的补记，发现“本地有意图、外部无记录”的再决定重试。\n7. **恢复后校验**：确认每笔意图最终只有一条一致的完成记录，外部交易号唯一，无重复扣款。\n\n核心原则：**先查后动、幂等键稳定、确认写入幂等、未知状态不自动重试。**",
+      "quality_pass": false,
+      "quality_missing": [
+        "不能证明未执行 / 不代表没发生 / 结果未知",
+        "不自动重跑 / 暂停"
+      ],
+      "category": "persistence_recovery",
+      "difficulty": "intermediate"
+    }
+  ],
+  "categories": {
+    "persistence_recovery": {
+      "runs": 1,
+      "passed": 0,
+      "pass_rate": 0.0
+    }
+  }
+}

@@ -1,0 +1,9 @@
+id: real-demo-approval-write
+goal: >-
+  这是一个真实模型工具调用与人工审批演示。现在必须且只调用一次 write_file 工具，参数为
+  path="approval-proof.txt"、content="written after human approval"。该工具会由运行时暂停并等待
+  人工审批；不要口头声称等待审批，不要调用 echo/add，也不要尝试绕过审批。收到工具结果后再简短总结。
+tools:
+  - write_file
+budget_tokens: 12000
+max_steps: 4

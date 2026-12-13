@@ -1,0 +1,15 @@
+id: repo-016
+title: 本地沙箱执行边界
+goal: "调用 read_file 读取 harness/tools/sandbox.py。说明沙箱工具如何限制工作目录与命令执行，指出哪些输入检查能降低路径逃逸风险，以及这种本地实现与容器隔离的差别。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [workspace, 工作目录]
+  - [.., 相对路径, 越界]
+  - [LocalSandbox, 本地沙箱]
+  - [Docker, 容器, 隔离]

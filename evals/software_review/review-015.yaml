@@ -1,0 +1,18 @@
+id: review-015
+title: 符号链接逃逸
+goal: 程序拒绝 `..` 并确认相对路径在工作区内，但工作区中有一个指向外部目录的符号链接。攻击者通过该链接写文件仍可逃逸。指出缺失校验和防护办法，并写测试重点。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: security_approvals
+  difficulty: advanced
+  must_mention:
+  - - 符号链接
+    - symlink
+  - - resolve()
+    - 解析后
+  - - workspace
+    - 工作区
+  - - 外部目录
+    - 越界

@@ -1,0 +1,18 @@
+id: review-022
+title: 失败样本被从分母剔除
+goal: 一轮 10 个任务中 2 个失败，报告只计算 8 个成功样本，得到 100%。指出统计偏差并给出成功率分母和重复轮次波动的报告方式。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: testing_evaluation
+  difficulty: intermediate
+  must_mention:
+  - - 失败样本
+    - 失败任务
+  - - 分母
+    - 全部任务
+  - - 均值
+    - 每轮
+  - - 标准差
+    - 波动

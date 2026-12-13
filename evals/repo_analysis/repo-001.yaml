@@ -1,0 +1,15 @@
+id: repo-001
+title: 不确定副作用恢复策略
+goal: "请先调用 read_file 读取 harness/runtime.py，再只依据文件内容回答：工具副作用已有 intent 但缺少 applied 记录时，恢复逻辑如何处理？解释为何不能直接重跑，并指出人工如何进一步核验。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [pending effect, 待定副作用, pending_effects]
+  - [uncertain, 不确定]
+  - [不自动重跑, 默认不重跑, 不会重跑]
+  - [对账, 外部系统, 人工核验]

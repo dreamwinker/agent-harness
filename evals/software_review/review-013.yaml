@@ -1,0 +1,19 @@
+id: review-013
+title: 恢复快照与事件水位不匹配
+goal: 快照记录的最后序号是 40，但恢复程序从事件 39 开始重放；另一种实现从 42 开始。分别指出风险，并说明正确的区间和一致性校验。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: advanced
+  must_mention:
+  - - seq
+    - 序号
+  - - S+1
+    - 快照之后
+  - - 连续
+    - 无缺口
+  - - ReplayDivergence
+    - 拒绝恢复
+    - 报错停止

@@ -1,0 +1,708 @@
+{
+  "generated_at": "2026-12-13T09:52:54+00:00",
+  "git": {
+    "sha": "e9b6f6e",
+    "commit_date": "2026-11-27T19:49:42+08:00",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "database_url": "postgresql://harness:harness@127.0.0.1:5433/harness_eval"
+  },
+  "repeat": 20,
+  "summary": {
+    "http_500": {
+      "cases": 20,
+      "handled": 20,
+      "rate": 1.0,
+      "error_types": [
+        "DeepSeekError"
+      ]
+    },
+    "bad_json": {
+      "cases": 20,
+      "handled": 20,
+      "rate": 1.0,
+      "error_types": [
+        "DeepSeekError"
+      ]
+    },
+    "tool_timeout": {
+      "cases": 20,
+      "handled": 20,
+      "rate": 1.0,
+      "error_types": [
+        "ToolFailed"
+      ]
+    }
+  },
+  "cases": {
+    "http_500": [
+      {
+        "index": 1,
+        "task_id": "c72be854-6f6f-4a1b-8425-57f631e53ac5",
+        "status": "failed",
+        "duration_s": 0.078,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 2,
+        "task_id": "f135e7c9-fecb-45a5-9129-ccda5aa3f9da",
+        "status": "failed",
+        "duration_s": 0.045,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 3,
+        "task_id": "e82f1353-ce22-4d88-8f6d-9d84da7ba738",
+        "status": "failed",
+        "duration_s": 0.048,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 4,
+        "task_id": "4e320ce5-b8e2-4d57-b7fc-ec1e480fbbb8",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 5,
+        "task_id": "dfd7c66c-cd6e-464b-9bba-5a278241a612",
+        "status": "failed",
+        "duration_s": 0.045,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 6,
+        "task_id": "ad58959a-06c4-4cce-8083-c78f7e06eaac",
+        "status": "failed",
+        "duration_s": 0.048,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 7,
+        "task_id": "95839c91-524f-4c44-a18a-829077361a6d",
+        "status": "failed",
+        "duration_s": 0.051,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 8,
+        "task_id": "363faa50-723e-4311-a29e-9e0c5ee5b640",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 9,
+        "task_id": "d29385b4-74b2-4a4f-8123-fb28ade44b8d",
+        "status": "failed",
+        "duration_s": 0.051,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 10,
+        "task_id": "baaa6434-7d47-4db2-a9c4-45dc140520f4",
+        "status": "failed",
+        "duration_s": 0.046,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 11,
+        "task_id": "ae67d894-6222-4272-b6c2-29f58130581c",
+        "status": "failed",
+        "duration_s": 0.044,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 12,
+        "task_id": "e8b4c5a3-8f5b-4c26-b56f-5b919be370c2",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 13,
+        "task_id": "da608fd8-da08-4e3d-8297-92521338a701",
+        "status": "failed",
+        "duration_s": 0.05,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 14,
+        "task_id": "1fa4f519-7060-41d9-a7ba-c16fc6e6f77f",
+        "status": "failed",
+        "duration_s": 0.05,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 15,
+        "task_id": "2df7271e-15d3-478f-ab29-9e19b5ab5519",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 16,
+        "task_id": "8567bbc1-8100-4e05-bc88-25e7fab06a55",
+        "status": "failed",
+        "duration_s": 0.046,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 17,
+        "task_id": "7cdc77e6-c6c3-434f-abf8-77f009ac2a33",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 18,
+        "task_id": "02d8dc29-0f43-4315-9d8e-1f92993a892d",
+        "status": "failed",
+        "duration_s": 0.045,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 19,
+        "task_id": "bc3df3f6-9a8b-4cfc-9795-880faa3fdc22",
+        "status": "failed",
+        "duration_s": 0.048,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 20,
+        "task_id": "454ff0d1-73e5-458b-9ba5-a96fd6271486",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "DeepSeek 连续失败：DeepSeek HTTP 500: {\"error\":{\"message\":\"internal server error (injected)\"}}",
+        "has_tool_result": false,
+        "handled": true
+      }
+    ],
+    "bad_json": [
+      {
+        "index": 1,
+        "task_id": "e4884492-92d3-4240-9339-01c9d292a507",
+        "status": "failed",
+        "duration_s": 0.045,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 2,
+        "task_id": "e96659e5-a73e-458a-97d2-83c247fa7ffc",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 3,
+        "task_id": "f3646964-86da-4cb2-bc88-60f965321afb",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 4,
+        "task_id": "44143a19-1f00-4c9c-9298-e9b34fae92bb",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 5,
+        "task_id": "fb776db8-dadd-4b39-8bbe-275671987bf2",
+        "status": "failed",
+        "duration_s": 0.048,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 6,
+        "task_id": "2d78d43d-7cfc-4830-86c4-d4c602e612b2",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 7,
+        "task_id": "116899ae-4486-4d0c-aa25-b6ceaa265d7c",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 8,
+        "task_id": "48cb66b9-9340-4ed2-9c2c-8ca94b87f381",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 9,
+        "task_id": "e5695baf-294f-45bd-8b3a-eab1cb1ad182",
+        "status": "failed",
+        "duration_s": 0.05,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 10,
+        "task_id": "81c47170-ee7e-4a6c-a31f-203aa37de2a1",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 11,
+        "task_id": "4b918af4-eb9c-466e-910f-ee5faa965c8c",
+        "status": "failed",
+        "duration_s": 0.049,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 12,
+        "task_id": "c3eb2039-5a30-4fa4-acc5-acd22ac5b5f1",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 13,
+        "task_id": "3005f4ca-d3b7-4287-8f94-d65bcabf77e1",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 14,
+        "task_id": "b0b1b991-41e5-43e0-9e32-05a8b65af33c",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 15,
+        "task_id": "185a702c-f47d-4c4b-b73c-d2fd4edf9f82",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 16,
+        "task_id": "41135b7e-3e46-4ad9-9d67-026c72e177ee",
+        "status": "failed",
+        "duration_s": 0.047,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 17,
+        "task_id": "77d5f569-7622-4d9c-b493-43f5a77c0674",
+        "status": "failed",
+        "duration_s": 0.046,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 18,
+        "task_id": "3ce7b594-60b1-4c2a-a3d7-cb42cfb3118e",
+        "status": "failed",
+        "duration_s": 0.046,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 19,
+        "task_id": "9852cfc7-37a8-4874-82ee-80a16126eb73",
+        "status": "failed",
+        "duration_s": 0.045,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 20,
+        "task_id": "7b4b209f-d04f-4c1c-aa85-110383fcc626",
+        "status": "failed",
+        "duration_s": 0.051,
+        "events": 3,
+        "error_type": "DeepSeekError",
+        "error_message": "工具参数不是合法 JSON（tool=echo，原因：Unterminated string starting at）",
+        "has_tool_result": false,
+        "handled": true
+      }
+    ],
+    "tool_timeout": [
+      {
+        "index": 1,
+        "task_id": "b78ae8ac-d47f-41c5-bfee-4a08f66d8d37",
+        "status": "failed",
+        "duration_s": 0.201,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 2,
+        "task_id": "7c3d5310-ca97-489c-8646-72e41d93a62a",
+        "status": "failed",
+        "duration_s": 0.224,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 3,
+        "task_id": "bc40d84f-0184-4a34-aa6b-9270882642a4",
+        "status": "failed",
+        "duration_s": 0.228,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 4,
+        "task_id": "e8767e0f-d95c-45e4-811e-3309cdea4d43",
+        "status": "failed",
+        "duration_s": 0.214,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 5,
+        "task_id": "7364f526-cb60-40b8-9d52-4d7775c39b98",
+        "status": "failed",
+        "duration_s": 0.225,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 6,
+        "task_id": "886c2478-0fb9-476b-b766-eba55b37365d",
+        "status": "failed",
+        "duration_s": 0.215,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 7,
+        "task_id": "7cc1170e-d2fd-4803-a4ed-8edb3aa24729",
+        "status": "failed",
+        "duration_s": 0.227,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 8,
+        "task_id": "5619d098-2101-44ea-82bd-db180c12b7f6",
+        "status": "failed",
+        "duration_s": 0.228,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 9,
+        "task_id": "72180ca1-1894-4727-8eeb-f8eedd47d734",
+        "status": "failed",
+        "duration_s": 0.214,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 10,
+        "task_id": "5e6cfc9b-2e1c-40c5-b8a6-529f8632e134",
+        "status": "failed",
+        "duration_s": 0.226,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 11,
+        "task_id": "ea1daa01-df06-4fcc-88fe-5129b7b7e1f0",
+        "status": "failed",
+        "duration_s": 0.224,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 12,
+        "task_id": "a4bbc4e6-7b79-4822-b4a4-c0f16f0455ae",
+        "status": "failed",
+        "duration_s": 0.228,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 13,
+        "task_id": "aab28a74-b8f0-4bf7-8b1c-5a4241afca6f",
+        "status": "failed",
+        "duration_s": 0.227,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 14,
+        "task_id": "56e82b1f-3146-43a9-8d08-c0542f668717",
+        "status": "failed",
+        "duration_s": 0.219,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 15,
+        "task_id": "aae2ef8b-5efa-4a99-ace7-18a09b530b9e",
+        "status": "failed",
+        "duration_s": 0.212,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 16,
+        "task_id": "2e113ef7-fb22-47d7-9bb7-85c7a8714006",
+        "status": "failed",
+        "duration_s": 0.226,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 17,
+        "task_id": "445c9dc8-172d-44c7-91b3-bc767142a482",
+        "status": "failed",
+        "duration_s": 0.227,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 18,
+        "task_id": "48ebc632-a44a-4e85-a63d-d011db81f65b",
+        "status": "failed",
+        "duration_s": 0.211,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 19,
+        "task_id": "984219e5-5e90-4633-b800-2a376e09f4b5",
+        "status": "failed",
+        "duration_s": 0.212,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      },
+      {
+        "index": 20,
+        "task_id": "af218f53-4228-4de2-9103-995f2ce13032",
+        "status": "failed",
+        "duration_s": 0.199,
+        "events": 7,
+        "error_type": "ToolFailed",
+        "error_message": "工具 slow_echo 超过 0.10s 未返回",
+        "has_tool_result": false,
+        "handled": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+id: repo-020
+title: DeepSeek 接口兼容与错误处理
+goal: "先用 read_file 查看 harness/llm/deepseek.py。说明它如何发起模型请求并解析工具调用，遇到网络或响应格式错误时如何向运行时报告，为什么不能悄悄把错误改成成功回答。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [HTTP, 请求]
+  - [tool_call, 工具调用]
+  - [ProviderError, 错误]
+  - [失败, 不能吞掉]

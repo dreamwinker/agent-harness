@@ -1,0 +1,26 @@
+id: review-016
+title: shell 字符串拼接
+goal: '代码执行模型给出的参数：
+
+  ```python
+
+  subprocess.run(f"git show {revision}", shell=True)
+
+  ```
+
+  说明命令注入路径，给出安全调用形式，并提出一个包含 shell 元字符的回归输入。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: security_approvals
+  difficulty: basic
+  must_mention:
+  - - shell=True
+    - shell
+  - - 参数列表
+    - 列表参数
+  - - shell=False
+    - 不经过 shell
+  - - 元字符
+    - 命令注入

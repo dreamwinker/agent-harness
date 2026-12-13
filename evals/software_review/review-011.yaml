@@ -1,0 +1,19 @@
+id: review-011
+title: 模型请求结果丢失窗口
+goal: 客户端向模型发送请求后，服务端完成了生成，但客户端在收到响应前断网。重试请求可能花费第二次费用且得到不同决策。说明哪些情况能从本地日志确定，哪些无法确定，以及安全的恢复边界。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: advanced
+  must_mention:
+  - - llm_response
+    - 响应事件
+  - - 无法确定
+    - 结果未知
+    - 不确定
+  - - 可能重复请求
+    - 重复费用
+  - - 幂等
+    - 请求键

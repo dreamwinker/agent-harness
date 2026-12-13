@@ -1,0 +1,27 @@
+id: review-005
+title: 后台任务未被等待
+goal: '服务里调用：
+
+  ```python
+
+  asyncio.create_task(save_audit_record(event))
+
+  return {"ok": True}
+
+  ```
+
+  进程可能在响应后立即退出。分析审计记录丢失和异常无人读取的问题，给出一种结构化生命周期方案和可验证的测试。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: intermediate
+  must_mention:
+  - - TaskGroup
+    - 任务组
+    - 保存任务引用并等待
+  - - 生命周期
+    - 等待完成
+  - - 异常
+    - exception

@@ -1,0 +1,15 @@
+id: repo-023
+title: 模型凭据配置来源
+goal: "请读取 harness/config.py。描述 API key 的读取来源、环境变量与 dotenv 的覆盖优先级，以及为什么配置校验错误不应把密钥值放进报错。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: basic
+  must_call: [read_file]
+  must_mention:
+  - [DEEPSEEK_API_KEY]
+  - [环境变量]
+  - [override=False, 优先]
+  - [不打印, 不泄露, secret]

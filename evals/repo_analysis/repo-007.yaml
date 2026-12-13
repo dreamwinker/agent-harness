@@ -1,0 +1,15 @@
+id: repo-007
+title: Docker 沙箱与本地回退
+goal: "请用 read_file 读取 harness/sandbox.py。说明选择 Docker 沙箱和本地回退的条件，二者的隔离能力差异，以及演示或生产环境中如何确认实际使用的后端。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [DockerSandbox, docker]
+  - [LocalSandbox, 本地回退]
+  - [隔离, mount, 只读]
+  - [sandbox.selected, 日志, backend]

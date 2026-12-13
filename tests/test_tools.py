@@ -21,13 +21,13 @@ def _builtins() -> None:
 
 def test_内置工具已注册() -> None:
     # 用子集断言：注册表里可能有 runtime 注册的 run_python（sandbox 工具）。
-    assert {"add", "echo", "sleep", "write_file"} <= set(names())
+    assert {"add", "echo", "read_file", "sleep", "write_file"} <= set(names())
 
 
 def test_重复注册幂等() -> None:
     register_builtin_tools()
     register_builtin_tools()
-    assert {"add", "echo", "sleep", "write_file"} <= set(names())
+    assert {"add", "echo", "read_file", "sleep", "write_file"} <= set(names())
 
 
 def test_只有write_file需要审批() -> None:
@@ -190,6 +190,47 @@ def test_write_file_落在workspace里(tmp_path, monkeypatch) -> None:
     result = get("write_file").handler({"path": "sub/demo.txt", "content": "你好"})
     assert result == {"path": "sub/demo.txt", "bytes": 6}
     assert (tmp_path / "sub" / "demo.txt").read_text(encoding="utf-8") == "你好"
+
+
+def test_read_file_只读workspace内的UTF8文件(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    target = tmp_path / "src" / "module.py"
+    target.parent.mkdir()
+    target.write_text("value = 42\n", encoding="utf-8")
+    assert get("read_file").handler({"path": "src/module.py"}) == {
+        "path": "src/module.py",
+        "content": "value = 42\n",
+        "bytes": 12,
+    }
+
+
+@pytest.mark.parametrize("path", ["../outside.py", "/outside.py", "missing.py"])
+def test_read_file_拒绝越界或不存在的文件(path: str, tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    with pytest.raises((ValueError, FileNotFoundError)):
+        get("read_file").handler({"path": path})
+
+
+def test_read_file_拒绝workspace外的符号链接(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path / "workspace"))
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    outside = tmp_path / "secret.txt"
+    outside.write_text("secret", encoding="utf-8")
+    link = workspace / "link.txt"
+    try:
+        link.symlink_to(outside)
+    except OSError as exc:
+        pytest.skip(f"当前权限无法创建符号链接：{exc}")
+    with pytest.raises(ValueError, match="workspace 之外"):
+        get("read_file").handler({"path": "link.txt"})
+
+
+def test_read_file_拒绝超大文件(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
+    (tmp_path / "large.txt").write_text("x" * (64 * 1024 + 1), encoding="utf-8")
+    with pytest.raises(ValueError, match="超过读取上限"):
+        get("read_file").handler({"path": "large.txt"})
 
 
 @pytest.mark.parametrize(

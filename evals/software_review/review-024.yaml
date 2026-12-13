@@ -1,0 +1,19 @@
+id: review-024
+title: mock 结果被写成模型成绩
+goal: CI 用固定剧本 MockProvider 跑 200 次，全部成功。有人准备在简历中写“模型任务成功率 100%”。说明这组测试实际证明什么、不证明什么，并提出真实模型评测记录需要保存的证据。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: testing_evaluation
+  difficulty: intermediate
+  must_mention:
+  - - harness
+    - 运行时
+  - - 不代表模型能力
+    - 不能证明模型
+  - - 真实模型
+    - provider
+  - - 原始 JSON
+    - git sha
+    - 日期

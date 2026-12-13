@@ -9,11 +9,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
+from harness.cli import _eval_provenance, app
 from harness.eval import (
     EvalReport,
+    EvalRubric,
     RunMetrics,
     evaluate,
+    load_rubrics,
     load_specs,
     mean,
     percentile,
@@ -51,6 +55,73 @@ def test_任务集读取按文件名排序() -> None:
     assert [s.id for s in specs] == sorted(s.id for s in specs)
 
 
+def test_软件研发评测集有多类别和独立评分规则() -> None:
+    directory = REPO / "evals" / "software_review"
+    specs = load_specs(directory)
+    rubrics = load_rubrics(directory)
+    assert len(specs) >= 24
+    assert set(spec.id for spec in specs) == set(rubrics)
+    assert len({rubric.category for rubric in rubrics.values()}) >= 4
+
+
+def test_评测证据包含任务集和评测代码指纹() -> None:
+    evidence = _eval_provenance(REPO / "evals" / "software_review")
+    assert evidence["task_count"] == 24
+    assert len(evidence["task_set_sha256"]) == 64
+    assert len(evidence["evaluator_sha256"]) == 64
+    assert evidence["git_commit"]
+    assert isinstance(evidence["git_dirty"], bool)
+
+
+def test_内容评测集拒绝mock_provider() -> None:
+    result = CliRunner().invoke(
+        app,
+        ["eval", "--set", str(REPO / "evals" / "software_review"), "--provider", "mock"],
+    )
+    assert result.exit_code == 2
+    assert "不能使用 mock provider" in result.output
+
+
+def test_rubric_要求每个概念组至少命中一个同义表达() -> None:
+    rubric = EvalRubric(
+        category="async",
+        difficulty="basic",
+        required_groups=(("asyncio.sleep", "异步休眠"), ("事件循环", "event loop")),
+    )
+    assert rubric.grade("应改用 asyncio.sleep，让事件循环保持可调度。") == []
+    assert rubric.grade("使用 asyncio.sleep 替代 time.sleep。") == ["事件循环 / event loop"]
+
+
+def test_rubric_可以要求真实工具调用() -> None:
+    rubric = EvalRubric(
+        category="repository_analysis",
+        difficulty="intermediate",
+        required_groups=(("幂等", "idempotent"),),
+        required_tools=("read_file",),
+    )
+    assert rubric.grade("这个写入操作需要幂等键。", ["read_file"]) == []
+    assert rubric.grade("这个写入操作需要幂等键。", []) == ["调用工具 read_file"]
+
+
+def test_rubric_忽略Markdown强调和代码格式() -> None:
+    rubric = EvalRubric(
+        category="recovery",
+        difficulty="basic",
+        required_groups=(("默认不重跑",),),
+    )
+    assert rubric.grade("恢复时应**默认不重跑**。") == []
+
+
+def test_load_rubrics_读取must_call字段(tmp_path: Path) -> None:
+    (tmp_path / "read.yaml").write_text(
+        "id: read\ngoal: inspect\ntools: [read_file]\n"
+        "rubric:\n  category: repo\n  difficulty: basic\n"
+        "  must_mention: [idempotent]\n  must_call: [read_file]\n",
+        encoding="utf-8",
+    )
+    assert load_rubrics(tmp_path)["read"].required_tools == ("read_file",)
+
+
 def test_任务集目录不存在时报错(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="不是目录"):
         load_specs(tmp_path / "nope")
@@ -58,6 +129,14 @@ def test_任务集目录不存在时报错(tmp_path: Path) -> None:
 
 def test_空目录报错(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match=r"没有 \.yaml"):
+        load_specs(tmp_path)
+
+
+def test_任务集拒绝重复_id(tmp_path: Path) -> None:
+    task = "id: duplicate\ngoal: answer\ntools: []\n"
+    (tmp_path / "a.yaml").write_text(task, encoding="utf-8")
+    (tmp_path / "b.yaml").write_text(task, encoding="utf-8")
+    with pytest.raises(ValueError, match="id 必须唯一"):
         load_specs(tmp_path)
 
 
@@ -89,6 +168,8 @@ def test_表格与结论包含关键数字() -> None:
                 "ttft_mean_ms": 300.0,
                 "duration_p95_s": 1.5,
                 "success_rate": 1.0,
+                "quality_passes": None,
+                "category": None,
             },
         )()
     ]
@@ -138,3 +219,29 @@ async def test_evaluate_失败样本计入分母() -> None:
     assert report.success_rate == 0.0
     assert all(run.status == "failed" for run in report.runs)
     assert all(run.error is None for run in report.runs)  # 不是异常，是"跑完了但没成功"
+
+
+async def test_运行完成不等于内容正确() -> None:
+    from test_runtime import FakeStore, spec
+
+    store = FakeStore()
+    rubric = EvalRubric(
+        category="reasoning",
+        difficulty="basic",
+        required_groups=(("永远不会出现在 mock 回答里的短语",),),
+    )
+    report = await evaluate(
+        store,
+        MockProvider(),
+        [spec(id="eval-quality")],
+        model="mock-model",
+        repeat=1,
+        rubrics={"eval-quality": rubric},
+    )
+    assert report.success_rate == 1.0
+    assert report.quality_rate == 0.0
+    assert report.runs[0].quality_pass is False
+    assert report.runs[0].quality_missing == ["永远不会出现在 mock 回答里的短语"]
+    payload = report.to_dict()
+    assert payload["quality_rate"] == 0.0
+    assert payload["categories"]["reasoning"]["passed"] == 0

@@ -1,0 +1,15 @@
+id: repo-005
+title: 事件重放分歧
+goal: "先调用 read_file 读取 harness/replay.py。概括重放时如何从事件恢复状态，并说明遇到事件序号缺口或状态快照不一致时为何应显式失败。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [事件, event]
+  - [seq, 序号]
+  - [snapshot, 快照]
+  - [ReplayDivergence, 分歧, 失败]

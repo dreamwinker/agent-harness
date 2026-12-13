@@ -1,0 +1,27 @@
+id: review-017
+title: 日志泄漏 API 密钥
+goal: 'HTTP 调用失败时记录：
+
+  ```python
+
+  logger.exception("request failed url=%s headers=%r", url, headers)
+
+  ```
+
+  URL 和请求头都可能携带凭证。说明应脱敏哪些位置、保留哪些诊断信息，并给一个验证日志不含密钥的测试。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: security_approvals
+  difficulty: intermediate
+  must_mention:
+  - - Authorization
+    - 授权头
+  - - 脱敏
+    - redact
+  - - 密钥不出现
+    - 不含密钥
+  - - 状态码
+    - 错误类型
+    - 安全诊断

@@ -1,0 +1,15 @@
+id: repo-024
+title: 存储层与事件真相
+goal: "调用 read_file 查看 harness/store.py。解释事件、快照、当前任务状态分别承担什么作用，为什么快照不能取代事件作为恢复依据，并说明如何避免事件追加时序号竞争。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [事件, event]
+  - [快照, snapshot]
+  - [唯一真相, source of truth, 重放]
+  - [advisory lock, 锁, seq]

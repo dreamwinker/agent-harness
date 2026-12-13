@@ -10,7 +10,11 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import platform
+import subprocess
+import sys
 import uuid
 from collections.abc import Coroutine
 from dataclasses import replace
@@ -27,7 +31,7 @@ from .artifacts import ReplayDivergence
 from .config import Settings, load_settings
 from .db import migrate
 from .demo import render_report, run_demo
-from .eval import evaluate, load_specs, render_table, verdict
+from .eval import evaluate, load_rubrics, load_specs, render_table, verdict
 from .fsm import EventKind, TaskStatus
 from .llm import build_provider
 from .llm.provider import ProviderError
@@ -39,6 +43,56 @@ from .store import ApprovalError, ApprovalRow, EventRow, Store, TaskRow, open_st
 app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架：可中断、可恢复、可审计")
 
 DB_UNREACHABLE = (psycopg.OperationalError, PoolTimeout)
+
+
+def _eval_provenance(task_set: Path) -> dict[str, Any]:
+    """给原始评测 JSON 加上代码与任务集指纹，避免脏工作区结果被误认成提交版。"""
+    repo_root = Path(__file__).resolve().parents[2]
+
+    def _git(*args: str) -> str:
+        try:
+            result = subprocess.run(
+                ["git", *args],
+                cwd=repo_root,
+                capture_output=True,
+                check=False,
+                encoding="utf-8",
+                timeout=3,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+        return result.stdout.strip() if result.returncode == 0 else ""
+
+    def _digest(paths: list[Path], *, base: Path) -> str:
+        hasher = hashlib.sha256()
+        for path in sorted(paths):
+            hasher.update(path.relative_to(base).as_posix().encode("utf-8"))
+            hasher.update(b"\0")
+            hasher.update(path.read_bytes())
+            hasher.update(b"\0")
+        return hasher.hexdigest()
+
+    task_files = sorted(task_set.glob("*.yaml"))
+    evaluator_files = [
+        repo_root / "src" / "harness" / name for name in ("cli.py", "eval.py", "runtime.py")
+    ]
+    evaluator_files.extend(
+        [
+            repo_root / "src" / "harness" / "llm" / "provider.py",
+            repo_root / "src" / "harness" / "llm" / "deepseek.py",
+        ]
+    )
+    evaluator_files = [path for path in evaluator_files if path.is_file()]
+    status = _git("status", "--porcelain", "--untracked-files=all")
+    return {
+        "git_commit": _git("rev-parse", "HEAD") or None,
+        "git_dirty": bool(status),
+        "task_count": len(task_files),
+        "task_set_sha256": _digest(task_files, base=task_set),
+        "evaluator_sha256": _digest(evaluator_files, base=repo_root),
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+    }
 
 
 def _run_async[T](coro: Coroutine[Any, Any, T]) -> T:
@@ -442,9 +496,16 @@ def eval(
     name = (provider or settings.provider).lower()
     try:
         specs = load_specs(task_set)
+        rubrics = load_rubrics(task_set)
     except (ValueError, OSError) as exc:
         typer.echo(f"任务集不可用: {exc}", err=True)
         raise typer.Exit(code=2) from exc
+    if rubrics and name == "mock":
+        typer.echo(
+            "内容评测集不能使用 mock provider；mock 只验证 harness 流程，不代表模型回答能力。",
+            err=True,
+        )
+        raise typer.Exit(code=2)
     try:
         built = build_provider(
             name, settings=settings, tools=sorted({t for s in specs for t in s.tools})
@@ -456,7 +517,9 @@ def eval(
     async def _eval() -> Any:
         store: Store = await open_store(settings.database_url)
         try:
-            return await evaluate(store, built, specs, model=settings.model, repeat=repeat)
+            return await evaluate(
+                store, built, specs, model=settings.model, repeat=repeat, rubrics=rubrics
+            )
         finally:
             await store.aclose()
 
@@ -470,6 +533,20 @@ def eval(
     typer.echo(render_table(report))
     typer.echo("")
     typer.echo(verdict(report))
+    if report.quality_rate is not None and report.quality_stddev is not None:
+        typer.echo(
+            "内容通过率: "
+            f"{report.quality_rate:.1%} ± {report.quality_stddev:.1%} "
+            f"（确定性 rubric；{len(report.runs)} 次判分）"
+        )
+        categories = report.to_dict()["categories"]
+        if categories:
+            typer.echo("按类别内容通过率:")
+            for category, counts in sorted(categories.items()):
+                passed = int(counts["passed"])
+                total = int(counts["runs"])
+                rate = float(counts["pass_rate"])
+                typer.echo(f"  {category}: {passed}/{total} ({rate:.1%})")
     typer.echo(f"token 合计: {report.tokens_total}  墙钟: {report.wall_s:.1f}s")
     if report.ttft_mean_ms is not None:
         typer.echo(f"TTFT 均值: {report.ttft_mean_ms:.0f} ms")
@@ -485,6 +562,7 @@ def eval(
             "provider": name,
             "model": settings.model,
             "task_set": str(task_set),
+            "provenance": _eval_provenance(task_set),
             **report.to_dict(),
         }
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -577,10 +655,14 @@ def demo(
     settings = load_settings()
     configure(settings.log_level)
 
+    def show_progress(message: str) -> None:
+        typer.echo("")
+        typer.echo(message)
+
     async def _demo() -> Any:
         store: Store = await open_store(settings.database_url)
         try:
-            return await run_demo(store, settings, attempts=attempts)
+            return await run_demo(store, settings, attempts=attempts, progress=show_progress)
         finally:
             await store.aclose()
 

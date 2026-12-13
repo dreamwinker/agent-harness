@@ -1,0 +1,541 @@
+{
+  "generated_at": "2026-12-13T10:14:30+00:00",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "task_set": "evals\\repo_analysis",
+  "provenance": {
+    "git_commit": "e9b6f6e3a2ed7cc450f0711ffb34d4afa4b896dd",
+    "git_dirty": true,
+    "task_count": 12,
+    "task_set_sha256": "d1f75b704c1b5f1dd3eda49f6c7fe5bed676f1852b8d4da7d4cd9cadc585c246",
+    "evaluator_sha256": "37e8bce845ce7e3c80840a42fd4ea7c36ec992490c5b02cbee8e1ba0d28639a4",
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "repeat": 1,
+  "success_rate": 0.5,
+  "success_rate_stddev": 0.0,
+  "per_repeat_rates": [
+    0.5
+  ],
+  "tokens_total": 95139,
+  "ttft_mean_ms": 1010.2083333333334,
+  "duration_p95_s": 10.225,
+  "wall_s": 100.785,
+  "quality_rate": 0.4167,
+  "quality_stddev": 0.0,
+  "per_repeat_quality_rates": [
+    0.4167
+  ],
+  "tasks": [
+    {
+      "spec_id": "repo-001",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 12646.0,
+      "ttft_mean_ms": 1072.5,
+      "duration_p95_s": 8.103
+    },
+    {
+      "spec_id": "repo-002",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 13335.0,
+      "ttft_mean_ms": 995.0,
+      "duration_p95_s": 8.802
+    },
+    {
+      "spec_id": "repo-003",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 3526.0,
+      "ttft_mean_ms": 1003.0,
+      "duration_p95_s": 9.008
+    },
+    {
+      "spec_id": "repo-004",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 3214.0,
+      "ttft_mean_ms": 992.5,
+      "duration_p95_s": 8.533
+    },
+    {
+      "spec_id": "repo-005",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 4370.0,
+      "ttft_mean_ms": 1098.5,
+      "duration_p95_s": 6.508
+    },
+    {
+      "spec_id": "repo-006",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 0,
+      "tokens_mean": 4992.0,
+      "ttft_mean_ms": 913.0,
+      "duration_p95_s": 10.15
+    },
+    {
+      "spec_id": "repo-007",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 8228.0,
+      "ttft_mean_ms": 1015.5,
+      "duration_p95_s": 7.676
+    },
+    {
+      "spec_id": "repo-008",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 2478.0,
+      "ttft_mean_ms": 1062.5,
+      "duration_p95_s": 7.13
+    },
+    {
+      "spec_id": "repo-009",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 8324.0,
+      "ttft_mean_ms": 982.0,
+      "duration_p95_s": 7.738
+    },
+    {
+      "spec_id": "repo-010",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 7665.0,
+      "ttft_mean_ms": 967.0,
+      "duration_p95_s": 8.76
+    },
+    {
+      "spec_id": "repo-011",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 12842.0,
+      "ttft_mean_ms": 1043.0,
+      "duration_p95_s": 8.008
+    },
+    {
+      "spec_id": "repo-012",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 0,
+      "success_rate": 0.0,
+      "quality_passes": 0,
+      "tokens_mean": 13519.0,
+      "ttft_mean_ms": 978.0,
+      "duration_p95_s": 10.317
+    }
+  ],
+  "runs": [
+    {
+      "spec_id": "repo-001",
+      "task_id": "36af6890-0529-4b4f-8c25-8c53b6348b3d",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 8.103,
+      "tokens_in": 11285,
+      "tokens_out": 1361,
+      "tokens": 12646,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        1017,
+        1128
+      ],
+      "cache_hit_tokens": 256,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "pending effect / 待定副作用 / pending_effects",
+        "uncertain / 不确定",
+        "不自动重跑 / 默认不重跑 / 不会重跑",
+        "对账 / 外部系统 / 人工核验"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-002",
+      "task_id": "448c92ee-5715-4fe3-9cf5-35010f41c080",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 8.802,
+      "tokens_in": 11259,
+      "tokens_out": 2076,
+      "tokens": 13335,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        989,
+        1001
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "waiting_approval / 等待审批",
+        "approval / 审批",
+        "idem_key / 幂等键",
+        "tool_call / 工具调用"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-003",
+      "task_id": "8d2fdc1c-836a-4448-988a-efcccd75300f",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.008,
+      "tokens_in": 1811,
+      "tokens_out": 1715,
+      "tokens": 3526,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1076,
+        930
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读到 `harness/artifacts.py`（3203 字节）。下面按你的三个问题解释。\n\n## 1. 工具调用的幂等键如何由输入得到\n\n入口是 `tool_idem_key(tool, args, image=\"\")`，链路是：\n\n```\ntool_idem_key\n  → 构造 dict {v, kind:\"tool\", tool, args, image}\n  → content_hash\n      → canonical_json（sort_keys=True, separators=(\",\",\":\"), ensure_ascii=False, allow_nan=False）\n      → .encode(\"utf-8\")\n      → hashlib.sha256(...).hexdigest()\n```\n\n要点：\n\n- **进 key 的字段**：`v`（`CANONICAL_VERSION = 1`）、`kind`（区分 llm/tool）、`tool` 名、`args`（先 `dict(args)` 浅拷贝）、`image`（沙箱镜像，默认空串）。\n- **`v` 的作用**：键的构造规则本身版本化。将来若改字段集或规范化方式，升 `v` 就能让新旧键自然分离，不会把两套语义混进同一个键空间。\n- **`kind` 的作用**：把 llm 与 tool 两类调用隔开，避免不同种类的 payload 撞进同一 hash 空间。\n- **`image` 进 key 的理由**（docstring 明说）：同一个 `pytest` 在 debian 与 alpine 下结果可能不同，换镜像就该换键，而不是复用旧结果。\n- **`dict(args)` 的意义**：把任意 `Mapping` 实现（如 `MappingProxyType`、自定义映射）转成普通 dict，保证 `json.dumps` 能序列化，且序列化的是内容而非某个实现的内部状态。\n- **派生 tool_call id**：`tool_call_id(tool_key)` 返回 `\"call_\" + tool_key[:24]`。它**不从 provider 响应透传**，因为 provider 的 id 每次调用都不同、重放无法复现；用幂等键派生后，现场与重放得到同一个 id，`assistant.tool_calls[].id` 与 `tool.tool_call_id` 才能对上。注意这里只取前 24 个 hex 字符，是截断的，理论上存在碰撞可能（24 hex ≈ 96 bit，工程上可接受，但不是全强度）。\n\n## 2. 规范化 JSON 在这里解决什么问题\n\n`canonical_json` 解决的是**「同一份逻辑内容必须得到同一个字节串」**，从而让 sha256 成为内容的稳定指纹。具体消除的变异源：\n\n- **键顺序**：`sort_keys=True`。否则同一份 dict 换个插入顺序（Python 3.7+ 保留插入序，构造路径不同就会不同）就换 hash，缓存/重放全部失效。\n- **空白与分隔符**：`separators=(\",\", \":\")` 去掉 `\", \"` 和 `\": \"` 里的空格，避免「格式美化」影响 hash。\n- **非 ASCII 转义**：`ensure_ascii=False`，中文等字符按 UTF-8 原样输出，而不是 `\\uXXXX`。配合 `.encode(\"utf-8\")`，保证「字符 → 字节」这一步唯一确定。\n- **NaN/Infinity**：`allow_nan=False`。这是关键的一条——`json.dumps` 默认会把 `NaN` 写成裸 `NaN`，那不是合法 JSON，且不同实现/版本对它的处理不一致；直接禁掉，让含 NaN 的参数**在构造键时就报错**，而不是悄悄生成一个不可移植的键。\n\n模块 docstring 明确了设计意图：把「内容寻址」做成**纯函数**（不落库，落库归 `store.py`），就是为了让「同一份逻辑内容必得同一个键」这件事能被单测**逐字节证明**。\n\n## 3. 参数顺序/格式变化会怎样影响重放\n\n分两类看，结论相反：\n\n**（a）不影响键的变化 —— 这正是规范化要吸收的**\n\n- `args` 的**键插入顺序**变化：`sort_keys=True` 抹平，键不变。\n- 传入的 `Mapping` 具体类型不同（`dict` / `MappingProxyType` / 有序映射）：`dict(args)` + 排序后一致，键不变。\n- 空白、缩进、`ensure_ascii` 层面的差异：被 `separators` 与 `ensure_ascii=False` 固定，键不变。\n\n也就是说，**「逻辑等价、表示不同」的输入会命中同一个键**，重放能正确复用已存 artifact。\n\n**（b）会改变键的变化 —— 语义上确实不同，应当换键**\n\n- `args` 里**值的类型**变了：`1` vs `1.0` vs `\"1\"`、`True` vs `1`、`None` vs 缺省。JSON 序列化后字节不同，hash 不同，键不同。\n- **数值表示**变了：`1.0` 与 `1.00` 在 Python 里是同一个 float，序列化都是 `1.0`，键相同；但 `0.1+0.2` 与 `0.3` 是不同的 float，键不同。\n- **列表顺序**变了：`Sequence` 不排序（只有 dict 的键排序），`[\"a\",\"b\"]` 与 `[\"b\",\"a\"]` 是不同键。这是对的——参数列表顺序通常有语义。\n- **字段增删**：`args` 多一个键、`image` 从 `\"\"` 变成 `\"alpine:3.19\"`、`tool` 改名，都会换键。\n- **含 NaN/Infinity**：`allow_nan=False` 会让 `canonical_json` 直接抛 `ValueError`，**根本算不出键**。这是有意的失败模式：宁可当场炸，也不要生成一个不可复现的键。\n\n**对重放的具体后果**\n\n- 若重放时输入在 (a) 类上变化：键命中，`assert_replay_matches(idem_key, payload, stored_hash=...)` 会重算 `content_hash(payload)` 并与已存 hash 比对，一致则返回，重放成功。\n- 若重放时输入在 (b) 类上变化：**键本身就变了**，于是查不到旧 artifact，看起来像「缓存未命中」而不是「不一致」——这是最隐蔽的一类事故。模块用 `ReplayDivergence` 兜的是另一半：**键相同但内容 hash 不同**，说明存在未固定的输入（例如漏进 key 的字段、或外部状态漂移）。docstring 明确要求 M2 恢复流程**在第一处不命中就抛它，而不是重跑**，因为重跑会把不确定性藏进「这次抽到了什么」，让恢复结果不可复现。\n- 同理，`llm_idem_key` 的 docstring 点名了最常见事故：**漏掉 `temperature`**——同一句话在 0.7 和 0 下产出不同，但键相同，replay 就会拿到「不一样却同键」的 artifact。这正是 `assert_replay_matches` 要拦的情形。\n\n**一句话总结**：规范化把「表示差异」压掉、把「语义差异」保留；参数顺序变化被吸收（同键、可重放），参数格式/类型/字段变化则换键（表现为未命中），而「同键不同内容」由 `ReplayDivergence` 硬失败，绝不静默重跑。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-004",
+      "task_id": "eb2d590e-0939-4899-8b72-5e7d9bc33efe",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.533,
+      "tokens_in": 1809,
+      "tokens_out": 1405,
+      "tokens": 3214,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1030,
+        955
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "# 一、content hash / artifact 在缓存重放中的作用\n\n从 `harness/artifacts.py` 看，这套机制的核心是**内容寻址（content-addressed）**：键不是“第几次调用”，而是“这次调用的逻辑内容”。\n\n**1. 规范化序列化是前提**\n`canonical_json` 强制 `sort_keys=True`、`separators=(\",\",\":\")`、`ensure_ascii=False`、`allow_nan=False`。目的是让“同一份逻辑内容”逐字节唯一：dict 插入顺序不同、空格不同、`NaN` 这种不可复现值，都不能改变 hash。文件头注释也点明，保持纯函数是为了让“同一份逻辑内容必得同一个键”能被单测逐字节证明。\n\n**2. content_hash 是键的构造基元**\n`content_hash = sha256(canonical_json(payload))`。所有幂等键都由它派生，因此键与内容一一对应（在 sha256 意义上）。\n\n**3. 幂等键把“影响结果的输入”全部纳入**\n- `llm_idem_key`：`v + kind + model + params + messages`。注释特别强调漏掉 `temperature` 是最常见事故——同键不同产出，replay 会拿到“不一样却同键”的 artifact。\n- `tool_idem_key`：`tool + args + image`。镜像进 key，因为同一 `pytest` 在 debian 与 alpine 下结果可能不同，换镜像就该换键而非复用旧结果。\n- `tool_call_id`：**不从 provider 响应透传**，而由幂等键派生（`\"call_\" + tool_key[:24]`）。因为 provider 的 id 每次调用都不同，重放/恢复时无法复现；派生后，现场与重放得到同一 id，`assistant.tool_calls[].id` 与 `tool.tool_call_id` 才能对上。\n\n**4. 重放时的校验与“不命中即失败”**\n`assert_replay_matches` 计算本次内容 hash，与已存 artifact 的 `stored_hash` 比对，不一致就抛 `ReplayDivergence`。`ReplayDivergence` 的语义是“存在未固定的输入”，且注释要求 **M2 恢复流程必须在第一处不命中就抛它，而不是重跑**——重跑会把不确定性藏进“这次抽到了什么”，让恢复结果不可复现。\n\n**5. 分工**\n本文件只做纯函数（canonical json / hash / 幂等键），落库由 `store.py` 负责。这样 hash 逻辑可被单测逐字节验证，不受存储层影响。\n\n一句话概括：**artifact 是“按内容寻址的、可复现的调用结果快照”；content hash 既是它的地址，也是重放时的完整性校验器——键相同则内容必须相同，不同即视为输入未固定，立即失败而非静默重跑。**\n\n# 二、只存任务状态、不存模型响应和工具结果的风险\n\n如果持久化只记录“任务走到哪一步”（状态机/进度），而不存 LLM 响应与工具输出，恢复时会失去上面所有保障，主要风险：\n\n**1. 恢复即重跑，结果不可复现**\n没有 artifact 就没有 `stored_hash` 可比对，`assert_replay_matches` 无从触发，`ReplayDivergence` 永远不会抛。恢复只能重新调用模型/工具，而 LLM 采样本身不确定（temperature>0、provider 侧非确定性），工具结果也可能随时间/环境变化。于是“恢复”变成“重新抽一次”，同一任务两次恢复可能得到不同轨迹与不同最终产物。\n\n**2. 不确定性被隐藏，故障无法定位**\n`ReplayDivergence` 的设计意图是“把未固定的输入暴露出来”。不存响应，这类问题就被吞掉：你无法区分“这次结果不同是因为代码/输入变了”还是“只是采样不同”，调试与回归测试失去基准。\n\n**3. 幂等键失去意义，副作用可能重复执行**\n`tool_idem_key` 的价值在于“同键复用旧结果”。不存工具结果，重放时同键也拿不到缓存，只能真的再执行一次工具。对有副作用的工具（写文件、发请求、扣款、提交 PR）意味着**重复副作用**；`tool_call_id` 由幂等键派生本是为了让现场与重放对齐，但没有存结果，对齐了 id 也对不上内容。\n\n**4. 上下文无法重建，消息链断裂**\n`llm_idem_key` 把完整 `messages` 纳入键。恢复时若不存历史响应，就无法重建当时的 messages 序列——要么用不完整上下文重算（键必然不同，等于新调用），要么凭空补全（引入伪造内容）。多轮工具调用链（assistant.tool_calls → tool 结果 → 下一轮）尤其脆弱。\n\n**5. 成本与时延放大**\n每一步都要重新付费调用模型和工具；长任务恢复代价可能接近从头跑，缓存重放本应带来的省钱省时收益全部丧失。\n\n**6. 无法做一致性校验与审计**\n没有 artifact 内容，就无法验证“恢复出来的状态”是否与当初一致；也无法事后审计某一步到底看到了什么输入、产出了什么。状态只记“做完了”，不记“做的是什么”。\n\n**7. 部分失败时状态与内容可能不一致**\n若状态已推进但响应未落盘（或反之），恢复会处于“状态说已完成、内容却不存在”的矛盾态，只能靠重跑掩盖，进一步破坏可复现性。\n\n**结论**：只存任务状态，等于把“可复现重放”退化为“尽力重跑”。`artifacts.py` 里 content hash、幂等键、`ReplayDivergence` 三者构成的安全网全部失效——键不再能定位内容，内容不再能被校验，分歧不再能被发现。要保住恢复的可复现性与副作用安全，必须把模型响应和工具结果作为 artifact 按幂等键落库，并在重放时用 `assert_replay_matches` 逐处校验、第一处不命中即抛 `ReplayDivergence`。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-005",
+      "task_id": "12d19bb0-f26e-463e-b41b-e38aff94c932",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 6.508,
+      "tokens_in": 3339,
+      "tokens_out": 1031,
+      "tokens": 4370,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1135,
+        1062
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "# `harness/replay.py` 重放机制概括\n\n## 一、如何从事件恢复状态\n\n**核心原则：恢复不是“接着跑”，而是“先证明自己没记错”。** 重放只读不写——绝不调用 provider，也绝不调用工具 handler。\n\n具体流程（`replay()`）：\n\n1. **取事件流**：`store.list_events(task_id)`；若为空直接 `ReplayDivergence`（“没有任何事件，无从恢复”）。\n2. **初始化内存状态**：`StepState(budget_tokens=...)`，history 以 `{\"role\":\"user\",\"content\":goal}` 起头。\n3. **按 seq 顺序逐条喂给 `fsm.apply()`**，重建 `StepState`；同时按事件类型做校验与历史重建：\n   - `LLM_REQUEST`：从 `messages_ref` 取 artifact，用 `artifacts.llm_idem_key(model, params, messages)` **重算 idem_key** 并与库中值逐字符比对；计入 `llm_requests` / `cache_hits`。\n   - `LLM_RESPONSE`：校验 `response_ref` 的 artifact 存在且 hash 匹配，但**不计入命中率**（分母只算 request + tool_call，否则会 >1）。\n   - `TOOL_CALL`：重算 `tool_idem_key(tool, args)` 并比对；记录 `last_tool`；计入 `tool_calls` / `cache_hits`。\n   - `TOOL_RESULT`：取 `result_ref` artifact，调用 `_append_tool_history()` 重建 assistant.tool_calls + tool 消息（`call_id` 由 `tool_call_id(tool_idem_key(...))` 派生，必须与 runtime 逐字一致）。\n   - 其他类型：`pass`。\n4. **artifact 校验**（`_require_artifact`）：ref 必须是字符串、必须能在缓存中找到、且 `content_hash(payload) == ref`，否则失败。\n5. **快照比对**：在遍历中记录 `event.seq == snapshot_seq` 时的 `state.as_dict()`；遍历结束后与 `snapshot[1][\"state\"]` 比较，一致则 `snapshot_checked = True`。\n6. **返回 `ReplayReport`**：state、history、events（避免再查库）、计数、`snapshot_seq`、`snapshot_checked`；`cache_hit_rate` 在 replay 模式下必须为 `1.0`。\n\n## 二、为什么缺口与快照不一致必须显式失败\n\n**1. 事件序号缺口（`event.seq != expected_seq`）**\n\n- 重放是**顺序累积**的：`state = apply(state, ...)` 依赖前一条的结果。少一条事件，后续所有 `apply` 都建立在错误前提上，得到的只是“猜出来的状态”。\n- 代码注释点明成因：seq 有洞说明**日志被删过，或写过非事务路径**——这本身就是数据完整性事故。\n- 因此宁可拒绝恢复，也不要交出一个“看起来成功、其实缺了一段”的执行。静默跳过会让调用方以为状态可信，进而基于残缺状态继续产生新事件，把错误固化进日志。\n\n**2. 状态快照不一致**\n\n- 设计上**真相是事件，快照只是加速用的缓存**。所以比对失败时“相信事件、报告分叉”，而不是拿快照覆盖事件。\n- 不一致意味着二者之一被篡改/写坏，或 `apply` 语义与写快照时的语义已漂移（例如代码改了但旧快照还在）。此时若默默采用快照，等于把不可解释的状态当作基线继续跑。\n- 另外 `state_at_snapshot is None`（快照 seq 超过事件总数）也直接失败——说明快照指向了不存在的事件，同样是完整性破坏。\n\n**3. 同一逻辑贯穿全文**\n\n`_check_idem`（idem_key 对不上 → 有未固定输入，如温度/模型名/工具 schema 变了）、`_require_artifact`（缓存缺失 → “replay 模式不允许重跑，只能失败”）、`_append_tool_history`（tool_result 前无 tool_call → 历史无法重建）都是同一取向：**恢复的正确性必须可证明；证明不了就显式失败，绝不降级为“大概能跑”。** 因为一旦重放开始执行有副作用的东西，“恢复”就变成了“再跑一遍”，那是另一件更危险的事。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-006",
+      "task_id": "eb81493d-1ccc-4632-aa5f-0551bd0c54bc",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 10.15,
+      "tokens_in": 3009,
+      "tokens_out": 1983,
+      "tokens": 4992,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        919,
+        907
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "# 分析：`read_file` / `write_file` 的路径与大小限制\n\n## 1. 路径限制：两层防线\n\n**第一层：`_safe_relative()` —— 语法层收窄（白名单式）**\n\n```python\ncandidate = Path(raw)\nif candidate.is_absolute() or candidate.drive or candidate.root:\n    raise ValueError(...)\nparts = candidate.parts\nif not parts or any(part in (\"..\", \".\") or part == \"\" for part in parts):\n    raise ValueError(...)\n```\n\n- 拒绝绝对路径、盘符（`C:x.txt`）、根（`\\server\\share` 这类 UNC）。\n- 拒绝任何 `..`、`.` 或空段。\n- 注释明确说明**不能把拒绝逻辑交给 `resolve()`**：Windows 上 `C:x.txt` 是相对路径、`\\\\server\\share` 是 UNC，两者都能 `resolve()` 成功却落在 workspace 之外。这是\"先做词法校验，再做解析校验\"的经典分层。\n\n**第二层：`resolve()` 后的归属校验 —— 语义层兜底**\n\n- `read_file`：`target = (root / rel).resolve(strict=True)`，然后 `if root not in target.parents: raise`。`strict=True` 还顺带保证目标必须存在。\n- `write_file`：`target = (root / rel).resolve()`（不 strict，因为文件可能尚不存在），然后 `if root not in target.parents and target != root: raise`。注释称之为\"二次校验：即便路径拼接出了意外，也不允许 resolve 后跑到 root 之外\"。\n\n**根目录来源**：`_workspace_root()` 读 `HARNESS_WORKSPACE`，否则用 `runs/workspace`，两者都 `.resolve()`。注释强调环境变量只影响\"写到哪\"，不影响\"能不能越界\"——越界一律拒。\n\n## 2. 文件大小限制\n\n- 常量：`MAX_WRITE_BYTES = MAX_READ_BYTES = 64 * 1024`。\n- **写**：先 `content.encode(\"utf-8\")` 得到 `data`，再 `if len(data) > MAX_WRITE_BYTES: raise`。注意是按**编码后的字节数**而非字符数计，中文等多字节字符不会被低估。\n- **读**：先 `target.stat().st_size` 判断，再 `read_text()`。这是\"先看大小再读\"，避免把超大文件整个读进内存。\n- 另外 `read_file` 还要求 `target.is_file()`，拒绝目录、设备文件、FIFO 等非普通文件（否则 `st_size` 与 `read_text` 的语义都会失真，FIFO 甚至可能阻塞）。\n\n## 3. 为什么符号链接也必须校验\n\n这是当前实现里**最值得注意的缺口**。`_safe_relative()` 只做词法检查，`link.txt` 这种名字完全合法；但 `resolve()` 会跟随符号链接，于是：\n\n- **读方向**：workspace 内放一个 `evil -> /etc/passwd` 的软链，`_safe_relative` 通过，`resolve(strict=True)` 得到 `/etc/passwd`，此时 `root not in target.parents` 会拦住——**读路径目前是安全的**，因为它在 resolve 之后做了归属校验。\n- **写方向**：`write_file` 的 `resolve()` 不 strict，若 `runs/workspace/sub` 是指向 `/tmp/outside` 的目录软链，`(root/\"sub/x.txt\").resolve()` 会得到 `/tmp/outside/x.txt`，同样被 `root not in target.parents` 拦住——**看起来也安全**。\n- **真正的风险点**：`target.parent.mkdir(parents=True, exist_ok=True)` 与 `write_bytes()` 之间存在 **TOCTOU 窗口**。校验用的是 `resolve()` 的结果，实际写入用的是 `target` 这个路径；若在校验与写入之间有人把中间目录替换成软链（或 `mkdir` 创建出的父目录本身经由软链到达），写入就会落到校验时未覆盖的位置。此外 `resolve()` 对**不存在的尾部组件**不做跟随，若父目录在 `resolve` 时不存在、在 `mkdir` 时被并发创建为软链，校验结论就失效了。\n- **另一类**：`read_file` 的 `is_file()` 与 `read_text()` 之间同样有窗口，且 `st_size` 检查与真正读取之间文件可被替换（大小检查被绕过，读到超大内容）。\n- **还有**：`root not in target.parents` 用的是 `Path` 的**字符串前缀式**比较，`root` 本身若含软链且未 resolve 一致，或大小写不敏感文件系统（macOS/Windows）上 `Runs/Workspace` 与 `runs/workspace` 的差异，都可能让比较结论与真实文件系统语义不一致。\n\n结论：符号链接必须校验，因为**词法白名单无法表达\"这个路径最终指向哪里\"**，而 `resolve()` 的跟随行为把\"名字合法\"与\"落点合法\"解耦了；只校验名字等于把安全边界建立在攻击者可控的间接层上。正确做法是：解析后校验归属（已有），并**在打开文件时用 `os.open(..., O_NOFOLLOW)` 或 `dir_fd` 相对打开**来消除 TOCTOU，或对每一级父目录做 `lstat` 检查拒绝软链。\n\n## 4. 还应通过什么测试验证越界拒绝\n\n现有代码里没有测试文件可读，以下是我建议补的用例（按攻击面分组）：\n\n**词法层（`_safe_relative`）**\n1. `../etc/passwd`、`a/../../b`、`./x`、`a//b`、空串 → 全部 `ValueError`。\n2. 绝对路径 `/etc/passwd`、盘符 `C:x.txt`、UNC `\\\\server\\share\\x` → 全部拒绝（UNC 与盘符用例应在 Windows 上跑，或直接构造 `PureWindowsPath` 断言）。\n3. 合法用例 `a/b.txt`、`x.txt` 通过，且返回的 `rel.as_posix()` 与输入一致。\n\n**语义层（resolve 后归属）**\n4. 在 workspace 内建软链 `link -> /etc/passwd`，`read_file(\"link\")` 必须拒绝（验证 resolve 后归属校验生效）。\n5. 建目录软链 `sub -> /tmp/outside`，`write_file(\"sub/x.txt\", ...)` 必须拒绝，且断言 `/tmp/outside/x.txt` **不存在**（验证没有副作用泄漏）。\n6. 软链指向 workspace 内部合法文件 → 应允许（避免过度拒绝，确认校验不是\"见软链就拒\"）。\n7. `HARNESS_WORKSPACE` 指向临时目录时，越界仍被拒（验证环境变量不改变越界策略）。\n\n**大小限制**\n8. `write_file` 内容恰好 `MAX_WRITE_BYTES` 字节 → 成功；`+1` 字节 → 拒绝。用多字节字符（如 `\"中\" * n`）构造，验证按字节而非字符计。\n9. `read_file` 目标恰好 `MAX_READ_BYTES` → 成功；`+1` → 拒绝，且断言**没有**把内容读进内存（可用 mock 断言 `read_text` 未被调用）。\n10. `read_file` 指向目录、FIFO（`os.mkfifo`）→ 拒绝，且不阻塞。\n\n**TOCTOU / 并发（可选但推荐）**\n11. 用 monkeypatch 在校验后、写入前把父目录替换为软链，断言写入被拒或写入位置仍在 root 内（验证是否已用 `O_NOFOLLOW`/`dir_fd` 加固）。\n12. 大小检查与读取之间替换文件（`st_size` 小、实际大），断言不会读到超限内容。\n\n**注册与幂等**\n13. `register_builtin_tools()` 调用两次不抛错、不重复注册（对应 `_REGISTERED` 的幂等设计）。\n14. `write_file` 的 `risk == \"medium\"`、`read_file` 的 `risk == \"low\"`，且 `params_schema` 的 `additionalProperties: False` 生效（多传参数被拒）。\n\n其中 **4、5、8、9** 是必须有的最小集：它们分别覆盖\"软链逃逸\"和\"大小边界\"这两个最容易被误判为安全的点。",
+      "quality_pass": false,
+      "quality_missing": [
+        "64 KiB / 65536 / 大小上限"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-007",
+      "task_id": "57947c92-7ffc-4d54-99fc-bffe0e46a60f",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 7.676,
+      "tokens_in": 6739,
+      "tokens_out": 1489,
+      "tokens": 8228,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        1031,
+        1000
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "DockerSandbox / docker",
+        "LocalSandbox / 本地回退",
+        "隔离 / mount / 只读",
+        "sandbox.selected / 日志 / backend"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-008",
+      "task_id": "bdd6ae95-0f69-4aba-aeed-2b3b330ee938",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.13,
+      "tokens_in": 1308,
+      "tokens_out": 1170,
+      "tokens": 2478,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        994,
+        1131
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "# provider.py 中 token 与 TTFT 字段的来源与限制\n\n## 1. 字段定义（`LlmResponse`，frozen + slots 的 dataclass）\n\n| 字段 | 类型 | 默认值 | 语义 |\n|---|---|---|---|\n| `tokens_in` | `int` | `0` | 输入侧 token 数 |\n| `tokens_out` | `int` | `0` | 输出侧 token 数 |\n| `ttft_ms` | `int \\| None` | `None` | 首 token 延迟（毫秒） |\n| `cache_hit_tokens` | `int \\| None` | `None` | 命中缓存的 token 数 |\n\n## 2. 来源\n\n- **契约层面**：这个文件只定义“最小契约”，**不产生任何数值**。`Provider` 是 `Protocol`，只有一个 `async complete(request) -> LlmResponse`；`LlmRequest` 只带 `model / params / messages`。也就是说，token 与 TTFT 的**唯一合法来源是具体 provider 实现**（真实 HTTP/SDK 调用方）从上游响应里读出来再填进 `LlmResponse`。\n- **注释明确划界**：`ttft_ms` / `cache_hit_tokens` 上方写着“只有真实 provider 能填这两个：mock 是本地函数调用，'首 token 延迟'没有意义”。所以 mock provider 的职责是**留空**，不是补数。\n- **`tokens_in/out` 的默认 0 是“占位默认值”**，不是测量结果；它和 `ttft_ms` 的 `None` 语义不同（见下）。\n\n## 3. 限制\n\n1. **`None` vs `0` 的语义区分是刻意设计**：注释说“留 None 而不是 0，是为了让 eval 能区分'没测'和'测出来是 0'”。因此 `ttft_ms=None` 表示“该 provider/该次调用没有测量能力”，`ttft_ms=0` 表示“测了，且首 token 在 0ms 内到达”——后者在真实网络/推理场景下几乎不可能，一旦出现基本就是伪造。\n2. **`tokens_in/out` 没有 `None` 逃生口**：默认 `0` 无法区分“没测”和“真的是 0 token”。这是当前契约的一个已知弱点——下游统计若直接对 `tokens_in` 求和，会把未填写的响应当成 0 计入，从而低估成本。\n3. **无流式回调**：文件头注释明确“没有流式回调”。TTFT 本质是流式指标，所以真实 provider 必须在内部自己计时（例如记录请求发出到首个 chunk 到达的单调时钟差），再以聚合值回填；契约不提供框架级计时，也不校验该值。\n4. **无校验、无重试、无基类**：`ProviderError` 只约定“调用方应把它变成 error 事件，而不是裸异常”。字段值本身不做任何合法性检查（负数、TTFT 大于总耗时等都不会被拦）。\n5. **`frozen=True`**：响应构造后不可修正，provider 必须在返回前就把数值算对。\n\n## 4. 哪些场景下 TTFT 不应伪造为 0\n\n原则：**只有“真实 provider + 真实流式首包”才允许填非 None 的实测值；其余一律 `None`。**\n\n- **mock / 本地函数 provider**：注释直接点名——本地函数调用没有“首 token 延迟”概念，必须留 `None`。\n- **非流式（一次性返回完整响应）的 provider**：没有“首 token”这个可观测事件，只有总耗时。此时填 0 是错的，填总耗时冒充 TTFT 也是错的；应留 `None`（或另设字段）。\n- **上游未返回 usage / 未返回计时信息**：拿不到就留 `None`，不要用 0 兜底。\n- **请求失败、超时、被 `ProviderError` 短路**：没有首 token 可言，`None`；错误应走 error 事件。\n- **缓存命中直接返回（如 prompt cache / 结果缓存）**：没有真实的首 token 生成过程，`ttft_ms` 不应填 0 来“表示很快”；这类信息应体现在 `cache_hit_tokens` 上。\n- **重试后的成功调用**：TTFT 应反映实际那次成功请求的计时口径（是否含重试等待需明确），但不能因为“重试过”就填 0。\n- **批量/离线推理、异步队列提交**：排队时间与首 token 时间口径不同，若无法分离，留 `None` 而不是填 0。\n\n一句话：`0` 是一个**测量结论**，`None` 是**能力缺失**。把 `None` 写成 `0` 会让 eval 把“没测”误读成“极快”，直接污染 TTFT 分位数统计——这正是该字段默认值选 `None` 的原因。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "basic"
+    },
+    {
+      "spec_id": "repo-009",
+      "task_id": "7f406b92-45d2-4b72-a301-a32ab9216d00",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 7.738,
+      "tokens_in": 6993,
+      "tokens_out": 1331,
+      "tokens": 8324,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        979,
+        985
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "transaction / 事务",
+        "seq / 序号",
+        "锁 / lock / advisory",
+        "原子 / atomic / 一致性"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-010",
+      "task_id": "50af07e1-b5e3-4569-b9fa-724613766749",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.76,
+      "tokens_in": 6060,
+      "tokens_out": 1605,
+      "tokens": 7665,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1009,
+        925
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/eval.py`（18 KB）。下面按你的四个问题回答，全部依据文件内容。\n\n## 1. 运行成功率回答什么问题\n\n`success_rate` 回答的是**“这套框架能不能把任务跑完”**，也就是执行层面的可靠性，而不是答案对不对。\n\n- 判定来源：`_run_once` 里 `success=result.status.value == \"succeeded\"`，即 Runtime 的终态状态。它只看运行是否正常结束，不看 `answer` 的内容。\n- 统计方式：`evaluate` 先按轮次算 `per_repeat_rates`（每轮成功数 / 该轮样本数），再取均值作为 `success_rate`，并给出 `success_rate_stddev`（样本标准差，ddof=1）。\n- 文件开头注释明确说明标准差的用途：它回答“这次 80% 是必然还是运气”。`verdict()` 也强制把 ±sd 一起写出来，因为“只报均值会掩盖不稳定性”。\n- 失败样本不重试、不剔除、不挑任务（模块 docstring 的“刻意不做的事”），provider 初始化阶段抛 `ProviderError` 也记成这一轮失败（`status=\"error\"`），不隐藏。\n\n所以它回答的是：**在给定 provider 和任务集下，端到端跑通的概率有多大、这个概率稳不稳。**\n\n## 2. rubric 内容通过率回答什么问题\n\n`quality_rate` 回答的是**“跑通了，答案内容对不对”**，即语义/内容层面的正确性。\n\n- 判定来源：`EvalRubric.grade()`。它把答案 `casefold()` + 空白归一化后，对每个 `required_groups`（同义词组）检查“至少命中一个别名”，未命中的组记入 `missing`；再把 `required_tools` 里没被调用过的工具也追加成 `调用工具 X` 的缺失项。\n- 通过条件：`quality_pass = run.success and not missing`——**必须先运行成功，且没有任何缺失项**。所以内容通过率是成功率的子集，不会出现“跑挂了但内容算过”的情况。\n- 聚合：`quality_rates` 按轮次算（该轮 `success and quality_pass` 数 / 该轮被评分的样本数），再取均值 `quality_rate` 与 `quality_stddev`；`per_repeat_quality_rates` 保留每轮值。`_category_summary()` 还按 `category` 分桶给出 `pass_rate`。\n- 注意口径细节：只有带 rubric 的任务才进入 `graded_runs`；没有 rubric 的旧任务集 `quality_rate` 为 `None`，表格里显示 `—`（`render_table` 的 `quality_passes is None` 分支）。也就是说内容通过率的分母是“被评分的样本”，不是全部样本。\n\n所以它回答的是：**在跑通的前提下，答案是否覆盖了必须提到的要点、是否用了必须用的工具。**\n\n## 3. required tool call 怎样进入评分\n\n`must_call` 在 `load_rubrics` 里被读成 `required_tools`（校验必须是字符串数组、元素非空），存进 `EvalRubric.required_tools`。进入评分的路径有三段：\n\n1. **采集**：`_run_once` 遍历 `store.list_events(result.task_id)`，对 `event.kind == \"tool_call\"` 取 `event.payload[\"tool\"]`，若是字符串就 append 到 `called_tools`。这是从事件流里读出来的事实，不是从 `result.tool_calls` 计数推断的——注意 `RunMetrics` 里 `tool_calls`（计数）和 `called_tools`（名字列表）是两个字段，评分只用后者。\n2. **比对**：`grade(answer, called_tools)` 里 `used = set(called_tools or [])`，对每个 `required_tools` 中不在 `used` 里的工具，追加一条缺失项 `f\"调用工具 {tool}\"`。它和 `must_mention` 的缺失项合并进同一个 `missing` 列表。\n3. **生效**：`evaluate` 里 `quality_pass = run.success and not missing`，并把 `missing` 原样存进 `RunMetrics.quality_missing`，最终写进 `to_dict()` 的 `runs[].quality_missing`，可逐条追溯为什么没过。\n\n两个值得注意的语义：工具名是**精确字符串匹配**（`set` 成员判断，不做大小写归一化，与 `must_mention` 的 `casefold` 不同）；工具缺失和内容缺失**权重相同**，任一缺失即整体不通过。\n\n## 4. 为什么真实模型任务不能只用 mock 判分\n\n文件本身给了几条直接证据，可以归纳成“mock 测不到什么”：\n\n- **TTFT 根本不存在**：模块 docstring 写“TTFT 首个 token 的延迟……流式 provider 才有；mock 没有这个数”。`_run_once` 只在 `llm_response` 事件的 payload 里有 `int` 型 `ttft_ms` 时才采集，`ttft_mean_ms` 在无数据时为 `None`，表格显示 `—`。mock 下这一整列是空的，延迟维度完全没被测。\n- **token 成本口径失真**：`tokens_in/tokens_out` 同样来自 `llm_response` 事件 payload，`cache_hit_tokens` 也是。mock 的 token 数是构造出来的，`tokens/次` 这个成本指标就失去意义。\n- **成功率会虚高**：mock 不会超时、不会限流、不会在 build/初始化阶段抛 `ProviderError`。而 `_run_once` 专门为 `ProviderError` 留了失败分支，说明真实 provider 的失败模式是评分设计的一部分；mock 下这条路径永远不触发，`success_rate` 和 `success_rate_stddev` 都会退化成“必然 100% ± 0”，标准差失去信息量。\n- **内容通过率测不到真实能力**：rubric 是确定性的字符串/同义词匹配，mock 的答案由人写死，必然命中 `must_mention`；真实模型才会出现“跑通了但漏要点”“该调工具没调”的情况——这正是 `quality_pass` 与 `quality_missing` 存在的理由。\n- **报告的可信度是唯一目的**：docstring 说“这份报告的唯一用途就是让人相信（或不相信）这套框架”，并明确“不重试失败样本、不挑任务、不剔除超时。剔除样本等于给自己刷分”。用 mock 判分等于把不确定性全部消掉，得到的数字无法支撑任何对外结论。\n\n一句话：mock 适合验证**框架逻辑**（事件流、rubric 匹配、聚合数学），但 `success_rate`、`quality_rate`、`tokens/次`、`TTFT`、`P95` 这五个对外指标都依赖真实 provider 的行为与波动，只有真实模型任务才能测出它们。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-011",
+      "task_id": "8594f5c3-2789-4c43-931d-8b9badf2b841",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 8.008,
+      "tokens_in": 11273,
+      "tokens_out": 1569,
+      "tokens": 12842,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        940,
+        1146
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "risk / medium / 中风险",
+        "APPROVE / 审批",
+        "applied_at / applied",
+        "幂等 / idem_key / 一次"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-012",
+      "task_id": "560e106e-4867-405d-a7dc-b3c1530bf24e",
+      "repeat": 0,
+      "success": false,
+      "status": "failed",
+      "duration_s": 10.317,
+      "tokens_in": 11253,
+      "tokens_out": 2266,
+      "tokens": 13519,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 13,
+      "ttft_ms": [
+        882,
+        1074
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "",
+      "quality_pass": false,
+      "quality_missing": [
+        "asyncio.timeout / 超时",
+        "线程 / thread",
+        "不等于失败 / uncertain / 不确定",
+        "不自动重跑 / 人工 / 核验"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    }
+  ],
+  "categories": {
+    "repository_analysis": {
+      "runs": 12,
+      "passed": 5,
+      "pass_rate": 0.4166666666666667
+    }
+  }
+}

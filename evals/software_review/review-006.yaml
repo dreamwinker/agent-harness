@@ -1,0 +1,30 @@
+id: review-006
+title: asyncio 共享状态竞争
+goal: '两条协程都会执行：
+
+  ```python
+
+  value = cache[key]
+
+  await refresh_remote()
+
+  cache[key] = value + 1
+
+  ```
+
+  即使只有一个线程，为什么最终计数仍可能丢更新？提出合适同步方案，并写一个能稳定触发交错的并发测试思路。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: advanced
+  must_mention:
+  - - await
+    - 让出控制权
+  - - asyncio.Lock
+    - 锁
+  - - 并发测试
+    - 并发用例
+  - - 丢失更新
+    - lost update

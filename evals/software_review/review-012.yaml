@@ -1,0 +1,20 @@
+id: review-012
+title: 外部副作用状态未知
+goal: 工具先写 `effects.intent`，再调用支付服务，成功后写 `applied_at`。进程在支付服务返回成功后、数据库更新前被杀。解释此时自动重试的风险，并给出恢复时的核验步骤。
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: intermediate
+  must_mention:
+  - - 不能证明未执行
+    - 不代表没发生
+    - 结果未知
+  - - 重复扣款
+    - 重复支付
+  - - 对账
+    - 查询外部系统
+    - 外部系统查询
+  - - 不自动重跑
+    - 暂停

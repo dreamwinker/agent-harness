@@ -1,0 +1,17 @@
+id: review-001
+title: 可变默认参数
+goal: "请审查这段 Python 函数：\n```python\ndef add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\
+  ```\n调用方连续两次省略 `tags` 时会看到什么？说明根因、最小修复和一个能捕获回归的测试。"
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: basic
+  must_mention:
+  - - 可变默认参数
+    - mutable default
+  - - None
+  - - 两个独立调用
+    - 每次调用创建
+    - 独立列表

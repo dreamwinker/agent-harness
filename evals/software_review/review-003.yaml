@@ -1,0 +1,18 @@
+id: review-003
+title: 异步路径调用同步 HTTP 客户端
+goal: "代码运行在 asyncio 服务中：\n```python\nasync def load(url):\n    return requests.get(url).json()\n```\n\
+  解释隐患并给出包含超时的异步改法，再说明如何测试慢服务不会卡住事件循环。"
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: python_async
+  difficulty: intermediate
+  must_mention:
+  - - requests.get
+  - - httpx.AsyncClient
+    - 异步客户端
+  - - timeout
+    - 超时
+  - - 事件循环
+    - event loop

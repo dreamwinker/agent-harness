@@ -63,6 +63,23 @@ def _sleep(args: Mapping[str, Any]) -> dict[str, Any]:
 # 环境变量只影响"写到哪"，不影响"能不能越界"——越界一律拒。
 DEFAULT_WORKSPACE = Path("runs") / "workspace"
 MAX_WRITE_BYTES = 64 * 1024
+MAX_READ_BYTES = 64 * 1024
+
+
+def _read_file(args: Mapping[str, Any]) -> dict[str, Any]:
+    """Read a bounded UTF-8 file from the configured workspace only."""
+    rel = _safe_relative(_require_str(args, "path"))
+    root = _workspace_root()
+    target = (root / rel).resolve(strict=True)
+    if root not in target.parents:
+        raise ValueError(f"解析后的路径在 workspace 之外：{target}")
+    if not target.is_file():
+        raise ValueError(f"路径不是普通文件：{rel.as_posix()}")
+    size = target.stat().st_size
+    if size > MAX_READ_BYTES:
+        raise ValueError(f"文件 {size} 字节超过读取上限 {MAX_READ_BYTES}")
+    content = target.read_text(encoding="utf-8")
+    return {"path": rel.as_posix(), "content": content, "bytes": size}
 
 
 def _workspace_root() -> Path:
@@ -102,6 +119,18 @@ def _write_file(args: Mapping[str, Any]) -> dict[str, Any]:
 
 
 _BUILTINS: tuple[Tool, ...] = (
+    Tool(
+        name="read_file",
+        description="读取 workspace 内一个 UTF-8 文件（只读，路径受限，最多 64 KiB）",
+        params_schema={
+            "type": "object",
+            "properties": {"path": {"type": "string"}},
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+        risk="low",
+        handler=_read_file,
+    ),
     Tool(
         name="echo",
         description="原样返回传入的文本，用于验证调用链是否连通",

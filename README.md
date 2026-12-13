@@ -1,155 +1,155 @@
-# agent-harness
+# Agent Harness
 
-[![ci](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/yiyii1/agent-harness/actions/workflows/ci.yml)
+[![CI](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/dreamwinker/agent-harness/actions/workflows/ci.yml)
 
-把「模型决策 → 工具执行 → 人工审批 → 结果核验」做成一条**可中断、可恢复、可审计**的长任务流水线。
+Agent Harness 是一个基于 Python、PostgreSQL 和可插拔模型 Provider 的受控 Agent 运行时。它把模型决策、工具执行、人工审批和结果核验组织成可中断、可恢复、可审计的任务流程。
 
-> 当前状态：**M1–M4 已完成**（2026-11-27）。M1 验收见 [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md)，
-> M2（崩溃恢复）见 [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md)，
-> M3（审批闸门 + 容器沙箱 + 子 Agent 摘要）见 [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md)，
-> M4（真实模型评测 + 故障注入 + Prefix Cache + LangGraph 对照组）见
-> [`docs/benchmarks/m4-run.md`](docs/benchmarks/m4-run.md) 与
-> [`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md)，
-> 原始输出在 `docs/benchmarks/raw/` 下。
-> 数字只出现在 `docs/benchmarks/`，且每个数字都带运行命令、git sha、原始 JSON 与日期。
+运行时使用自研状态机，而不是把任务状态交给现成 workflow 引擎：模型决定每一步的边界，工具执行可能产生外部副作用，审批也可能插在任意一次工具调用之前。事件日志、内容寻址缓存和副作用台账共同支持恢复与审计。
 
-## 为什么不用现成 workflow 引擎
+## 演示
 
-Agent 的"一步"边界由**模型**决定，不是代码里写死的 activity；而且要在"任意一次工具调用之后"插入人工审批。
-Temporal / Restate 的重试与事务语义建立在"activity 是确定的、可重放的代码"之上，与"每次决策都可能不同"的 LLM 调用正面冲突。
-所以自研状态机，把**事件日志**当唯一真相，用 **checkpoint + 内容寻址缓存**换取恢复。
+### 真实模型审批与写入
 
-配套取舍（面试时要能背）：
+模型提出文件写入请求后，任务停在 `waiting_approval`。人工批准后，运行时继续执行写入，并检查结果。
 
-| 被否方案 | 否的理由 |
-|---|---|
-| Temporal | 重试/事务语义对不上；重依赖掩盖要展示的自研部分 |
-| Celery | 只是队列，没有长任务状态与恢复语义 |
-| LangGraph 作为运行时 | 黑盒，讲不清内部；仅留作 M4 对照组 |
-| 多 provider 抽象层 | 三周项目，先跑通再抽象；`HARNESS_PROVIDER=mock\|deepseek` 两个实现足够 |
+![真实模型审批、批准与写入](docs/assets/agent-harness-real-approval.gif)
 
-## 架构
+[观看 MP4](docs/assets/agent-harness-real-approval.mp4)
 
-```
-        ┌──────────────┐   goal    ┌────────────────────────────────┐
- CLI ──▶│ Runner/FSM   │──────────▶│  Planner (LLM)                 │
-        │  (runtime)   │◀──────────│  → 计划/工具调用/最终答案        │
-        └──────┬───────┘           └────────────────────────────────┘
-               │ 每步事件
-        ┌──────▼───────┐   写事件    ┌──────────────┐
-        │ Event Store  │────────────▶│ PostgreSQL   │
-        │  + Snapshot  │             │ events/      │
-        └──────┬───────┘             │ snapshots/   │
-               │                     │ artifacts/   │
-        ┌──────▼───────┐  cache hit  │ effects/     │
-        │ Artifact Cache│◀───────────│ approvals    │
-        └──────┬───────┘             └──────────────┘
-               │ miss
-        ┌──────▼───────┐   ┌───────────────┐   ┌──────────────┐
-        │ Tool Executor │──▶│ Policy → HITL │──▶│ Sandbox      │
-        │ (MCP + 内置)  │   │ (风险分级)     │   │ (Docker)     │
-        └──────────────┘   └───────────────┘   └──────────────┘
-```
+### 进程中断与不确定副作用处置
 
-一步 = `PLAN → APPROVE → ACT → OBSERVE → VERIFY`：
+进程在工具调用后被强制终止。恢复时发现存在 intent、但没有 `applied_at` 记录，因此将结果标为 `uncertain` 并停止，不自动重跑副作用。
 
-- **PLAN** 模型产出 `tool_call` 或 `final_answer`
-- **APPROVE** 风险分级；`low` 直通，`medium/high` 落库并阻塞为 `waiting_approval`
-- **ACT** 沙箱内真实执行；先写 `effects.intent`，成功再补 `applied_at`
-- **OBSERVE** 结果落事件 + 打 `untrusted` 标签，大文本只留 `artifact_hash`
-- **VERIFY** 判定 达成 / 重试 / 放弃（重试有预算）
+![真实模型中断与安全恢复](docs/assets/agent-harness-real-recovery.gif)
 
-## 快速开始
+[观看 MP4](docs/assets/agent-harness-real-recovery.mp4)
+
+录像由真实模型请求驱动，命令之间约有 4 秒停顿。项目也提供无需 API Key 的确定性演示：
 
 ```powershell
-# 需要 Python 3.12 与 Docker（Postgres 16 跑在 5433）
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1
+```
+
+脚本会检查 Docker Desktop、创建虚拟环境、安装依赖、启动 PostgreSQL、执行迁移并运行 `harness demo`。它使用 MockProvider 验证运行时生命周期，不代表模型能力。脚本不会删除数据库卷。
+
+## 能力概览
+
+- **五阶段状态机**：`PLAN → APPROVE → ACT → OBSERVE → VERIFY`。状态转换由纯函数状态机校验。
+- **事件溯源与检查点**：PostgreSQL 保存事件、快照、任务、审批和副作用记录；事件日志用于重放和审计。
+- **确定性重放**：模型响应和工具结果存为内容寻址 artifact；输入不一致时显式报告重放分歧。
+- **副作用保护**：工具执行前记录 intent，执行成功后记录结果和 `applied_at`。恢复时遇到状态不确定的副作用默认停止，由人核验后决定下一步。
+- **人工审批**：中高风险工具在执行前持久化审批请求；审批决定与任务事件关联。
+- **受限工具**：`read_file` 和 `write_file` 仅允许访问配置的 workspace，相对路径经过校验，文件大小有上限；`write_file` 需要审批。研发沙箱优先使用 Docker。
+- **评测与观测**：记录运行状态、内容评分、token、TTFT、耗时和事件轨迹；日志与评测产物可追溯。
+
+## 环境要求
+
+- Python 3.12
+- Docker Desktop（运行 PostgreSQL 和完整集成测试）
+- Windows PowerShell 或其他支持的 Python 环境
+- 可选：DeepSeek API Key，用于真实模型运行
+
+## 安装与快速开始
+
+```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 
-Copy-Item .env.example .env      # 只是本地默认值；密钥从环境变量读
-docker compose up -d db          # 等 docker compose ps 显示 healthy 再做下一步
-python -m harness.db migrate     # 期望：applied: 0001_init.sql
+Copy-Item .env.example .env
+docker compose up -d db
+python -m harness.db migrate
 
-pytest -q                        # 期望：全绿（DB 用例需要上面那个库，否则 skip）
+# 运行确定性任务
 harness run evals/tasks/task-001.yaml --provider mock
+
+# 查看任务事件
 harness inspect <task_id>
-harness demo                     # 真起进程、真 kill -9、真从事件日志续跑（约 5 秒）
+
+# 强制中断并从事件日志恢复的运行时演示
+harness demo
+
+# 自动化测试
+pytest -q
 ```
 
-只用 mock provider、零 API 成本：`pytest -q` 与上面几条命令都不联网。
-没有 Docker 时 `pytest -q -m "not db"` 只跑纯函数部分（状态机、幂等键、脱敏、mock 剧本）。
+默认 Provider 是 `mock`，不联网，也不需要 API Key。要运行真实模型，请在环境变量或未提交的 `.env` 中设置 `DEEPSEEK_API_KEY`，并将 `HARNESS_PROVIDER` 设为 `deepseek`。不要把真实凭据写入 README、任务 YAML 或提交记录。
 
-`harness demo` 是给"不想读文档的人"准备的一分钟：它把 M2 的崩溃恢复当场演一遍，
-报表里每个数字都来自这一次真实运行。想先看"现在坏没坏"就跑 `python scripts/ops_report.py`
-（退出码 0/1/3，能进 cron），细节见 [`docs/06-运维与监控.md`](docs/06-运维与监控.md)。
+## 评测
 
-## 两个设计问答（开工前先想清楚）
+本仓库包含两类软件研发任务：
 
-**1. snapshot 为什么设在 OBSERVE 出口，而不只是 PLAN 出口？**
+| 任务集 | 任务数 | 评测内容 | 最近记录 |
+|---|---:|---|---|
+| `evals/software_review/` | 24 | 给定代码与故障场景，分析根因、修复和测试 | 3 轮真实模型运行；运行成功率 100%，rubric 内容通过率 30.6% ± 6.4pp |
+| `evals/repo_analysis/` | 24 | 读取真实项目源码，再分析实现和风险；评分核验 `read_file` 工具轨迹 | 1 轮真实模型运行；运行成功 24/24，内容通过 20/24，读取工具调用 24/24 |
 
-OBSERVE 出口是唯一"外部世界的效果已落地、且已被记录"的时刻：`tool_result` 已写、`effects.applied_at` 已补。
-在 PLAN 出口快照，状态里只有"打算调用工具 X"——此时崩溃，恢复时要么跳过 X（漏掉副作用），要么重跑 X（重复副作用），两条路都要额外的 uncertain 判定。
-所以**正确性锚点只有 OBSERVE 出口**；PLAN 出口的那份快照是加速点（省一次纯 LLM 重算），可以丢掉而不影响正确性。
+源码分析评测的平均 TTFT 为 982 ms，任务耗时 P95 为 10.31 秒。内容评分使用确定性关键词 rubric，可能漏掉同义表达，也不能完全判断论证是否正确；请结合原始回答阅读，不要把运行成功率当作答案正确率。
 
-**2. artifact 缓存不命中时，为什么选择 fail 而不是重跑？**
+运行代码分析任务集：
 
-replay 模式要验证的是"确定性"本身。同 `idem_key` 算出不同内容，说明有未固定的输入（温度、模型名、工具 schema hash 没进 key）。
-静默重跑会把不确定性藏进"这次抽到了什么"，让恢复结果不可复现，直接破坏"事件是唯一真相"。
-fail-fast 把它暴露成 `ReplayDivergence` → `failed(reason=divergence)`，逼着在 PLAN 阶段修确定性，而不是在恢复阶段用重试掩盖；
-同时保住 `idem_key → artifact` 的函数性质，缓存才有意义。
-
-## 里程碑与证据
-
-| 里程碑 | 可演示现象 | 证据 |
-|---|---|---|
-| M1 ✅ | `harness run` 跑完多步任务，事件流五段齐全 | [`docs/benchmarks/m1-run.md`](docs/benchmarks/m1-run.md) |
-| M2 ✅ | 第 3 次工具调用时 `kill -9`，重启 <30s 续跑且不重复副作用 | [`docs/benchmarks/m2-run.md`](docs/benchmarks/m2-run.md) |
-| M3 ✅ | 中风险工具停在 `waiting_approval`，`approve --yes` 后同一任务续跑；容器断网/只读/内存/越界四条 | [`docs/benchmarks/m3-run.md`](docs/benchmarks/m3-run.md) |
-| M4 ✅ | 真实 `deepseek-chat` 跑 8 条任务 × 3 轮：成功率 ± 标准差、token、TTFT、P95；三类故障各 20/20 被正确判失败；Prefix Cache 开/关；LangGraph 对照组 | [`docs/benchmarks/m4-run.md`](docs/benchmarks/m4-run.md)、[`docs/benchmarks/m4-prefix-cache.md`](docs/benchmarks/m4-prefix-cache.md) |
-| 运维 | `harness demo` 现场杀一次并恢复；`scripts/ops_report.py` 体检带退出码 | [`docs/06-运维与监控.md`](docs/06-运维与监控.md) |
-
-## 已知限制（刻意没做）
-
-- 不做多租户 SaaS、Web 编排画布、K8s 调度、任意语言 SDK、生产级 RBAC、模型微调。这些是 6 个月工程。
-- 单机单写者语义：`events` 的 seq 靠 `pg_advisory_xact_lock` 串行化，够用但不追求水平扩展。
-- **M3 现场证据只演了审批的放行路径**：`approve --no` 的拒绝收尾在测试里
-  （`tests/test_approvals.py`、`tests/test_cli.py`），不在 `m3-run.md` 的数字里；
-  子 Agent 摘要的"被拒后重试"也只用脚本化 provider 验过，没接真实模型跑过。
-  威胁模型与不做清单见 [`docs/05-M3-隔离与威胁模型.md`](docs/05-M3-隔离与威胁模型.md)。
-- 沙箱退出码/超时在 Windows 上有平台特异性（`docker kill` 兜底、124 表示超时），
-  这些行为只在 Windows 10 + Docker Desktop 29.9.3 上实测过。
-- **评估任务只有 8 条，且都是确定性工具调用**：成功率 100% 说明"流水线在真实 API 上不崩"，
-  不说明模型能力强；120 条那种规模没做，也不打算用合成任务凑数。见 `m4-run.md` 的"泼冷水"段。
-- **Prefix Cache 只测到"省钱"没测到"提速"**：命中率能压到 0 也能回到 64%，但 TTFT 在 ±7 ms 噪声里
-  看不出差别；大上下文（20k+ token）场景没有测，结论不能外推。
-- `deepseek` provider 只支持 `chat/completions` 的流式文本 + function calling：
-  没有 tool_choice 强制、没有并行工具调用的多轮合并、没有 JSON mode；这些没验证过的能力不写进 README。
-
-## 目录
-
+```powershell
+$stamp = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ")
+$sha = git rev-parse --short HEAD
+harness eval --set evals/software_review --repeat 3 --provider deepseek --json "docs/benchmarks/raw/software-review-$stamp-$sha.json"
 ```
-src/harness/
-  fsm.py       纯函数状态机（零 IO，100% 分支覆盖）
-  store.py     events/snapshots 读写 + seq 分配
-  artifacts.py 内容寻址缓存（canonical json → sha256）
-  runtime.py   五段循环调度（run / resume）
-  replay.py    重放：seq 连续性、幂等键、快照比对
-  sandbox.py   容器隔离（DockerSandbox / LocalSandbox）
-  subagent.py  子 Agent 摘要闸门（≤800 token，必须带证据）
-  eval.py      评测口径：成功率±标准差、token、TTFT、P95
-  faults.py    故障注入（只换传输层，解析路径不变）
-  demo.py      一条命令演一遍"被杀 → 从事件日志续跑"
-  cli.py       init/run/resume/approve/inspect/pending/eval/demo
-  llm/mock.py  确定性 mock provider（测试与 CI 唯一允许的来源）
-  llm/deepseek.py  OpenAI 兼容流式客户端（真实模型）
-docs/          立项、需求、架构、benchmarks
-evals/tasks/   端到端任务 YAML（含审批、恢复）
-evals/eval/    评测任务集（8 条确定性任务）
-scripts/       验收证据脚本（m1/m2/m3/m4）、对照组、探针、ops_report.py 体检
-docs/06-运维与监控.md  日志/指标/告警/排查手册
-tests/         pytest
+
+仓库源码题通过 `HARNESS_WORKSPACE` 读取文件。先将源码复制到隔离 workspace，再运行评测；这样读取工具不会访问仓库根目录中的 `.env`：
+
+```powershell
+$fixtureRoot = Join-Path $PWD "runs/workspace/repo-analysis"
+$fixtureCode = Join-Path $fixtureRoot "harness"
+New-Item -ItemType Directory -Force -Path $fixtureCode | Out-Null
+$sourceCode = (Resolve-Path "src/harness").Path
+Copy-Item -Path (Join-Path $sourceCode "*") -Destination $fixtureCode -Recurse -Force
+$env:HARNESS_WORKSPACE = $fixtureRoot
+
+$stamp = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmssZ")
+$sha = git rev-parse --short HEAD
+harness eval --set evals/repo_analysis --repeat 1 --provider deepseek --json "docs/benchmarks/raw/repo-analysis-$stamp-$sha.json"
 ```
+
+两类任务共 48 个不同任务。故障注入和 Prefix Cache 对照也有单独原始记录。完整方法、各项结果和能力边界见[评测记录](docs/benchmarks/real-evaluation-20261213.md)；任务与评分设计见[软件研发评测说明](docs/09-软件研发评测集.md)。
+
+## 当前验证结果
+
+截至 2026-12-13 的当前工作树：
+
+- 自动化测试：264 passed，1 skipped。
+- Ruff 与 mypy：通过。
+- 故障注入：HTTP 500、错误 JSON、工具超时各 20 次，运行时均按预期记录和处理。这验证的是运行时故障路径，不是模型能力。
+- Prefix Cache 对照：缓存开启时缓存 token 占 64.6%，输入 token 少约 4.2%；该样本没有显示 TTFT 提升，也不支持成本下降 30% 的结论。
+
+## 安全边界与限制
+
+- 未决副作用默认不重跑。外部服务调用超时或进程中断，不能据此推断副作用没有发生；需通过外部系统查询、对账或审计记录核验。
+- `read_file`、`write_file` 限定在 workspace 内，单文件最多 64 KiB。不要把敏感文件复制进 Agent workspace。
+- 本地沙箱是 Docker 不可用时的回退实现，隔离能力弱于容器；运行任意代码前应确认实际选用的后端。
+- 真实模型评测集仍较小，尚未覆盖 120 个不同任务，也没有验证模型修改项目文件后能否通过项目测试。
+- 尚未测量 Subagent 上下文节省、成本下降或摘要返工率。相关目标需要独立、可复算的对照实验。
+- DeepSeek Provider 当前支持流式 Chat Completions 和 function calling；并行工具调用及其他未测接口能力不在支持承诺内。
+
+## 项目结构
+
+```text
+src/harness/              状态机、运行时、存储、工具、Provider、评测与 CLI
+evals/tasks/               运行时端到端任务
+evals/eval/                基础评测任务
+evals/software_review/     代码分析任务
+evals/repo_analysis/       仓库源码读取与分析任务
+scripts/                   演示、评测与运行时验证脚本
+docs/benchmarks/           验收报告与原始评测数据
+tests/                     单元、集成与端到端测试
+```
+
+## 文档
+
+- [架构设计](docs/02-架构设计.md)
+- [安全与威胁模型](docs/05-M3-隔离与威胁模型.md)
+- [运维与监控](docs/06-运维与监控.md)
+- [演示验收说明](docs/08-演示验收讲解稿.md)
+- [软件研发评测集](docs/09-软件研发评测集.md)
+- [真实模型评测与演示记录](docs/benchmarks/real-evaluation-20261213.md)
 
 ## License
 

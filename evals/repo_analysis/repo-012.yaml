@@ -1,0 +1,15 @@
+id: repo-012
+title: 工具超时的语义
+goal: "先读取 harness/runtime.py。解释线程工具超时为何不等价于副作用确定失败，框架如何写入可审计信息，恢复时应采取什么保守处理。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [asyncio.timeout, 超时]
+  - [线程, thread]
+  - [不等于失败, uncertain, 不确定]
+  - [不自动重跑, 默认不重跑, 不重跑]

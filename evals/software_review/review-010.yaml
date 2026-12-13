@@ -1,0 +1,31 @@
+id: review-010
+title: 快照落在外部效果之前
+goal: '恢复流程在执行工具之前保存快照：
+
+  ```python
+
+  save_snapshot(state)
+
+  result = await send_invoice()
+
+  append_event("tool_result", result)
+
+  ```
+
+  进程在任意一行之后都可能退出。分析快照锚点应覆盖的事实，并说明恢复时如何避免漏执行或重复发送。'
+tools: []
+budget_tokens: 6000
+max_steps: 2
+rubric:
+  category: persistence_recovery
+  difficulty: advanced
+  must_mention:
+  - - OBSERVE
+    - tool_result
+  - - 外部效果
+    - 副作用
+  - - intent
+    - applied_at
+  - - 不确定
+    - 核验
+    - 人工判断

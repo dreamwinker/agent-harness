@@ -1,0 +1,15 @@
+id: repo-002
+title: 审批后恢复工具调用
+goal: "先用 read_file 读取 harness/runtime.py。说明高风险工具审批在运行时的先后顺序，批准后如何避免重复执行，并给出事件日志中可审计的关键记录。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [waiting_approval, 等待审批]
+  - [approval, 审批]
+  - [idem_key, 幂等键]
+  - [tool_call, 工具调用]

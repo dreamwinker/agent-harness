@@ -1,0 +1,15 @@
+id: repo-013
+title: 五阶段状态机的合法边
+goal: "先用 read_file 读取 harness/fsm.py。概括任务阶段之间允许的主要转移，解释为什么 apply 作为纯函数有助于确定性重放，并举一个非法转移会如何处理。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [PLAN, APPROVE, ACT]
+  - [纯函数, pure function]
+  - [IllegalTransition, 非法转移]
+  - [事件, 重放]

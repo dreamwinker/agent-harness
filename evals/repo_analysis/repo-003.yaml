@@ -1,0 +1,15 @@
+id: repo-003
+title: 规范化输入与幂等键
+goal: "调用 read_file 查看 harness/artifacts.py。解释工具调用的幂等键如何由输入得到，规范化 JSON 在这里解决什么问题，以及参数顺序/格式变化会怎样影响重放。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [canonical, 规范化, canonical_json]
+  - [排序, sort_keys]
+  - [幂等键, idem_key]
+  - [相同输入, 稳定, deterministic]

@@ -1,0 +1,15 @@
+id: repo-004
+title: 内容寻址缓存与重放
+goal: "请读取 harness/artifacts.py，然后说明 content hash/artifact 在缓存重放中的作用；分析若只存任务状态、不存模型响应和工具结果，会有什么恢复风险。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: intermediate
+  must_call: [read_file]
+  must_mention:
+  - [SHA-256, sha256, 哈希]
+  - [artifact, 工件, 内容寻址]
+  - [模型响应, model response]
+  - [工具结果, tool result]

@@ -1,0 +1,15 @@
+id: repo-021
+title: Docker 沙箱只读挂载
+goal: "请读取 harness/sandbox.py。分析 DockerSandbox 的容器能力限制和 workspace 挂载模式，为什么沙箱任务不应默认具有宿主机写权限，发生 Docker 不可用时框架会怎么选后端。"
+tools: [read_file]
+budget_tokens: 20000
+max_steps: 4
+rubric:
+  category: repository_analysis
+  difficulty: advanced
+  must_call: [read_file]
+  must_mention:
+  - [DockerSandbox]
+  - [workspace, workspace]
+  - [只读, read-only]
+  - [LocalSandbox, 回退, fallback]

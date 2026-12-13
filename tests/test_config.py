@@ -19,7 +19,10 @@ ENV_KEYS = [
 
 
 @pytest.fixture(autouse=True)
-def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    # 配置单测应只检查环境变量/defaults，不读取仓库的真实 .env。
+    # 否则开发者配置了 API key 后，“缺 key”测试会误通过，失败断言还可能打印密钥。
+    monkeypatch.chdir(tmp_path)
     for key in ENV_KEYS:
         monkeypatch.delenv(key, raising=False)
 
