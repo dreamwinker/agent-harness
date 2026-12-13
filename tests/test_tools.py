@@ -196,11 +196,13 @@ def test_read_file_只读workspace内的UTF8文件(tmp_path, monkeypatch) -> Non
     monkeypatch.setenv("HARNESS_WORKSPACE", str(tmp_path))
     target = tmp_path / "src" / "module.py"
     target.parent.mkdir()
-    target.write_text("value = 42\n", encoding="utf-8")
+    content = "value = 42\n"
+    data = content.encode("utf-8")
+    target.write_bytes(data)
     assert get("read_file").handler({"path": "src/module.py"}) == {
         "path": "src/module.py",
-        "content": "value = 42\n",
-        "bytes": 12,
+        "content": content,
+        "bytes": len(data),
     }
 
 
