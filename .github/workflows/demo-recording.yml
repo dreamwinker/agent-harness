@@ -2,7 +2,7 @@ name: demo-recording
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/harness-v2]
     paths:
       - ".github/workflows/demo-recording.yml"
       - "scripts/demo.ps1"

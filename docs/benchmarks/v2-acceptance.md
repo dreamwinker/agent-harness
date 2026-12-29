@@ -1,14 +1,14 @@
-# Agent Harness v2 重构、验收与学习报告
+# Agent Harness v2 技术设计与验收报告
 
 从 `1541072` 开始。实验时间按原始 JSON 的 UTC 记录为 2026-12-27。测试使用 Windows、Python 3.12.10、独立 PostgreSQL 16.4。已有项目数据库没有参与清表测试。
 
-## 先做一次演示
+## 复现实验
 
 在仓库安装开发依赖并启动 Docker Desktop 后运行 `python -m scripts.demo_v2`。程序新建临时 PostgreSQL 容器，在本机回环地址启动独立的 SQLite 回执服务。终端给出报告路径。打开同目录的 reads.json、report.json 和 events.log，对照看同一个任务的记录。结束时只停止这次演示创建的临时容器。业务账本 ledger.db 留在 runs 下。
 
-演示用脚本模型控制每一步。真正发生的是文件读取、数据库提交、子进程强杀、HTTP 请求和两个进程竞争恢复。演示中的核对人由程序模拟，判断依据来自独立回执。真实模型成绩见 H4，两组实验回答不同的问题。
+演示用脚本模型控制每一步。真正发生的是文件读取、数据库提交、子进程强杀、HTTP 请求和两个进程竞争恢复。演示中的核对人由程序模拟，判断依据来自独立回执。真实模型成绩见下文，两组实验回答不同的问题。
 
-## H0–H1　同样的参数，为什么不能直接复用结果
+## 查询与重放的区别
 
 在 `scripts/read_freshness.py` 中，模型第一次请求读取 sample.txt。第二次发出同样请求前，文件已由 A 改成 B。最后删除文件再重放历史。原版和新版各跑 10 个独立任务。
 
@@ -20,9 +20,9 @@
 
 两版都成功退出，原版却每次都读到 A、A。原因在于工具名和参数只能描述读取内容，无法区分用户发起的两次查询。新版将 `call_id` 绑定到任务、模型回复事件序号和调用位置。同一步恢复沿用原身份，新一步重新读取。`fingerprint` 绑定内容和工具契约，`operation_id` 描述需要避免重复生效的业务动作。同一任务内相同业务键、不同内容会被拒绝。跨任务去重仍需要外部服务配合。
 
-**阅读顺序**　从 `runtime.py` 的 `_plan → _execute → _identify → _apply_tool` 追到 `execution/identity.py`，再读 `replay.py`。对照 [原版轨迹](raw/v2/read-v1.json) 和 [新版轨迹](raw/v2/read-v2.json)。练习时先猜两次查询的指纹和调用 ID 分别是否相同，再读测试 `tests/test_call_identity.py`。
+[原版轨迹](raw/v2/read-v1.json) · [新版轨迹](raw/v2/read-v2.json) · [身份校验测试](../../tests/test_call_identity.py)
 
-## H2　两个执行者为什么不能只靠事件序号
+## 并发控制
 
 两个进程可以先后拿到不同序号，却基于同一个旧步骤分别发出请求。`Store.task_guard` 在运行或恢复期间持有 PostgreSQL 会话锁，连接关闭即释放。任务等待审批时不占用这条连接。`append_event(expected_seq)` 在事务中二次核对最后序号，避免覆盖新状态。核对写入与台账使用同一持锁会话。连接丢失后，旧执行者不能换一条池连接继续提交。
 
@@ -30,7 +30,7 @@
 
 审批绑定原参数、风险、工具定义、资源范围和显式实现版本。改变 handler 行为时开发者必须更新 `implementation_version`。任务可由 `Runtime(..., registry={...})` 注入工具映射，调用方仍需给模型和任务配置允许的工具名。参阅 `tests/test_provider_privacy.py` 查看模型请求如何只携带本任务允许的定义。
 
-## H3　中断后如何判断外部写入
+## 中断后的外部写入核对
 
 | 强杀位置 | 外部系统 | 恢复动作 | 开启外部去重 | 关闭外部去重 |
 |---|---|---|---:|---:|
@@ -53,9 +53,9 @@
 harness reconcile TASK_ID --operation OPERATION_ID --decision unconfirmed --actor reviewer --evidence "awaiting receipt" --expected-seq 9
 ```
 
-确认已执行或授权重试后执行 `harness resume TASK_ID`。重复提交同一核对决定可返回已有记录，过期或矛盾的请求会被拒绝。v2 禁用 `--assume-applied`。阅读 `reconciliation.py`、`Store._write_reconciliation` 和 `tests/test_reconciliation.py`，观察为什么核对事件和台账必须一起提交。
+确认已执行或授权重试后执行 `harness resume TASK_ID`。重复提交同一核对决定可返回已有记录，过期或矛盾的请求会被拒绝。v2 禁用 `--assume-applied`。核对事件和台账更新由同一事务提交，见[回滚测试](../../tests/test_reconciliation.py)。
 
-## H4　真实模型与兼容性
+## 真实模型与兼容性
 
 使用同一份 `1541072` 源码作为只读题材，固定 `evals/repo_analysis` 的 24 道题，DeepSeek 每版各跑一轮。两轮运行有时间重叠，耗时仅供观察。首次旧凭据鉴权失败的 24 次请求没有取得模型回答，单列为配置失败。更新配置并通过探测后，重新从第一题开始，以下是两次完整运行。
 
@@ -76,7 +76,3 @@ harness reconcile TASK_ID --operation OPERATION_ID --decision unconfirmed --acto
 使用独立测试库试过空库、带 v1 数据的旧库升级、重复迁移与旧历史读取。部署前先停旧执行者、备份数据库，运行 `python -m harness.db migrate`，再启动新版。缺少版本字段的旧任务沿用 v1 协议。发生回退时停止新版写入并隔离 v2 任务，旧程序不可消费 v2 历史。不要通过删除台账回退。
 
 **验证边界**　Windows 本地全量 294 通过，创建符号链接的 1 项因权限跳过。Ruff、mypy 通过。三类强杀矩阵未逐项重复覆盖所有模型和审批边界。部分边界另有单元测试，不能计入 30 次。实际外部生产接口、长时间并发压力和真实用户收益均未验证。
-
-## 面试演示顺序
-
-先展示旧版“成功”却读错数据，再运行新版。随后打开 external_receipt 那一条，解释为何不重试。最后展示两个恢复进程的不同退出状态，回到 SQLite 中核对只有一个结果。若被问到模型能力，单独展示真实模型题集和两道失败题。
