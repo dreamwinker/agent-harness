@@ -14,11 +14,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Final
 
-from .. import obs
-from ..sandbox import Sandbox, SandboxResult, run_sync, select_sandbox
+from .. import artifacts, obs
+from ..sandbox import DockerSandbox, LocalSandbox, Sandbox, SandboxResult, run_sync, select_sandbox
 from .registry import REGISTRY, Tool, register
 
 # 模型一次最多能塞进来的源码长度。4000 字足够写几十行验证脚本，
@@ -54,7 +55,7 @@ def _truncate(text: str) -> tuple[str, bool]:
     return text[:MAX_RESULT_CHARS], True
 
 
-def _run_python(args: Mapping[str, Any]) -> dict[str, Any]:
+def _python_code(args: Mapping[str, Any]) -> str:
     code = args.get("code")
     if not isinstance(code, str):
         raise ValueError(f"参数 'code' 必须是字符串，收到 {code!r}")
@@ -62,6 +63,23 @@ def _run_python(args: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("参数 'code' 不能为空")
     if len(code) > MAX_CODE_CHARS:
         raise ValueError(f"code 长度 {len(code)} 超过上限 {MAX_CODE_CHARS}")
+    return code
+
+
+def _validate_python(args: Mapping[str, Any]) -> None:
+    _python_code(args)
+
+
+def _sandbox_scope() -> str:
+    sandbox = _current_sandbox()
+    config = {"workspace": str(Path.cwd())}
+    if isinstance(sandbox, (DockerSandbox, LocalSandbox)):
+        config = {key: str(value) for key, value in asdict(sandbox).items()}
+    return artifacts.canonical_json([type(sandbox).__module__, type(sandbox).__qualname__, config])
+
+
+def _run_python(args: Mapping[str, Any]) -> dict[str, Any]:
+    code = _python_code(args)
 
     sandbox = _current_sandbox()
     # Python 3.12 已删除 `-3` 选项（实测 `Unknown option: -3`），这里用 `-c`。
@@ -113,6 +131,8 @@ _TOOL: Final[Tool] = Tool(
     },
     risk="high",
     handler=_run_python,
+    resource_scope=_sandbox_scope,
+    validate=_validate_python,
 )
 
 

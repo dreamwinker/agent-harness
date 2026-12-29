@@ -94,8 +94,19 @@ class DeepSeekProvider:
             "stream_options": {"include_usage": True},
         }
         if self._tools:
-            payload["tools"] = _tool_schema(self._tools)
-            payload["tool_choice"] = "auto"
+            # A shared provider can serve tasks with different allowlists and schemas.
+            definitions = (
+                _tool_schema(self._tools)
+                if request.tool_schemas is None
+                else [
+                    {"type": "function", "function": request.tool_schemas[name]}
+                    for name in self._tools
+                    if name in request.tool_schemas
+                ]
+            )
+            if definitions:
+                payload["tools"] = definitions
+                payload["tool_choice"] = "auto"
 
         last_error: Exception | None = None
         for attempt in range(self._retries + 1):
@@ -126,8 +137,8 @@ class DeepSeekProvider:
         try:
             async with client.stream("POST", url, json=payload, headers=headers) as response:
                 if response.status_code >= 400:
-                    body = (await response.aread()).decode("utf-8", "replace")[:300]
-                    error = DeepSeekError(f"DeepSeek HTTP {response.status_code}: {body}")
+                    # Provider error bodies can echo credentials. Events are durable.
+                    error = DeepSeekError(f"DeepSeek HTTP {response.status_code}")
                     if response.status_code in _RETRYABLE_STATUS:
                         raise _Retryable(error) from error
                     raise error

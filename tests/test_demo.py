@@ -42,10 +42,15 @@ def test_演示能杀掉并恢复(store: Store, test_dsn: str) -> None:
     # 杀点在工具执行中：恢复必须从事件重放开始，而不是从头再跑
     assert report.replayed > 0
     assert report.pending_before_resume >= 1
-    # 重放期间所有 llm_request / tool_call 都命中缓存——否则恢复会重新调模型、重新执行工具
+    # 验证历史键一致。只读工具中断后应实际重试。
     assert report.cache_hit_rate == 1.0
     assert report.events_before_kill >= 5
     # 副作用表里每个 idem_key 只有一行，且最终都 applied
+    assert all(
+        not (effect.result or {}).get("assumed_applied")
+        for effect in report.effects
+        if isinstance(effect.result, dict)
+    )
     keys = [effect.idem_key for effect in report.effects]
     assert len(keys) == len(set(keys))
     assert all(effect.applied_at is not None for effect in report.effects)
@@ -70,7 +75,7 @@ def test_演示报表把关键数字都打出来(store: Store, test_dsn: str) ->
     lines = render_report(report, summarize=lambda event: event.kind.value)  # type: ignore[arg-type]
     text = "\n".join(lines)
     assert "tool_call" in text
-    assert "缓存命中率 100.00%" in text
+    assert "重放键校验率 100.00%" in text
     assert "终态      succeeded" in text
     assert "重复 idem_key 0 次" in text
     assert text.count("applied") >= 1

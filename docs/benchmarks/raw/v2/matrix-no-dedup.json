@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-12-27T21:16:23+00:00",
+  "git_head": "1541072299990c60f1f07d370f4a8659a4ad3d35",
+  "git_dirty": true,
+  "python": "3.12.10",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "database": "DATABASE_URL (redacted)",
+  "repeat_per_window": 1,
+  "receipt_service": "http://127.0.0.1:53381",
+  "summary": {
+    "intent": {
+      "n": 1,
+      "completed": 1,
+      "correctly_waited": 1,
+      "errors": 0
+    },
+    "external_receipt": {
+      "n": 1,
+      "completed": 1,
+      "correctly_waited": 1,
+      "errors": 0
+    },
+    "effect_saved": {
+      "n": 1,
+      "completed": 1,
+      "correctly_waited": 1,
+      "errors": 0
+    }
+  },
+  "cases": [
+    {
+      "window": "intent",
+      "task_id": "b2f7fc70-b9a4-4925-860b-5795f499d18f",
+      "operation_id": "op-matrix-intent-57caebb42c45",
+      "checkpoint": {
+        "task_id": "b2f7fc70-b9a4-4925-860b-5795f499d18f",
+        "point": "after_intent"
+      },
+      "receipt_found_at_crash": false,
+      "decision": "retry",
+      "recovery_status_before_decision": "waiting_reconciliation",
+      "correctly_waited": true,
+      "decision_matches_receipt": true,
+      "reconciliation_seq": 10,
+      "resume_pair": [
+        {
+          "pid": 5656,
+          "return_code": 1,
+          "status": null,
+          "error": "harness.store.TaskConflict: task b2f7fc70-b9a4-4925-860b-5795f499d18f is already running"
+        },
+        {
+          "pid": 11548,
+          "return_code": 0,
+          "status": "succeeded",
+          "error": null
+        }
+      ],
+      "task_status": "succeeded",
+      "event_count": 20,
+      "model_request_events": 2,
+      "tool_result_events": 1,
+      "effect_rows": 1,
+      "pending_effects": 0,
+      "business_request_count": 1,
+      "business_applied_count": 1,
+      "no_duplicate_or_pending": true,
+      "model_reuse_valid": true,
+      "concurrent_recovery_valid": true,
+      "elapsed_s": 3.467,
+      "ok": true,
+      "error": null,
+      "index": 1
+    },
+    {
+      "window": "external_receipt",
+      "task_id": "3b6b3194-b93f-49f7-a4e6-974501625cf3",
+      "operation_id": "op-matrix-external_receipt-479c32a9d815",
+      "checkpoint": {
+        "task_id": "3b6b3194-b93f-49f7-a4e6-974501625cf3",
+        "point": "after_external_receipt",
+        "receipt": {
+          "operation_id": "op-matrix-external_receipt-479c32a9d815",
+          "receipt_id": "258e6e47-1a3b-4111-bde7-07feae87a74c",
+          "result": {
+            "ok": true,
+            "args": {
+              "amount": 1
+            }
+          }
+        }
+      },
+      "receipt_found_at_crash": true,
+      "decision": "applied",
+      "recovery_status_before_decision": "waiting_reconciliation",
+      "correctly_waited": true,
+      "decision_matches_receipt": true,
+      "reconciliation_seq": 10,
+      "resume_pair": [
+        {
+          "pid": 5696,
+          "return_code": 1,
+          "status": null,
+          "error": "harness.store.TaskConflict: task 3b6b3194-b93f-49f7-a4e6-974501625cf3 is already running"
+        },
+        {
+          "pid": 22076,
+          "return_code": 0,
+          "status": "succeeded",
+          "error": null
+        }
+      ],
+      "task_status": "succeeded",
+      "event_count": 19,
+      "model_request_events": 2,
+      "tool_result_events": 1,
+      "effect_rows": 1,
+      "pending_effects": 0,
+      "business_request_count": 1,
+      "business_applied_count": 1,
+      "no_duplicate_or_pending": true,
+      "model_reuse_valid": true,
+      "concurrent_recovery_valid": true,
+      "elapsed_s": 3.372,
+      "ok": true,
+      "error": null,
+      "index": 1
+    },
+    {
+      "window": "effect_saved",
+      "task_id": "310824fd-e7bd-4685-af0a-d680579670c5",
+      "operation_id": "op-matrix-effect_saved-3f0904d33287",
+      "checkpoint": {
+        "task_id": "310824fd-e7bd-4685-af0a-d680579670c5",
+        "point": "after_effect_saved"
+      },
+      "receipt_found_at_crash": true,
+      "decision": null,
+      "recovery_status_before_decision": null,
+      "correctly_waited": true,
+      "decision_matches_receipt": true,
+      "reconciliation_seq": null,
+      "resume_pair": [
+        {
+          "pid": 9468,
+          "return_code": 1,
+          "status": null,
+          "error": "harness.store.TaskConflict: task 310824fd-e7bd-4685-af0a-d680579670c5 is already running"
+        },
+        {
+          "pid": 20152,
+          "return_code": 0,
+          "status": "succeeded",
+          "error": null
+        }
+      ],
+      "task_status": "succeeded",
+      "event_count": 17,
+      "model_request_events": 2,
+      "tool_result_events": 1,
+      "effect_rows": 1,
+      "pending_effects": 0,
+      "business_request_count": 1,
+      "business_applied_count": 1,
+      "no_duplicate_or_pending": true,
+      "model_reuse_valid": true,
+      "concurrent_recovery_valid": true,
+      "elapsed_s": 3.227,
+      "ok": true,
+      "error": null,
+      "index": 1
+    }
+  ],
+  "deduplicate": false
+}

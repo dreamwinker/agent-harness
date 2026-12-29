@@ -78,6 +78,11 @@ class FakeStore:
     async def set_status(self, task_id: str, status: TaskStatus) -> None:
         self.tasks[task_id] = replace(self.tasks[task_id], status=status)
 
+    def task_guard(self, task_id: str) -> Any:
+        from contextlib import nullcontext
+
+        return nullcontext()
+
     async def append_event(
         self,
         task_id: str,
@@ -87,8 +92,10 @@ class FakeStore:
         *,
         task_status: TaskStatus | None = None,
         approval: Any | None = None,
+        expected_seq: int | None = None,
     ) -> int:
-        seq = len(self.events) + 1
+        seq = 1 + sum(event.task_id == task_id for event in self.events)
+        assert expected_seq is None or expected_seq == seq - 1
         self.events.append(
             EventRow(
                 task_id=task_id,
@@ -147,11 +154,24 @@ class FakeStore:
         }
         return True
 
-    async def finish_effect(self, task_id: str, idem_key: str, result: Any) -> None:
+    async def finish_effect(
+        self, task_id: str, idem_key: str, result: Any, *, expected_version: int | None = None
+    ) -> None:
         row = self.effects[(task_id, idem_key)]
+        assert expected_version is None or expected_version == row.get("version", 1)
         if row["applied_at"] is None:
             row["applied_at"] = datetime.now(UTC)
             row["result"] = result
+
+    async def claim_effect_retry(
+        self, task_id: str, idem_key: str, *, expected_version: int, requires_authorization: bool
+    ) -> int:
+        row = self.effects[(task_id, idem_key)]
+        assert expected_version == row.get("version", 1)
+        assert not requires_authorization or row.get("retry_authorized")
+        row["retry_authorized"] = False
+        row["version"] = expected_version + 1
+        return expected_version + 1
 
     async def get_effect(self, task_id: str, idem_key: str) -> Any | None:
         row = self.effects.get((task_id, idem_key))
@@ -163,6 +183,7 @@ class FakeStore:
             intent_at=row["intent_at"],
             applied_at=row["applied_at"],
             result=row["result"],
+            version=row.get("version", 1),
         )
 
     async def list_effects(self, task_id: str) -> list[Any]:
@@ -342,17 +363,19 @@ async def test_同一对llm请求响应共享idem_key() -> None:
         assert request.idem_key == response.idem_key
 
 
-async def test_两次运行产生完全相同的事件序列() -> None:
-    """可复现不是感觉，是逐条比对（mock 的价值就在这里）。"""
+async def test_两次运行产生相同的步骤但不同的调用身份() -> None:
+    """同一脚本有一致的事件结构，独立任务的调用身份各自稳定。"""
     store_a, _ = await run_mock()
-    store_b, _ = await run_mock()
-    keys_a = [
-        (e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_a.events
-    ]
-    keys_b = [
-        (e.kind, e.payload.get("phase"), e.payload.get("tool"), e.idem_key) for e in store_b.events
-    ]
+    store_b = FakeStore()
+    await store_b.create_task("预留另一个任务 ID")
+    await Runtime(store_b, MockProvider(), spec(), model="mock-model").run()
+    keys_a = [(e.kind, e.payload.get("phase"), e.payload.get("tool")) for e in store_a.events]
+    keys_b = [(e.kind, e.payload.get("phase"), e.payload.get("tool")) for e in store_b.events]
     assert keys_a == keys_b
+    calls_a = {e.payload["call_id"] for e in store_a.events if e.kind is EventKind.TOOL_CALL}
+    calls_b = {e.payload["call_id"] for e in store_b.events if e.kind is EventKind.TOOL_CALL}
+    assert len(calls_a) == len(calls_b) == 3
+    assert calls_a.isdisjoint(calls_b)
 
 
 async def test_快照锚点() -> None:
@@ -455,12 +478,14 @@ async def test_未知stop_reason落error() -> None:
     )
 
 
-async def test_工具抛异常落error() -> None:
+async def test_v1_工具抛异常落error() -> None:
     provider = ScriptedProvider(
         [LlmResponse(stop_reason="tool_call", tool_name="add", tool_args={"a": "x", "b": 1})]
     )
     store = FakeStore()
-    result = await Runtime(store, provider, spec(), model="m").run()
+    runtime = Runtime(store, provider, spec(), model="m")
+    runtime._protocol_version = 1
+    result = await runtime.run()
     assert result.status is TaskStatus.FAILED
     error = next(e for e in store.events if e.kind is EventKind.ERROR)
     # 统一的 ToolFailed：调用方只需要认一种"工具坏了"，具体原因写在 message 里
@@ -552,6 +577,7 @@ async def test_恢复时复用已落库的llm决策(
         *,
         idem_key: str | None = None,
         approval: Any | None = None,
+        expected_seq: int | None = None,
     ) -> int:
         if kind is EventKind.PHASE_ENTER and payload.get("phase") == Phase.VERIFY.value:
             raise SimulatedProcessExit()

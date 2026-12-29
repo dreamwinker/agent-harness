@@ -9,11 +9,15 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Self
 
 import psycopg
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
@@ -48,6 +52,9 @@ class EffectRow:
     intent_at: datetime
     applied_at: datetime | None
     result: Any | None
+    version: int = 1
+    retry_authorized: bool = False
+    reconciliation: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +98,18 @@ class ApprovalRequestWrite:
     expires_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class ReconciliationWrite:
+    """与核对事件在同一事务中更新的副作用台账。"""
+
+    idem_key: str
+    expected_version: int
+    applied: bool
+    retry_authorized: bool
+    result: Any | None = None
+    reconciliation: dict[str, Any] | None = None
+
+
 def _dict_row(raw: Any) -> dict[str, Any]:
     """把游标行收窄成 dict。
 
@@ -132,6 +151,9 @@ def _effect_from_row(row: dict[str, Any]) -> EffectRow:
         intent_at=row["intent_at"],
         applied_at=row["applied_at"],
         result=row["result"],
+        version=int(row["version"]),
+        retry_authorized=bool(row["retry_authorized"]),
+        reconciliation=row["reconciliation"],
     )
 
 
@@ -162,9 +184,53 @@ class ApprovalNotPending(ApprovalError):
     """审批已经被决定过；重复决定必须报错，不能悄悄覆盖第一次的判断。"""
 
 
+class TaskConflict(RuntimeError):
+    """Another driver owns the task or advanced its event stream."""
+
+
 class Store:
     def __init__(self, pool: AsyncConnectionPool) -> None:
         self._pool = pool
+        self._guard: ContextVar[tuple[str, psycopg.AsyncConnection[Any]] | None] = ContextVar(
+            "task_guard", default=None
+        )
+
+    @asynccontextmanager
+    async def task_guard(self, task_id: str) -> AsyncIterator[None]:
+        # Two-int advisory keys never overlap the bigint transaction lock.
+        # Closing this dedicated session releases its lock even on cancellation.
+        dsn = self._pool.conninfo
+        if not isinstance(dsn, str):
+            raise TypeError("task_guard requires a static connection string")
+        async with await psycopg.AsyncConnection.connect(
+            dsn, autocommit=True, row_factory=dict_row, connect_timeout=10
+        ) as conn:
+            row = await (
+                await conn.execute(
+                    "select pg_try_advisory_lock(41302, hashtext(%s::uuid::text)) as owned",
+                    (task_id,),
+                )
+            ).fetchone()
+            if not row or not row["owned"]:
+                raise TaskConflict(f"task {task_id} is already running")
+            token = self._guard.set((task_id, conn))
+            try:
+                yield
+            finally:
+                self._guard.reset(token)
+
+    @asynccontextmanager
+    async def writer(self, task_id: str) -> AsyncIterator[psycopg.AsyncConnection[Any]]:
+        # A disconnected driver must never silently reacquire a pooled writer.
+        active = self._guard.get()
+        if active is None:
+            async with self._pool.connection() as conn:
+                yield conn
+            return
+        owner, session = active
+        if uuid.UUID(owner) != uuid.UUID(task_id) or session.closed:
+            raise TaskConflict(f"lost ownership of task {task_id}")
+        yield session
 
     @classmethod
     async def connect(cls, dsn: str) -> Self:
@@ -245,6 +311,8 @@ class Store:
         *,
         task_status: TaskStatus | None = None,
         approval: ApprovalRequestWrite | None = None,
+        reconciliation: ReconciliationWrite | None = None,
+        expected_seq: int | None = None,
     ) -> int:
         """原子追加事件，并同步任务状态投影及可选审批行。
 
@@ -256,8 +324,12 @@ class Store:
             raise TypeError(f"kind 必须是 EventKind，收到 {type(kind).__name__}: {kind!r}")
         if approval is not None and kind is not EventKind.APPROVAL_REQUEST:
             raise ValueError("approval 只能与 APPROVAL_REQUEST 事件一起写入")
-        async with self._pool.connection() as conn, conn.transaction():
-            await conn.execute("select pg_advisory_xact_lock(hashtext(%s)::bigint)", (task_id,))
+        if reconciliation is not None and (kind is not EventKind.NOTE or task_status is None):
+            raise ValueError("核对台账更新需要核对事件和任务状态")
+        async with self.writer(task_id) as conn, conn.transaction():
+            await conn.execute(
+                "select pg_advisory_xact_lock(hashtext(%s::uuid::text)::bigint)", (task_id,)
+            )
             cursor = await conn.execute(
                 "select coalesce(max(seq), 0) + 1 as next_seq from events where task_id = %s",
                 (task_id,),
@@ -266,6 +338,8 @@ class Store:
             if raw is None:  # pragma: no cover - 聚合查询一定有一行
                 raise RuntimeError("seq 查询没有返回行")
             seq = int(_dict_row(raw)["next_seq"])
+            if expected_seq is not None and seq != expected_seq + 1:
+                raise TaskConflict(f"task {task_id}: expected {expected_seq}, found {seq - 1}")
             await conn.execute(
                 """
                 insert into events (task_id, seq, kind, payload, idem_key)
@@ -278,6 +352,8 @@ class Store:
                     "update tasks set status = %s, updated_at = now() where id = %s",
                     (task_status.value, task_id),
                 )
+            if reconciliation is not None:
+                await self._write_reconciliation(conn, task_id, reconciliation)
             if approval is not None:
                 await conn.execute(
                     """
@@ -320,7 +396,7 @@ class Store:
 
     # ------------------------------------------------------------------ 快照
     async def save_snapshot(self, task_id: str, seq: int, state: dict[str, Any]) -> None:
-        async with self._pool.connection() as conn:
+        async with self.writer(task_id) as conn:
             await conn.execute(
                 """
                 insert into snapshots (task_id, seq, state) values (%s, %s, %s)
@@ -348,7 +424,7 @@ class Store:
         返回 False 说明这个 idem_key 之前已经登记过——可能是上次跑到一半被杀，
         也可能是在重试。两种情况都不该盲目再执行一次。
         """
-        async with self._pool.connection() as conn:
+        async with self.writer(task_id) as conn:
             cursor = await conn.execute(
                 """
                 insert into effects (task_id, idem_key) values (%s, %s)
@@ -358,23 +434,74 @@ class Store:
             )
             return cursor.rowcount == 1
 
-    async def finish_effect(self, task_id: str, idem_key: str, result: Any) -> None:
+    async def finish_effect(
+        self, task_id: str, idem_key: str, result: Any, *, expected_version: int | None = None
+    ) -> None:
         """补上 applied_at。`applied_at is null` 是故意的：重复调用不会改写时间戳，
         否则"到底什么时候真正生效"会被最后一次重试覆盖掉。"""
-        async with self._pool.connection() as conn:
-            await conn.execute(
+        async with self.writer(task_id) as conn:
+            cursor = await conn.execute(
                 """
-                update effects set applied_at = now(), result = %s
+                update effects set applied_at = now(), result = %s, version = version + 1
                 where task_id = %s and idem_key = %s and applied_at is null
+                  and (%s::bigint is null or version = %s)
+                  and not retry_authorized
                 """,
-                (Jsonb(result), task_id, idem_key),
+                (Jsonb(result), task_id, idem_key, expected_version, expected_version),
             )
+            if expected_version is not None and cursor.rowcount != 1:
+                raise TaskConflict(f"task {task_id}: effect receipt version changed")
+
+    async def claim_effect_retry(
+        self, task_id: str, idem_key: str, *, expected_version: int, requires_authorization: bool
+    ) -> int:
+        """在发起调用前提交新尝试并消耗写入重试授权。"""
+        async with self.writer(task_id) as conn:
+            cursor = await conn.execute(
+                """
+                update effects
+                set intent_at = now(), version = version + 1, retry_authorized = false
+                where task_id = %s and idem_key = %s and version = %s and applied_at is null
+                  and (not %s or retry_authorized)
+                """,
+                (task_id, idem_key, expected_version, requires_authorization),
+            )
+            if cursor.rowcount != 1:
+                raise TaskConflict(f"task {task_id}: effect retry version changed")
+        return expected_version + 1
+
+    async def _write_reconciliation(
+        self,
+        conn: psycopg.AsyncConnection[Any],
+        task_id: str,
+        change: ReconciliationWrite,
+    ) -> None:
+        cursor = await conn.execute(
+            """
+            update effects
+            set applied_at = case when %s then now() else null end,
+                result = %s, reconciliation = %s, version = version + 1, retry_authorized = %s
+            where task_id = %s and idem_key = %s and version = %s and applied_at is null
+            """,
+            (
+                change.applied,
+                Jsonb(change.result) if change.applied else None,
+                Jsonb(change.reconciliation) if change.reconciliation is not None else None,
+                change.retry_authorized,
+                task_id,
+                change.idem_key,
+                change.expected_version,
+            ),
+        )
+        if cursor.rowcount != 1:
+            raise TaskConflict(f"task {task_id}: effect reconciliation version changed")
 
     async def get_effect(self, task_id: str, idem_key: str) -> EffectRow | None:
         async with self._pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                select task_id, idem_key, intent_at, applied_at, result
+                select task_id, idem_key, intent_at, applied_at, result, version,
+                       retry_authorized, reconciliation
                 from effects where task_id = %s and idem_key = %s
                 """,
                 (task_id, idem_key),
@@ -386,7 +513,8 @@ class Store:
         async with self._pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                select task_id, idem_key, intent_at, applied_at, result
+                select task_id, idem_key, intent_at, applied_at, result, version,
+                       retry_authorized, reconciliation
                 from effects where task_id = %s order by intent_at
                 """,
                 (task_id,),
@@ -399,7 +527,8 @@ class Store:
         async with self._pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                select task_id, idem_key, intent_at, applied_at, result
+                select task_id, idem_key, intent_at, applied_at, result, version,
+                       retry_authorized, reconciliation
                 from effects where task_id = %s and applied_at is null order by intent_at
                 """,
                 (task_id,),

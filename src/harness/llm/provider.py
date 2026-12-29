@@ -19,6 +19,7 @@ class LlmRequest:
     model: str
     params: dict[str, Any]
     messages: list[dict[str, Any]]
+    tool_schemas: dict[str, dict[str, Any]] | None = None
 
 
 @dataclass(frozen=True, slots=True)

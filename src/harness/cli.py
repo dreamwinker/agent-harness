@@ -32,13 +32,15 @@ from .config import Settings, load_settings
 from .db import migrate
 from .demo import render_report, run_demo
 from .eval import evaluate, load_rubrics, load_specs, render_table, verdict
-from .fsm import EventKind, TaskStatus
+from .execution.identity import protocol_version
+from .fsm import EventKind, ReconciliationDecision, TaskStatus
 from .llm import build_provider
 from .llm.provider import ProviderError
 from .obs import configure, redact
+from .reconciliation import Reconciler, ReconciliationError, ReconciliationView
 from .replay import replay
 from .runtime import DEFAULT_BUDGET_TOKENS, ResumeError, RunResult, Runtime, TaskSpec
-from .store import ApprovalError, ApprovalRow, EventRow, Store, TaskRow, open_store
+from .store import ApprovalError, ApprovalRow, EventRow, Store, TaskConflict, TaskRow, open_store
 
 app = typer.Typer(add_completion=False, help="受控研发 Agent 执行框架：可中断、可恢复、可审计")
 
@@ -130,10 +132,12 @@ def _print_result(result: RunResult, *, with_resume: bool) -> None:
     if with_resume and result.resume_ms is not None:
         typer.echo(
             f"恢复:    重放 {result.replayed} 条事件，首条新事件耗时 {result.resume_ms:.0f} ms，"
-            f"缓存命中率 {(result.cache_hit_rate or 0.0):.2%}"
+            f"重放键校验率 {(result.cache_hit_rate or 0.0):.2%}"
         )
     if result.answer:
         typer.echo(f"answer:  {redact(result.answer)}")
+    if result.status is TaskStatus.WAITING_RECONCILIATION:
+        typer.echo(f"写入结果待核对。运行 harness reconcile {result.task_id} 查看待核对操作。")
 
 
 async def _resume_task(task_id: str, settings: Settings, *, assume_applied: bool) -> RunResult:
@@ -251,6 +255,9 @@ def run(
     except ProviderError as exc:
         typer.echo(f"provider 不可用: {exc}", err=True)
         raise typer.Exit(code=2) from exc
+    except TaskConflict as exc:
+        typer.echo(f"任务推进冲突：{exc}", err=True)
+        raise typer.Exit(code=1) from exc
 
     _print_result(result, with_resume=False)
     if result.status is TaskStatus.WAITING_APPROVAL:
@@ -264,7 +271,7 @@ def resume(
     task_id: str = typer.Argument(..., help="要恢复的 task_id"),
     dry_run: bool = typer.Option(False, "--dry-run", help="只重放与体检，不写任何事件"),
     assume_applied: bool = typer.Option(
-        False, "--assume-applied", help="把'有 intent 没 applied'的副作用视为已生效"
+        False, "--assume-applied", help="仅旧版任务可将未确认的副作用视为已生效"
     ),
 ) -> None:
     """从事件日志恢复一个中断的任务，并继续跑到终态。
@@ -282,6 +289,10 @@ def resume(
                 row = await store.get_task(task_id)
                 if row is None:
                     raise ResumeError(f"没有这个任务: {task_id}")
+                if assume_applied and protocol_version(row.spec) == 2:
+                    raise ResumeError(
+                        "v2 任务不能使用 --assume-applied，请使用 harness reconcile 核对回执"
+                    )
                 spec = TaskSpec.from_stored(row.spec or {}) or TaskSpec(
                     id=row.id,
                     goal=row.goal,
@@ -320,10 +331,12 @@ def resume(
         typer.echo(f"phase    {data['phase']}   snapshot@{data['snapshot_seq']}")
         typer.echo(
             f"重放     llm_request {data['llm_requests']} 次 / tool_call {data['tool_calls']} 次，"
-            f"缓存命中率 {data['cache_hit_rate']:.2%}"
+            f"重放键校验率 {data['cache_hit_rate']:.2%}"
         )
         if data["pending_effects"]:
-            typer.echo(f"待定副作用 {len(data['pending_effects'])} 个（默认不重跑）")
+            typer.echo(
+                f"待定副作用 {len(data['pending_effects'])} 个（v2 只读可重试，未知写入须核对）"
+            )
             for key in data["pending_effects"]:
                 typer.echo(f"  - {key}")
         typer.echo("dry-run：没有写入任何事件。")
@@ -340,7 +353,7 @@ def resume(
     except DB_UNREACHABLE as exc:
         typer.echo(_db_hint(exc), err=True)
         raise typer.Exit(code=3) from exc
-    except (ReplayDivergence, ResumeError) as exc:
+    except (ReplayDivergence, ResumeError, TaskConflict) as exc:
         typer.echo(f"无法恢复：{exc}", err=True)
         raise typer.Exit(code=1) from exc
 
@@ -349,6 +362,88 @@ def resume(
         _waiting_hint(result.task_id)
     if result.status is not TaskStatus.SUCCEEDED:
         raise typer.Exit(code=1)
+
+
+@app.command()
+def reconcile(
+    task_id: str = typer.Argument(..., help="等待写入核对的 task_id"),
+    operation: str | None = typer.Option(None, "--operation", help="预览显示的业务操作键"),
+    decision: ReconciliationDecision | None = typer.Option(
+        None, "--decision", help="显式提交核对判断。省略时只读预览"
+    ),
+    actor: str | None = typer.Option(None, "--actor", help="核对操作者"),
+    evidence: str | None = typer.Option(None, "--evidence", help="外部证据引用或人工核对依据"),
+    expected_seq: int | None = typer.Option(None, "--expected-seq", min=1, help="预览显示的 seq"),
+    prior_request_inactive: bool = typer.Option(
+        False, "--prior-request-inactive", help="确认旧请求没有生效、已失效且不会迟到写入"
+    ),
+    receipt_file: Path | None = typer.Option(
+        None, "--receipt", exists=True, dir_okay=False, readable=True, help="外部系统的回执 JSON"
+    ),
+) -> None:
+    """预览待核对写入或提交核对判断。任务可由后续 resume 推进。"""
+    try:
+        task_id = str(uuid.UUID(task_id))
+    except ValueError as exc:
+        typer.echo("无法核对：task_id 不是合法 UUID。", err=True)
+        raise typer.Exit(code=2) from exc
+    if decision is None:
+        if any((actor, evidence, expected_seq, prior_request_inactive, receipt_file)):
+            typer.echo("提交核对资料需要明确指定 --decision。", err=True)
+            raise typer.Exit(code=2)
+    elif not operation or not actor or not evidence or expected_seq is None:
+        typer.echo("提交核对需要 --operation、--actor、--evidence 和 --expected-seq。", err=True)
+        raise typer.Exit(code=2)
+    receipt = None
+    if receipt_file is not None:
+        try:
+            receipt = json.loads(receipt_file.read_text(encoding="utf-8-sig"))
+            if not isinstance(receipt, dict):
+                raise ValueError("回执应为 JSON 对象")
+        except (OSError, ValueError) as exc:
+            typer.echo("无法读取外部回执 JSON。", err=True)
+            raise typer.Exit(code=2) from exc
+    settings = load_settings()
+    configure(settings.log_level)
+
+    async def _reconcile() -> ReconciliationView:
+        store = await open_store(settings.database_url)
+        try:
+            service = Reconciler(store)
+            if decision is None:
+                return await service.preview(task_id, operation)
+            assert operation is not None and actor is not None and evidence is not None
+            assert expected_seq is not None
+            return await service.decide(
+                task_id,
+                operation,
+                expected_seq=expected_seq,
+                decision=decision,
+                actor=actor,
+                evidence=evidence,
+                prior_request_inactive=prior_request_inactive,
+                receipt=receipt,
+            )
+        finally:
+            await store.aclose()
+
+    try:
+        result = _run_async(_reconcile())
+    except DB_UNREACHABLE as exc:
+        typer.echo(_db_hint(exc), err=True)
+        raise typer.Exit(code=3) from exc
+    except (ReconciliationError, TaskConflict) as exc:
+        typer.echo(f"无法核对：{redact(str(exc))}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"task_id: {result.task_id}")
+    typer.echo(f"status: {result.status.value}")
+    typer.echo(f"operation: {redact(result.operation_id)}")
+    typer.echo(f"seq: {result.seq}")
+    typer.echo(f"effect_version: {result.effect_version}")
+    if result.decision is not None:
+        typer.echo(f"decision: {result.decision.value}")
+    if decision is None:
+        typer.echo("只读预览。请核实外部证据后使用 --decision 和该预览的 seq 提交判断。")
 
 
 @app.command()
@@ -405,7 +500,7 @@ def approve(
     except DB_UNREACHABLE as exc:
         typer.echo(_db_hint(exc), err=True)
         raise typer.Exit(code=3) from exc
-    except ApprovalError as exc:
+    except (ApprovalError, TaskConflict) as exc:
         typer.echo(f"无法审批：{exc}", err=True)
         raise typer.Exit(code=1) from exc
 
@@ -423,7 +518,7 @@ def approve(
     except DB_UNREACHABLE as exc:
         typer.echo(_db_hint(exc), err=True)
         raise typer.Exit(code=3) from exc
-    except (ReplayDivergence, ResumeError, ProviderError) as exc:
+    except (ReplayDivergence, ResumeError, ProviderError, TaskConflict) as exc:
         typer.echo(f"决定已记录，但恢复失败：{exc}", err=True)
         raise typer.Exit(code=1) from exc
 
@@ -678,10 +773,7 @@ def demo(
     for line in render_report(report, summarize=_summarize):
         typer.echo(redact(line))
     typer.echo("")
-    typer.echo(
-        "说明：这次是 mock provider + sleep 工具，所以默认把待定副作用按 --assume-applied 处理；"
-        "真实副作用（写文件、发请求）不能这么默认，默认行为是判 failed 等人来判断。"
-    )
+    typer.echo("这次演示用 mock provider，恢复时按新版协议重试被中断的只读 sleep 调用。")
     if report.status is not TaskStatus.SUCCEEDED:
         raise typer.Exit(code=1)
 
@@ -709,6 +801,8 @@ def _summarize(event: EventRow) -> str:
             for flag in ("reused", "assumed_applied", "uncertain"):
                 if payload.get(flag):
                     head += f"  [{flag}]"
+            if reconciliation := payload.get("reconciliation"):
+                head += f"  source={reconciliation['source']} event={reconciliation['seq']}"
             return head
         case EventKind.APPROVAL_REQUEST:
             return (
@@ -718,6 +812,13 @@ def _summarize(event: EventRow) -> str:
         case EventKind.APPROVAL_DECISION:
             return f"approved={payload.get('approved')} by={payload.get('decided_by')}"
         case EventKind.NOTE:
+            if pending := payload.get("reconciliation_required"):
+                return f"待核对 operation={pending['operation_id']} reason={pending['reason']}"
+            if record := payload.get("reconciliation"):
+                return (
+                    f"核对 operation={record['operation_id']} decision={record['decision']}"
+                    f" by={record['actor']} evidence={record['evidence']}"
+                )
             decision = payload.get("decision")
             if decision:
                 return f"decision={decision} reason={payload.get('reason')}"

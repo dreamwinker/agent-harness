@@ -83,6 +83,7 @@ async def test_工具抛任意异常也落error事件(store: Any) -> None:
                 params_schema={"type": "object", "properties": {}},
                 risk="low",
                 handler=boom,
+                side_effect="read",
             )
         )
     provider = MockProvider(script=(("boom", {}),), final_text="x")

@@ -1,0 +1,983 @@
+{
+  "generated_at": "2026-12-27T21:14:32+00:00",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "task_set": "evals\\repo_analysis",
+  "provenance": {
+    "git_commit": "1541072299990c60f1f07d370f4a8659a4ad3d35",
+    "git_dirty": true,
+    "task_count": 24,
+    "task_set_sha256": "b9a49850e4112b727d8e079af2f0d6a057c9a9a785f91b1cd20a3b860731d861",
+    "evaluator_sha256": "d9ceaee8f6a45c0fa8bd9828544fa766160b6173626726ee2f6fefd24ede0959",
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "repeat": 1,
+  "success_rate": 1.0,
+  "success_rate_stddev": 0.0,
+  "per_repeat_rates": [
+    1.0
+  ],
+  "tokens_total": 162921,
+  "ttft_mean_ms": 1508.9791666666667,
+  "duration_p95_s": 9.874,
+  "wall_s": 201.0,
+  "quality_rate": 0.875,
+  "quality_stddev": 0.0,
+  "per_repeat_quality_rates": [
+    0.875
+  ],
+  "tasks": [
+    {
+      "spec_id": "repo-001",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 12578.0,
+      "ttft_mean_ms": 1705.0,
+      "duration_p95_s": 8.561
+    },
+    {
+      "spec_id": "repo-002",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 13358.0,
+      "ttft_mean_ms": 1559.5,
+      "duration_p95_s": 9.753
+    },
+    {
+      "spec_id": "repo-003",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 3178.0,
+      "ttft_mean_ms": 1397.0,
+      "duration_p95_s": 8.097
+    },
+    {
+      "spec_id": "repo-004",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 3258.0,
+      "ttft_mean_ms": 1524.5,
+      "duration_p95_s": 9.468
+    },
+    {
+      "spec_id": "repo-005",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 4696.0,
+      "ttft_mean_ms": 1715.5,
+      "duration_p95_s": 8.039
+    },
+    {
+      "spec_id": "repo-006",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 4522.0,
+      "ttft_mean_ms": 1663.5,
+      "duration_p95_s": 9.435
+    },
+    {
+      "spec_id": "repo-007",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 8210.0,
+      "ttft_mean_ms": 1605.0,
+      "duration_p95_s": 8.284
+    },
+    {
+      "spec_id": "repo-008",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 2394.0,
+      "ttft_mean_ms": 1377.5,
+      "duration_p95_s": 7.496
+    },
+    {
+      "spec_id": "repo-009",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 0,
+      "tokens_mean": 8098.0,
+      "ttft_mean_ms": 1543.5,
+      "duration_p95_s": 7.457
+    },
+    {
+      "spec_id": "repo-010",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 7822.0,
+      "ttft_mean_ms": 1656.0,
+      "duration_p95_s": 10.498
+    },
+    {
+      "spec_id": "repo-011",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 13291.0,
+      "ttft_mean_ms": 1459.5,
+      "duration_p95_s": 9.895
+    },
+    {
+      "spec_id": "repo-012",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 12821.0,
+      "ttft_mean_ms": 1608.0,
+      "duration_p95_s": 9.0
+    },
+    {
+      "spec_id": "repo-013",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 5392.0,
+      "ttft_mean_ms": 1354.0,
+      "duration_p95_s": 7.365
+    },
+    {
+      "spec_id": "repo-014",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 6350.0,
+      "ttft_mean_ms": 1380.0,
+      "duration_p95_s": 8.341
+    },
+    {
+      "spec_id": "repo-015",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 10928.0,
+      "ttft_mean_ms": 1511.5,
+      "duration_p95_s": 7.878
+    },
+    {
+      "spec_id": "repo-016",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 0,
+      "tokens_mean": 3683.0,
+      "ttft_mean_ms": 1513.0,
+      "duration_p95_s": 9.506
+    },
+    {
+      "spec_id": "repo-017",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 2579.0,
+      "ttft_mean_ms": 1491.5,
+      "duration_p95_s": 7.358
+    },
+    {
+      "spec_id": "repo-018",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 2558.0,
+      "ttft_mean_ms": 1804.0,
+      "duration_p95_s": 7.76
+    },
+    {
+      "spec_id": "repo-019",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 1772.0,
+      "ttft_mean_ms": 1306.5,
+      "duration_p95_s": 6.109
+    },
+    {
+      "spec_id": "repo-020",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 4874.0,
+      "ttft_mean_ms": 1538.0,
+      "duration_p95_s": 8.286
+    },
+    {
+      "spec_id": "repo-021",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 8488.0,
+      "ttft_mean_ms": 1353.5,
+      "duration_p95_s": 9.09
+    },
+    {
+      "spec_id": "repo-022",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 10696.0,
+      "ttft_mean_ms": 1402.0,
+      "duration_p95_s": 7.176
+    },
+    {
+      "spec_id": "repo-023",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 0,
+      "tokens_mean": 2726.0,
+      "ttft_mean_ms": 1401.5,
+      "duration_p95_s": 6.683
+    },
+    {
+      "spec_id": "repo-024",
+      "category": "repository_analysis",
+      "runs": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "quality_passes": 1,
+      "tokens_mean": 8649.0,
+      "ttft_mean_ms": 1345.5,
+      "duration_p95_s": 9.283
+    }
+  ],
+  "runs": [
+    {
+      "spec_id": "repo-001",
+      "task_id": "4d6a30e8-c517-4dff-a8aa-d00f2917265e",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.561,
+      "tokens_in": 11285,
+      "tokens_out": 1293,
+      "tokens": 12578,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1604,
+        1806
+      ],
+      "cache_hit_tokens": 256,
+      "error": null,
+      "answer": "依据 `harness/runtime.py` 的内容，回答如下。\n\n## 一、恢复逻辑如何处理「有 intent 但缺 applied」\n\n**入口**：`resume()` 在状态不是 `WAITING_APPROVAL` 时调用 `_settle_interrupted(assume_applied)`；后者先查 `pending_effects(task_id)`，只要存在 pending 就交给 `_settle_pending_effects(pending, assume_applied)` 处理，不再走后面的 phase 分支。\n\n**默认路径（`assume_applied=False`）**：不重跑，直接判失败。具体动作是：\n\n1. 构造 `uncertain = {\"uncertain\": True, \"reason\": \"有 intent 没有 applied_at：无法判断副作用是否生效，按策略不重跑\"}`；\n2. 用 `_emit_tool_result(..., uncertain=True)` 落一条 `TOOL_RESULT` 事件——注意 `_emit_tool_result` 里 `\"ok\": not uncertain`，所以这条结果的 `ok` 是 `False`，并带 `uncertain: True` 标记；\n3. 依次发 `PHASE_ENTER(observe)` → `_snapshot(\"observe_exit\")` → `PHASE_ENTER(verify)`；\n4. 发 `NOTE`，`decision=VERIFY_GIVE_UP`、`reason=\"uncertain_effect\"`；\n5. `return`，注释说明「一次只可能有一个在飞的工具，且此时任务已终态」。\n\n也就是说，默认策略是**把这一步收尾成「放弃」而不是「重试」**，任务停在终态，等人工介入。\n\n**显式路径（`assume_applied=True`，即 `--assume-applied`）**：视为已生效。构造 `assumed = {\"assumed_applied\": True, \"reason\": \"进程在工具执行中被杀，--assume-applied 视为已生效\"}`，调 `finish_effect` 把这条 effect 补上结果，再 `_emit_tool_result(..., assumed=True)`（`ok` 为 `True`，带 `assumed_applied: True`），然后 `_finish_step(name, VERIFY_RETRY, \"resumed_assumed_applied\")` 继续往下走。\n\n**另一处相关闸门**：`_apply_tool` 里 `begin_effect` 返回非首次时，若 `existing is None or existing.applied_at is None`，会抛 `ReplayDivergence`，消息是「处于'不确定'状态，请用 harness resume 处理（默认不重跑）」。所以即便走到正常执行路径，也不会偷偷重跑。\n\n## 二、为什么不能直接重跑\n\n文件里给出的理由集中在几处：\n\n- `_apply_tool` 的 docstring：「已经 applied 过的直接复用记录里的结果，绝不重跑——重跑一次可能是又写了一个文件、又扣了一次钱，而'恢复'最不能做的事就是让副作用翻倍。」\n- `_settle_pending_effects` 的 docstring：「有 intent 没 applied：工具可能执行了一半。默认不重跑。」\n- 模块 docstring：「审批通过后从同一条事件日志继续，不重跑已经生效的副作用。」\n\n核心是：intent 已落库说明工具**可能已经开始执行**，只是 `applied_at` 没写下来（进程在工具执行中被杀）。此时无法区分「根本没执行」和「执行了但结果没记」，重跑会让副作用翻倍（重复写文件、重复扣费）。所以宁可停，也不猜。\n\n## 三、人工如何进一步核验\n\n文件本身没有提供自动核验手段，只提供了**可区分的标记**和**人工介入的入口**，据此可以核验：\n\n1. **看事件里的三种标记**。`_emit_tool_result` 的注释明确说：`assumed_applied`（没证据证明生效，是按策略认的）、`reused`（有记录证明执行过）、`uncertain`（不知道）「三者在 inspect 里一眼可辨」。所以先 `inspect` 该任务，确认这条 `TOOL_RESULT` 是 `uncertain: True` 且 `ok: False`，还是 `assumed_applied: True`。\n2. **看 `NOTE` 的 reason**。默认路径留下 `decision=VERIFY_GIVE_UP`、`reason=\"uncertain_effect\"`；`--assume-applied` 路径留下 `reason=\"resumed_assumed_applied\"`。两者能区分「放弃」和「按策略认了」。\n3. **看 effect 记录本身**。`pending_effects` 命中说明该 `idem_key` 有 intent 行但 `applied_at` 为空；`_apply_tool` 里也是靠 `existing.applied_at is None` 判定不确定。人工可据此定位到具体工具与参数（`_tool_call_by_key` 用 `idem_key` 反查 `TOOL_CALL` 事件拿到 `tool` 和 `args`）。\n4. **到外部世界核对副作用是否真的发生**。文件只说明「无法判断副作用是否生效」，并未提供自动探测；因此需要人拿着工具名和参数去实际系统里查（例如目标文件是否已写、账是否已扣），再决定是否用 `--assume-applied` 重新 `resume` 让流程按「已生效」继续。\n\n需要说明的是：文件里没有描述任何自动化的核验或对账机制，也没有说明 `--assume-applied` 之后如何回滚；上述第 4 点是文件语义下唯一能做的进一步核验，具体手段取决于工具本身，文件未涉及。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-002",
+      "task_id": "e0488d8b-5f99-47de-acb8-bacc40be4c0f",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.753,
+      "tokens_in": 11259,
+      "tokens_out": 2099,
+      "tokens": 13358,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1451,
+        1668
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/runtime.py`。以下按代码实际路径说明。\n\n## 一、高风险工具审批的运行时先后顺序\n\n**1. 规划阶段产出工具调用**\n`_loop()` → `_plan()`：写 `llm_request` 事件（带 `idem_key`）→ 调 provider → 写 `llm_response` 事件 → `_snapshot(\"plan_exit\")`。若 `stop_reason == \"tool_call\"`，进入 `_execute(response)`。\n\n**2. 白名单校验**\n`_execute()` 先检查 `response.tool_name` 非空、且在 `self._spec.tools` 内，否则抛 `UnknownTool`（落 `error` 事件，任务 failed）。\n\n**3. 进入 APPROVE 相位**\n`_emit(PHASE_ENTER, {\"phase\": \"approve\"})`。\n\n**4. 风险分流**\n`if tool.risk != \"low\"` → 走 `_request_approval(tool, args)` 并 `return`；低风险则直接 `PHASE_ENTER(act)` → `TOOL_CALL` → `_apply_tool`。\n\n**5. 登记待审批（关键：先事件、后审批行，同一事务）**\n`_request_approval()` 生成 `approval_id = uuid4()`、`expires_at = now + APPROVAL_TTL(24h)`，然后 `_emit(APPROVAL_REQUEST, payload, approval=ApprovalRequestWrite(...))`。`_emit` 内部先 `fsm.apply()` 纯校验，再 `store.append_event(..., approval=...)` 原子追加事件 + 状态投影 + approvals 行，提交后才替换内存状态。**事件 seq 是事件与审批行之间唯一的绑定关系**（`approval.seq`）。\n\n**6. 停在 waiting_approval，立即让出**\n`_loop()` 顶部 `if status is WAITING_APPROVAL: return`，`run()` 返回 `RunResult(status=waiting_approval)`。**不 sleep、不轮询、不等审批**——保证\"人可以下班、进程可以随时退出\"。\n\n**7. 人工决定后 resume**\n`resume(task_id)`：`replay()` 重建状态 → 若 `status is WAITING_APPROVAL` 则 `_settle_approval()`。\n\n**8. `_settle_approval()` 的校验与分支**\n- 取 `approvals[-1]`；无记录 → `ResumeError`。\n- **seq 绑定校验**：`last_request_seq = _last_approval_request_seq()`（事件日志里最后一条 `approval_request` 的 seq），要求 `approval.seq == last_request_seq`，否则 `ResumeError`——防止\"新请求事件已写、审批行未落库就崩\"时用旧授权执行新参数。\n- `pending` → 记 `approval.still_pending` 日志，直接返回（状态不变，不调模型）。\n- `rejected` → 发 `APPROVAL_DECISION(approved=false)` + `ERROR(type=ApprovalRejected)`，任务 failed。\n- `approved` → 发 `APPROVAL_DECISION(approved=true)` → `_execute_approved(approval)`。\n- 其他状态 → `ResumeError`。\n\n**9. 按审批行参数执行**\n`_execute_approved()` 用 `approval.tool` / `approval.args`（**不是模型\"现在\"给的参数**），再校验白名单，算 `tool_key = tool_idem_key(name, args)`，发 `PHASE_ENTER(act)` → `TOOL_CALL(idem_key=tool_key)` → `_apply_tool`。\n\n**10. 收尾**\n`_apply_tool` 成功后 `finish_effect` → `TOOL_RESULT` → `_finish_step`：`PHASE_ENTER(observe)` → `_snapshot(\"observe_exit\")` → `PHASE_ENTER(verify)` → `NOTE(decision=verify_retry, reason=step_ok)`（步数用尽则 `verify_give_up / max_steps_reached`）。\n\n**崩溃点补充**：若崩在 APPROVE 相位（已批准但未进 ACT），`_settle_interrupted()` 走 `APPROVE→PLAN` 合法边退回重新决策，同一中风险工具被再次选中会**重新走一次审批**，而不是拿旧批准直接执行。\n\n## 二、批准后如何避免重复执行\n\n**唯一闸门：`store.begin_effect(task_id, tool_key)`**，由数据库主键裁决谁是第一次。\n\n- `first_time == True`：真正执行（`asyncio.to_thread` + `asyncio.timeout(_tool_timeout_s())`，默认 60s，可用 `HARNESS_TOOL_TIMEOUT_S` 压低）→ `finish_effect(..., result)` → `TOOL_RESULT`。\n- `first_time == False`：查 `get_effect`：\n  - `applied_at is not None` → **不重跑**，复用 `existing.result`，发 `TOOL_RESULT(reused=True)`，`_finish_step(..., \"effect_already_applied\")`，并记 `tool.reused` 日志。\n  - `applied_at is None`（有 intent 没 applied，副作用不确定）→ 抛 `ReplayDivergence`，交给恢复流程按策略处理，**绝不猜**。\n\n**幂等键来源**：`artifacts.tool_idem_key(tool.name, args)`，同一工具同一参数 → 同一 key；`TOOL_CALL` / `TOOL_RESULT` 事件都带这个 `idem_key`，重放可对齐。\n\n**恢复路径的防重**：\n- `_settle_interrupted()` 在 ACT 相位先看 `_has_tool_result(key)`：已有结果就只补收尾（`resumed_after_result`），**不再发第二条 `tool_result`**。\n- `_settle_pending_effects()`：默认 `assume_applied=False` → 发 `TOOL_RESULT(uncertain=True)` + `NOTE(verify_give_up, reason=uncertain_effect)`，**不重跑**；`--assume-applied` 才视为已生效（`assumed_applied=True`，`resumed_assumed_applied`）。\n- PLAN 相位崩溃时用 `_pending_response()` 复用已持久化的 `llm_response` artifact，不重新问模型（避免重复费用与换路线）。\n\n## 三、事件日志中可审计的关键记录\n\n| 事件 / 日志 | 关键字段 | 审计用途 |\n|---|---|---|\n| `approval_request` | `tool`, `args`, `risk`, `approval_id`, `expires_at` | 审批对象（当时那份参数）、风险等级、24h 有效期 |\n| `approval_decision` | `approved`, `approval_id`, `tool`, `risk`, `decided_by`, `decided_at` | 谁在何时批/拒，与 `approval_id` 对应 |\n| `phase_enter` | `phase`（approve/act/observe/verify/plan） | 相位轨迹，可看出是否走过审批 |\n| `tool_call` | `tool`, `args`, `idem_key` | 实际执行参数与幂等键 |\n| `tool_result` | `tool`, `ok`, `result`, `result_ref`, `reused` / `assumed_applied` / `uncertain` | 三种语义一眼可辨：复用、按策略认定、不确定 |\n| `error` | `type`（如 `ApprovalRejected`、`ToolFailed`、`ReplayDivergence`）, `message` | 拒绝/失败/超时的可审计痕迹 |\n| `note` | `decision`（`verify_retry`/`verify_done`/`verify_give_up`）, `tool`, `reason`（`step_ok`/`effect_already_applied`/`max_steps_reached`/`uncertain_effect`/`resumed_*`）, `resumed` | 判定依据与恢复来源 |\n| `llm_request` / `llm_response` | `messages_ref`, `response_ref`, `stop_reason`, `tool_name`, `tool_args`, `tokens_in/out` | 决策来源，重放依据 |\n| 快照 | `plan_exit` / `observe_exit` 锚点 + `state` | 恢复边界 |\n| 运行日志 | `approval.requested`, `approval.still_pending`, `tool.reused`, `task.resumed`, `task.resume_first_event`, `error.ignored`, `error.unrecorded` | 审批生命周期与恢复耗时（`resume_ms`） |\n\n审计要点：`approval_request` 的 seq 与 approvals 行的 `seq` 必须一致（`_settle_approval` 强制校验）；`approval_id` 串起 request → decision → 执行；`idem_key` 串起 `tool_call` → `tool_result` → `effects` 行（intent/applied），据此可判定\"是否真的只执行了一次\"。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-003",
+      "task_id": "8ab26279-0d44-44de-b553-66f47307f556",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.097,
+      "tokens_in": 1811,
+      "tokens_out": 1367,
+      "tokens": 3178,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1339,
+        1455
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/artifacts.py`（3203 字节）。下面按你的三个问题解释。\n\n## 1. 工具调用的幂等键如何由输入得到\n\n入口是 `tool_idem_key(tool, args, image=\"\")`：\n\n```python\nreturn content_hash({\n    \"v\": CANONICAL_VERSION,   # 1\n    \"kind\": \"tool\",\n    \"tool\": tool,\n    \"args\": dict(args),\n    \"image\": image,\n})\n```\n\n链路是：**输入 → 组装成一个 dict → `canonical_json` → UTF-8 编码 → sha256 → 十六进制字符串**。\n\n- `content_hash(payload)` = `sha256(canonical_json(payload).encode(\"utf-8\")).hexdigest()`。\n- 参与哈希的字段有四个：工具名 `tool`、参数 `args`、沙箱镜像 `image`，外加两个域分隔字段 `v`（`CANONICAL_VERSION = 1`）和 `kind = \"tool\"`。\n- `v` 和 `kind` 的作用是**域分隔**：把工具键与 `llm_idem_key` 的键（`kind=\"llm\"`，字段是 model/params/messages）隔开，避免两类调用在结构上撞车；`v` 则让规范化规则本身升级时旧键自然失效，而不是静默复用。\n- `image` 进键的理由写在 docstring 里：同一个 `pytest` 在 debian 与 alpine 下结果可能不同，换镜像就该换键，而不是复用旧结果。\n- `dict(args)` / `dict(m)` 只是把 Mapping 拷成普通 dict，不改变内容，也不做任何语义归一化。\n\n派生出的 `tool_call_id(tool_key)` = `\"call_\" + tool_key[:24]`，即取幂等键前 24 个十六进制字符加前缀。它**不从 provider 响应里透传**，因为 provider 的 id 每次调用都不同、重放时无法复现；用幂等键派生后，现场与重放里 `assistant.tool_calls[].id` 和 `tool.tool_call_id` 才能对上。\n\n## 2. 规范化 JSON 解决什么问题\n\n`canonical_json` 的四个参数各自对应一类不确定性：\n\n| 参数 | 解决的问题 |\n|---|---|\n| `sort_keys=True` | dict 的**插入顺序**不影响结果。否则同一份逻辑内容换个构造顺序就换 hash，键就不稳定。 |\n| `separators=(\",\", \":\")` | 去掉 `json.dumps` 默认的 `\", \"` / `\": \"` 空格，消除**格式风格**差异带来的字节差异。 |\n| `ensure_ascii=False` | 非 ASCII 字符按 UTF-8 原样输出，不做 `\\uXXXX` 转义，保证中文等内容的字节表示唯一。 |\n| `allow_nan=False` | 拒绝 `NaN`/`Infinity`。这类值不是合法 JSON，且 `NaN != NaN`，一旦进哈希就是不可复现的输入——直接报错比悄悄产生一个不稳定键好。 |\n\n核心目标是模块 docstring 说的那句：**\"同一份逻辑内容必得同一个键\"**，并且这件事能被单测逐字节证明。所以这个模块被刻意做成纯函数、不落库（落库归 `store.py`）。\n\n## 3. 参数顺序/格式变化对重放的影响\n\n要分两类看，因为规范化只覆盖了其中一部分：\n\n**被规范化吸收的变化（不影响键，重放安全）**\n- dict 键的插入顺序变化：`sort_keys=True` 抹平。\n- 空白/分隔符风格变化：`separators` 抹平。\n- 非 ASCII 的转义与否：`ensure_ascii=False` 抹平。\n\n**不被吸收的变化（键会变，重放会 miss）**\n- **列表顺序**：`messages` 是 `Sequence`，`args` 里若有 list 值，`sort_keys` 只管 dict 键、**不管数组元素顺序**。`[a, b]` 与 `[b, a]` 是两个不同的键。这是有意的——消息顺序本身有语义。\n- **值的类型/表示**：`1` 与 `1.0`、`\"1\"` 与 `1`、`true` 与 `\"true\"` 序列化结果不同，键不同。规范化不做类型归一。\n- **键的增删**：多一个 `None` 字段或少一个默认字段，键就不同（`dict(args)` 不会剔除 `None`）。\n- **`image` 变化**：显式进键，换镜像即换键。\n- **`CANONICAL_VERSION` 变化**：所有旧键一次性失效。\n\n**重放时的行为**：键变了意味着查不到旧 artifact，于是会**重新执行**工具调用——这正是\"换了输入就该重算\"的预期语义。真正危险的是反过来的情形：键相同但内容不同。这时 `assert_replay_matches(idem_key, payload, stored_hash=...)` 会算出 `current = content_hash(payload)`，与 `stored_hash` 不等就抛 `ReplayDivergence`，消息形如 `idem_key ... 期望 artifact <stored>，实际算出 <current>`。\n\ndocstring 明确了处置原则：**恢复流程必须在第一处不命中就抛它，而不是重跑**——重跑会把不确定性藏进\"这次抽到了什么\"，让恢复结果不可复现。所以 `ReplayDivergence` 的语义是\"存在未固定的输入\"，是 bug 信号，不是可重试错误。\n\n一句话总结：规范化把**表示层**的偶然差异（键序、空格、转义）压平，让键只反映**逻辑内容**；而逻辑内容本身的任何变化（数组顺序、值类型、字段增删、镜像、版本）都会改变键，从而在重放时表现为 miss 并重算，而不是静默复用旧结果。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-004",
+      "task_id": "d5e28032-5e93-4290-8c8e-03058f4fe1fc",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.468,
+      "tokens_in": 1809,
+      "tokens_out": 1449,
+      "tokens": 3258,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1635,
+        1414
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/artifacts.py`（3203 字节）。下面说明其机制与风险。\n\n## 一、这个文件做了什么\n\n它是**纯函数层**，不负责写入存储（写入存储由 `store.py` 负责），只保证“同一份逻辑内容必得同一个键”可被逐字节证明：\n\n| 函数 | 作用 |\n|---|---|\n| `canonical_json` | 键排序、无空格、`ensure_ascii=False`、`allow_nan=False`。消除 dict 插入顺序、空白、NaN 等非语义差异 |\n| `content_hash` | 对 canonical json 做 sha256，得到内容寻址的 hash |\n| `llm_idem_key` | `content_hash({v, kind:\"llm\", model, params, messages})` |\n| `tool_idem_key` | `content_hash({v, kind:\"tool\", tool, args, image})` |\n| `tool_call_id` | `\"call_\" + tool_key[:24]`，**从幂等键派生**，不从 provider 响应透传 |\n| `assert_replay_matches` | 重放时比对当前内容 hash 与已存 hash，不一致抛 `ReplayDivergence` |\n\n## 二、content hash / artifact 在缓存重放中的作用\n\n1. **幂等键 = 内容 hash，而非随机 UUID。** 键由“语义输入”决定：LLM 侧是模型名 + 采样参数 + 完整消息；工具侧是工具名 + 规范化参数 + 沙箱镜像。因此“现场执行”和“重放”对同一逻辑调用会算出同一个键，从而能命中同一条缓存 artifact。注释特别点出两个易漏项：`temperature` 漏进 key 会导致“同键不同内容”；`image` 漏进 key 会导致 debian/alpine 下 `pytest` 结果被错误复用。\n\n2. **artifact 是“输入 → 输出”的可复现记录。** 重放时不是重新调用模型或工具，而是按 idem_key 取回已存 artifact（模型响应 / 工具结果），并校验其内容 hash。\n\n3. **hash 是完整性校验与分歧检测器。** `assert_replay_matches` 在重放时重算当前 payload 的 hash，与 `stored_hash` 比对；不等即抛 `ReplayDivergence`。文档明确要求：**恢复流程必须在第一处不命中就抛它，而不是重跑**——因为重跑会把不确定性（“这次抽到了什么”）藏进结果，使恢复不可复现。\n\n4. **`tool_call_id` 由幂等键派生**，保证 `assistant.tool_calls[].id` 与 `tool.tool_call_id` 在“现场”与“重放”中一致，否则消息序列无法逐字节重建，hash 必然漂移。\n\n5. **`CANONICAL_VERSION` 进 key**，使规范化规则变更时旧键自然失效，不会静默错配。\n\n## 三、若只存任务状态、不存模型响应和工具结果，会有什么恢复风险\n\n核心问题：**状态（state）是“走到哪了”，artifact 是“当时得到了什么”。只存前者，恢复时就必须重新产生后者，而后者本质上是不可复现的。**\n\n1. **不确定性被重新采样，恢复不可复现。** 崩溃后重跑 LLM 调用，即使 `temperature=0` 也不保证逐字节相同（服务端版本、批处理、MoE 路由、浮点非确定性）。恢复出的轨迹与崩溃前不同，无法证明“恢复的是同一次执行”。\n\n2. **`ReplayDivergence` 失去意义，或永远不触发。** 没有 `stored_hash` 可比对，`assert_replay_matches` 的 `stored_hash=None` 分支直接放行。分歧检测器形同虚设——恰恰是最需要它的时候（恢复）失效。\n\n3. **工具副作用被重复执行。** 工具结果没存，恢复时只能重跑工具。对非幂等工具（发邮件、下单、写库、`git push`、扣款）意味着**重复副作用**；对幂等但昂贵的工具意味着重复成本与延迟。`tool_idem_key` 的设计初衷（同键复用旧结果）被完全浪费。\n\n4. **消息序列无法逐字节重建，键漂移。** 没有存下的模型响应，就无法还原 `assistant` 消息里的 `tool_calls`、`content`；没有存下的工具结果，就无法还原 `tool` 消息。而 `llm_idem_key` 把**完整 messages** 纳入 hash——上游任何一处重建差异都会让下游所有 idem_key 变化，缓存全链失效，且 `tool_call_id` 对不上（`assistant.tool_calls[].id` 与 `tool.tool_call_id` 失配，协议层直接报错）。\n\n5. **“同键不同内容”无法被发现。** 若 key 漏了 `temperature` 或 `image` 这类维度，只存状态时没有任何 hash 校验能暴露错配，会静默复用错误结果（例如 alpine 下的 pytest 结果被当成 debian 的）。\n\n6. **恢复点语义模糊，无法定位第一处分歧。** 文档要求“在第一处不命中就抛”，这依赖每个 artifact 都有 hash。只存状态时，恢复只能整体重跑，无法判断是从哪一步开始偏离，也无法区分“正常重放”与“输入被改动”。\n\n7. **审计与调试能力丧失。** 事后无法回答“当时模型到底返回了什么”“工具实际输出了什么”，只能看到状态迁移，问题不可归因。\n\n8. **成本与配额风险。** 恢复即重放全部 LLM 调用，token 消耗与限流压力随恢复次数线性增长；长任务可能因反复恢复而永远跑不完。\n\n**结论**：状态是控制流，artifact 是数据流。只存状态等于把数据流交给“再抽一次”，而 `artifacts.py` 的整套设计（canonical json → content hash → idem_key → `assert_replay_matches` → 派生 `tool_call_id`）正是为了让数据流可复现、可校验、可分歧检测。缺了 artifact，这些保证全部落空，恢复退化为“重跑”，且伴随重复副作用与静默错配风险。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-005",
+      "task_id": "c1490435-a6c2-4a6f-bc07-5ea9d5297146",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.039,
+      "tokens_in": 3339,
+      "tokens_out": 1357,
+      "tokens": 4696,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1620,
+        1811
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/replay.py`。下面概括它的重放恢复机制，以及为什么缺口/快照不一致必须显式失败。\n\n## 一、重放时如何从事件恢复状态\n\n**核心原则**：恢复不是\"接着跑\"，而是\"先证明自己没记错\"。真相是事件日志，快照只是加速用的缓存。整个重放**只读不写**——绝不调用 provider，绝不调用工具 handler。\n\n**1. 取事件流，空则直接失败**\n`store.list_events(task_id)` 拿到该任务的全部事件；若为空，抛 `ReplayDivergence(\"没有任何事件，无从恢复\")`。\n\n**2. 初始化内存状态**\n- `state = StepState(budget_tokens=budget_tokens or 0)`\n- `history = [{\"role\": \"user\", \"content\": goal}]`（用 goal 重建首条用户消息）\n- 计数器：`llm_requests` / `tool_calls` / `cache_hits`，以及 `last_tool` 指针\n\n**3. 按 seq 顺序逐条重放（`enumerate(events, start=1)`）**\n\n对每条事件先做**序号连续性校验**，再按 `event.kind` 分支处理：\n\n| 事件类型 | 处理 |\n|---|---|\n| `LLM_REQUEST` | 用 `messages_ref` 取回请求体 artifact → 用 `artifacts.llm_idem_key(model, params, messages)` **重算** idem_key → 与库里存的逐字符比对；`llm_requests += 1`、`cache_hits += 1` |\n| `LLM_RESPONSE` | 校验 `response_ref` 的 artifact 存在且 hash 匹配；**不计入命中率**（分母只算 request+tool_call，否则会 >1） |\n| `TOOL_CALL` | 用 `artifacts.tool_idem_key(tool, args)` 重算并比对 idem_key；记录 `last_tool = payload`；`tool_calls += 1`、`cache_hits += 1` |\n| `TOOL_RESULT` | 校验 `result_ref` artifact → `_append_tool_history(history, last_tool, result)` 重建对话历史 |\n| 其他 | 直接 pass |\n\n**4. 重建 history 的规则必须与 runtime 逐字一致**\n`_append_tool_history` 会追加两条消息：\n- assistant 消息，含 `tool_calls`，其中 `id = artifacts.tool_call_id(artifacts.tool_idem_key(name, args))`，`arguments = canonical_json(args)`\n- tool 消息，`tool_call_id` 与上面一致，`content = canonical_json(result)`\n\n若 `tool_result` 前没有对应的 `tool_call`（`last_tool is None`），抛 `ReplayDivergence`。注释强调：差一个字符，下一次 `llm_request` 的 idem_key 就变了，缓存不再命中——\"恢复后能不能续上\"本质上取决于这里。\n\n**5. 每条事件都推进状态机**\n`state = apply(state, StepEvent(event.kind, event.payload))`。若当前 `event.seq == snapshot_seq`，把此刻的 `state.as_dict()` 记为 `state_at_snapshot`。\n\n**6. 与最新快照比对**\n- 快照 seq 超过事件总数 → 抛 `ReplayDivergence`\n- `stored != state_at_snapshot` → 抛 `ReplayDivergence`，消息里明确\"以事件为准\"\n- 一致则 `snapshot_checked = True`\n\n**7. 返回 `ReplayReport`**\n含 `state`、`history`、`events`（带出去避免再查库）、各类计数、`snapshot_seq`、`snapshot_checked`。`cache_hit_rate` 在 replay 模式下必须为 1.0。\n\n**辅助校验函数**\n- `_check_idem`：idem_key 缺失或不匹配 → `ReplayDivergence`（提示\"有未固定的输入——温度/模型名/工具 schema 变了\"）\n- `_require_artifact`：ref 非字符串 / artifact 不存在 / 内容 hash 与 ref 不符 → `ReplayDivergence`（\"replay 模式不允许重跑，只能失败\"）\n\n## 二、为什么缺口和快照不一致必须显式失败\n\n**事件序号缺口（seq 不连续）**\n- 代码用 `enumerate(events, start=1)` 期望 seq 严格为 1,2,3…；一旦 `event.seq != expected_seq` 立即抛错。\n- 原因：少一条事件，后面的\"重放\"就只是在**猜**。seq 有洞说明日志被删过或走过非事务写入路径。此时若继续，会得到一个\"看起来成功、其实缺了一段\"的执行状态——比直接失败危险得多。宁可拒绝恢复，也不给假成功。\n\n**状态快照不一致**\n- 快照是加速用的，**不是真相**；真相是事件。两者不一致时，代码选择\"相信事件、报告分叉\"，而不是拿快照覆盖事件。\n- 不一致意味着：要么快照写坏了，要么事件流被改过，要么状态机 `apply` 逻辑与写快照时的逻辑已经分叉。任何一种都说明\"重放没有分叉\"这个前提被破坏，必须停下来暴露问题。\n- 快照 seq 超过事件总数同理——说明快照指向了不存在的事件，数据自相矛盾。\n\n**统一的失败哲学**\n所有异常都收敛到 `ReplayDivergence`。因为重放是只读的、不允许重跑副作用，一旦发现任何\"记错了\"的迹象（缺事件、idem_key 对不上、artifact 缺失或 hash 不符、history 无法重建、快照矛盾），唯一安全的动作就是**显式失败**，把分叉暴露给调用方，而不是悄悄产出一个不可信的状态继续往下跑。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-006",
+      "task_id": "d0645e6b-0663-468a-8996-a03bf11ff1e1",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.435,
+      "tokens_in": 3009,
+      "tokens_out": 1513,
+      "tokens": 4522,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1685,
+        1642
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 一、路径限制：两道关卡\n\n两个工具都先调用 `_safe_relative(raw)`，再在 `resolve()` 之后做一次“解析后仍在 root 内”的二次校验。\n\n**第一道：`_safe_relative`（词法层，不碰文件系统）**\n\n```python\ncandidate = Path(raw)\nif candidate.is_absolute() or candidate.drive or candidate.root:\n    raise ValueError(...)\nparts = candidate.parts\nif not parts or any(part in (\"..\", \".\") or part == \"\" for part in parts):\n    raise ValueError(...)\n```\n\n- 拒绝绝对路径（`/etc/passwd`）、带盘符的路径（`C:x.txt`）、UNC 路径（`\\\\server\\share`）。注释明确说明：这些在 Windows 上 `resolve()` 会成功，但落在 workspace 之外，所以不能把拒绝逻辑交给 `resolve()`。\n- 拒绝 `..`、`.` 和空段，因此 `a/../../b`、`./x`、`a//b` 都在词法阶段被拒。\n- 只接受“纯相对、无回溯”的路径。\n\n**第二道：`resolve()` 后的包含性校验**\n\n- `read_file`：`target = (root / rel).resolve(strict=True)`，然后 `if root not in target.parents: raise`。`strict=True` 意味着目标必须已存在，否则直接抛错。\n- `write_file`：`target = (root / rel).resolve()`（不要求存在，因为要新建），然后 `if root not in target.parents and target != root: raise`。这里多一个 `target != root` 分支，因为写文件时 `target` 可能正好等于 root 本身（`rel` 为空段已被第一道挡住，但保留这个判断更稳妥）。\n- `root` 来自 `_workspace_root()`：`HARNESS_WORKSPACE` 环境变量或默认 `runs/workspace`，两者都 `.resolve()` 成绝对路径。注释强调环境变量只影响“写到哪”，不影响“能不能越界”。\n\n**文件大小限制**\n\n- `MAX_READ_BYTES = MAX_WRITE_BYTES = 64 * 1024`（64 KiB）。\n- 读：先 `target.stat().st_size` 判断，超限即拒，再 `read_text(encoding=\"utf-8\")`。注意这是“先 stat 后读”，存在 TOCTOU 窗口（见下文）。\n- 写：先 `content.encode(\"utf-8\")` 得到**字节数**（不是字符数，中文会膨胀），`len(data) > MAX_WRITE_BYTES` 即拒，然后 `write_bytes`。\n- 读侧还有 `target.is_file()` 检查，拒绝目录、FIFO、设备文件等非普通文件。\n\n## 二、为什么符号链接必须校验\n\n`_safe_relative` 只看字符串，看不到文件系统里的链接。攻击面有三类：\n\n1. **workspace 内的链接指向外部**：`runs/workspace/evil -> /etc/passwd`。`evil` 是合法相对路径，词法检查全过；只有 `resolve()` 把它展开成 `/etc/passwd` 后，`root not in target.parents` 才能拦住。这正是第二道校验存在的理由。\n2. **中间目录是链接**：`runs/workspace/link -> /tmp`，然后写 `link/x.txt`。`resolve()` 会展开中间段，最终路径在 `/tmp` 下，同样靠二次校验拦住。\n3. **写侧的悬空链接**：`write_file` 用 `resolve()` 而非 `strict=True`，若 `target` 是指向外部不存在文件的悬空链接，`resolve()` 仍会展开到外部路径，二次校验能拦住；但若链接指向 workspace 内，写入会**跟随链接覆盖链接目标**而不是替换链接本身，这是语义上的隐患，值得单独测。\n\n另外，`resolve()` 与随后的 `stat()`/`read_text()`/`write_bytes()` 之间存在 **TOCTOU**：校验通过后、真正读写前，路径可能被替换成链接。要彻底消除，需要在打开后用 `os.open(..., O_NOFOLLOW)` 或对已打开的 fd 做 `fstat` 校验，而不是对路径做两次独立操作。\n\n## 三、还应补的越界拒绝测试\n\n**路径类（应全部抛 `ValueError`）**\n- 绝对路径：`/etc/passwd`、`/tmp/x`\n- 盘符与 UNC：`C:x.txt`、`[PATH]`、`\\\\server\\share\\x`\n- 回溯：`../x`、`a/../../x`、`a/./b`、`a//b`、`\"\"`、`\".\"`\n- 空/非字符串参数：`path` 缺失、`path=123`、`path=None`\n- 符号链接：workspace 内指向外部的文件链接、指向外部的目录链接（`link/x.txt`）、悬空链接、链接环（`resolve` 应报错而非死循环）\n- 目标类型：目录、FIFO、`/dev/null` 类设备（`is_file()` 应拒）\n- 不存在的文件（`read_file` 的 `strict=True` 应报错，且错误信息不泄露外部路径细节）\n- 环境变量：`HARNESS_WORKSPACE` 指向外部目录时，仍应拒绝越界相对路径；`HARNESS_WORKSPACE` 本身是符号链接时的行为\n\n**大小类**\n- 恰好 `64*1024` 字节应通过，`64*1024+1` 应拒（边界值两侧都测）\n- 多字节 UTF-8：字符数 < 64K 但字节数 > 64K 的内容应被拒（验证按字节而非字符计数）\n- 读侧：磁盘上已存在超限文件时 `read_file` 应拒\n- 写侧：超限内容应拒，且**不应留下部分写入的文件**（校验在 `write_bytes` 之前，需断言文件不存在）\n\n**行为类**\n- 拒绝后 workspace 内不应产生任何新文件或目录（`mkdir` 在校验之后，需断言）\n- 错误信息中不应回显宿主机绝对路径（信息泄露）\n- 通过 `write_file` 写入后 `read_file` 能读回，且返回的 `bytes` 与写入一致\n- 并发/TOCTOU：校验后替换为链接的场景（可用 monkeypatch 或 `O_NOFOLLOW` 实现后验证）",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-007",
+      "task_id": "3f2ed576-95a3-44ac-a446-6f7460c7f00f",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.284,
+      "tokens_in": 6739,
+      "tokens_out": 1471,
+      "tokens": 8210,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1810,
+        1400
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/sandbox.py`。下面按你的三个问题说明。\n\n## 一、选择 Docker 沙箱与本地回退的条件\n\n选择逻辑集中在 `select_sandbox(workspace)`，它是**唯一允许自动降级的地方**：\n\n1. **先探活**：调用 `_probe_docker()`，内部执行 `docker info`（默认 5s 超时）。\n   - 先通过 `_docker_executable()` 找 docker CLI：先 `shutil.which(\"docker\")`；Windows 上若 PATH 里没有，再兜底查 `%PROGRAMFILES%\\Docker\\Docker\\resources\\bin\\docker.exe`（注释说明这是为了避免 MSYS/Git Bash 下静默降级）。\n   - 找不到可执行文件 → 不可用，原因“未找到 docker 可执行文件”。\n   - `docker info` 启动失败（OSError / 超时）→ 不可用。\n   - `docker info` 返回码非 0 → 不可用，原因取 stderr 最后一行。\n   - 返回码 0 → 可用。\n\n2. **可用 → 选 Docker**：记录 `obs.log(\"sandbox.selected\", backend=\"docker\", image=DEFAULT_IMAGE, workspace=...)`，返回 `DockerSandbox(workspace=ws)`。\n\n3. **不可用 → 降级 Local**：记录 `obs.log(\"sandbox.selected\", level=\"warning\", backend=\"local\", reason=reason, workspace=...)`，返回 `LocalSandbox(workspace=ws)`。降级一定带 warning 和原因，不伪装成隔离。\n\n4. **运行期不再自动降级**：`DockerSandbox.run` 里若发现 docker 可执行文件消失、启动 CLI 失败，或 `docker run` 返回 125 且 stderr 命中 `_MISSING_IMAGE_MARKERS`（`Unable to find image` / `pull access denied` / `No such image`），会抛 `SandboxUnavailable`，由调用方显式决定失败还是降级，不会偷偷换成 LocalSandbox。\n\n## 二、两者的隔离能力差异\n\n**DockerSandbox（真正的隔离边界）**，默认参数即验收要求：\n- `--network none`：断网。\n- `--read-only` + workspace 以 `ro` 挂载（`read_only_workdir=True` 默认）：根文件系统与工作区都不可写；仅 `/tmp` 是 16m 的 tmpfs。\n- `--memory 256m` 且 `--memory-swap` 同值：限制内存并禁止换出到磁盘。\n- `--pids-limit 64`：限制进程数。\n- `--user 65534:65534`、`--cap-drop ALL`、`--security-opt no-new-privileges`：最小权限。\n- 每次执行新建容器（`--rm`、随机 name），无状态无复用；超时会显式 `docker kill`（Windows 上杀 CLI 不会终止容器）；exit 137 会补 OOM 诊断。\n- 输出硬上限 64k 字符。\n\n**LocalSandbox（不是安全边界）**，只是“工作目录 + 参数校验 + 超时”：\n- 只允许 Python 解释器（`python`/`python3`/`python.exe`/`python3.exe` 或当前 `sys.executable`），解释器开关走白名单 `-B -E -I -S -u -q`，`-c` 代码只查 NUL 字节。\n- 对**命令行参数**做路径校验：拒绝绝对路径、盘符、`~`、`..` 穿越、解析后落到 workspace 之外的路径。\n- 子进程只继承最小环境变量白名单（PATH、TEMP、HOME 等），不夹带 `DEEPSEEK_API_KEY` 之类宿主密钥。\n- 有超时（超时 kill 进程，exit 124）和输出上限。\n- **关键局限**：它挡不住代码内部的越界访问，例如 `python -c \"open('/etc/passwd')\"` 或 `run_python` 里的任意代码；没有网络隔离、内存/进程数限制、只读文件系统、降权。文档明确说它用于 M1/M2 与单元测试，不能当作隔离。\n\n## 三、演示或生产环境中如何确认实际使用的后端\n\n1. **看结构化日志事件 `sandbox.selected`**（最直接）：\n   - `backend=\"docker\"` 且带 `image` → 用了 Docker。\n   - `backend=\"local\"` 且 `level=\"warning\"`、带 `reason` → 已降级，`reason` 会说明是“未找到 docker 可执行文件”“docker info 退出码 …”还是“docker info 启动失败”。\n   - 生产环境应把 `backend=\"local\"` 的 warning 当作告警，因为这意味着隔离已失效。\n\n2. **主动探活**：调用 `docker_available()`（即 `_probe_docker` 的布尔封装），测试与 CLI 用它决定 skip 或降级；也可直接跑 `docker info` 看返回码。\n\n3. **观察执行结果特征**：\n   - Docker 路径下，超时 stderr 会带 `[sandbox] 超时（…s）：已 docker kill <name>；Windows 上杀 docker CLI 不会终止容器…`；exit 137 会带 `[sandbox] Killed: 容器收到 SIGKILL（exit 137），通常是 OOM（--memory=…）`。\n   - Local 路径下，超时 stderr 是 `[sandbox] 超时（…s）：进程已 kill`；且非 Python 命令或越界参数会直接抛 `SandboxError`（如“LocalSandbox 只允许 Python 解释器”“拒绝绝对路径”）。\n   - 若出现 `SandboxUnavailable`（如“镜像 harness-sandbox:latest 不可用：先 docker build -t …”），说明本应走 Docker 但环境不满足，需要构建镜像或修 docker，而不是当作代码失败。\n\n4. **注意 Windows 上的坑**：`run_sync()` 显式用 `ProactorEventLoop`，否则在全局被改成 SelectorEventLoop 的环境里 DockerSandbox 会抛 `NotImplementedError`——若看到这类错误，也提示当前走的是 Docker 路径但事件循环配置有问题。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-008",
+      "task_id": "a72e30b8-d3ca-40a1-9ab1-a3495204be65",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.496,
+      "tokens_in": 1308,
+      "tokens_out": 1086,
+      "tokens": 2394,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1608,
+        1147
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 读取结果\n\n`harness/llm/provider.py` 只有 1525 字节，是一个**纯契约文件**：它定义了 `ProviderError`、`LlmRequest`、`LlmResponse`、`Provider` 协议，**没有任何实现代码**。因此，关于 token 与 TTFT 字段的“来源”，文件里能确认的只有字段声明和注释，具体填充逻辑不在这个文件里。\n\n## 字段声明与注释原文\n\n```python\ntokens_in: int = 0\ntokens_out: int = 0\n# 只有真实 provider 能填这两个：mock 是本地函数调用，\"首 token 延迟\"没有意义。\n# 留 None 而不是 0，是为了让 eval 能区分\"没测\"和\"测出来是 0\"。\nttft_ms: int | None = None\ncache_hit_tokens: int | None = None\n```\n\n## 解释\n\n### 1. token 字段（`tokens_in` / `tokens_out`）\n\n- **来源**：由 provider 实现方在构造 `LlmResponse` 时填入，通常取自上游 API 返回的 usage 统计（输入 token 数 / 输出 token 数）。\n- **限制**：\n  - 默认值是 `0`，不是 `None`。这意味着**“没填”和“真的是 0”在类型上无法区分**——这是与 TTFT 字段刻意不同的设计。\n  - 文件本身不校验这两个值是否来自真实 usage；如果某个 provider 实现不填，它们会静默保持 `0`，下游无法判断这是缺失还是真实值。\n  - 类型是 `int`，没有单位歧义（就是 token 计数），但也没有说明是否包含缓存命中的 token——`cache_hit_tokens` 是独立字段，二者关系未在契约中定义。\n\n### 2. TTFT 字段（`ttft_ms`）\n\n- **来源**：只有**真实 provider**（真正走网络/远程推理的 provider）能填，值应为从发出请求到收到首个 token 的毫秒数。\n- **限制**：\n  - 类型是 `int | None`，默认 `None`。注释明确说明：**留 `None` 而不是 `0`，是为了让 eval 能区分“没测”和“测出来是 0”**。\n  - 契约本身不强制任何 provider 填它；`None` 是合法且预期的“未测量”状态。\n  - 该字段是 `int`，精度到毫秒，且是单次补全的整体首 token 延迟，不区分流式分片。\n\n### 3. `cache_hit_tokens`\n\n- 同样是 `int | None = None`，语义与 TTFT 一致：`None` 表示未测量/不适用，而非 0。注释里“这两个”指的就是 `ttft_ms` 和 `cache_hit_tokens`。\n\n## 哪些场景下 TTFT 不应伪造为 0\n\n依据注释“只有真实 provider 能填这两个：mock 是本地函数调用，'首 token 延迟'没有意义”，以及“留 None 而不是 0”的设计意图，以下场景应保持 `None`，**不应写成 0**：\n\n1. **mock provider**：本地函数调用，没有真实网络/推理延迟，TTFT 无意义 → `None`。\n2. **任何未实际测量 TTFT 的 provider 实现**：契约不强制填充，未测就是 `None`。\n3. **非流式/一次性返回的响应**：如果 provider 只在补全结束后才拿到完整结果，无法定义“首 token 时刻”，不应拿总耗时或 0 冒充 TTFT → `None`。\n4. **缓存命中直接返回的响应**（若实现走缓存短路）：没有真实首 token 生成过程，填 0 会把“未测/不适用”伪装成“测出来是 0”，污染 eval 统计 → `None`。\n5. **错误/降级路径**：`ProviderError` 场景下调用方应转成 error 事件，不应构造带 `ttft_ms=0` 的 `LlmResponse`。\n\n核心原则：**`0` 是一个有意义的测量结果（确实测到 0ms），`None` 才表示“没测/不适用”**。把 mock、缓存、非流式、未测量场景填成 0，会让 eval 无法区分这两类情况，正是注释要避免的。\n\n## 需要说明的边界\n\n以上“来源”部分是基于字段名、类型和注释的合理推断——**该文件没有实现代码，无法确认任何具体 provider 实际如何填充这些字段**。若要确认某个 provider 的真实填充逻辑，需要读取对应的 provider 实现文件（本文件未包含）。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "basic"
+    },
+    {
+      "spec_id": "repo-009",
+      "task_id": "b9c4b414-7028-4081-8327-49e01da5300d",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.457,
+      "tokens_in": 6993,
+      "tokens_out": 1105,
+      "tokens": 8098,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1576,
+        1511
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/store.py`。结论如下。\n\n## 一、seq 如何保证同一任务内唯一且连续\n\n核心在 `Store.append_event`（约 300–360 行）：\n\n```python\nasync with self._pool.connection() as conn, conn.transaction():\n    await conn.execute(\"select pg_advisory_xact_lock(hashtext(%s)::bigint)\", (task_id,))\n    cursor = await conn.execute(\n        \"select coalesce(max(seq), 0) + 1 as next_seq from events where task_id = %s\",\n        (task_id,),\n    )\n    ...\n    seq = int(_dict_row(raw)[\"next_seq\"])\n    await conn.execute(\n        \"insert into events (task_id, seq, kind, payload, idem_key) values (%s, %s, %s, %s, %s)\",\n        (task_id, seq, kind.value, Jsonb(payload), idem_key),\n    )\n```\n\n机制分三层：\n\n1. **串行化**：`pg_advisory_xact_lock(hashtext(task_id)::bigint)` 是事务级咨询锁，锁的粒度是 task_id（哈希后取 bigint）。同一任务的并发追加者会在此排队，不同任务互不阻塞。锁随事务提交/回滚自动释放，不会泄漏。\n2. **读-算-写在同一临界区内**：`max(seq) + 1` 的读取与随后的 `insert` 都在持锁期间完成，因此不存在两个事务读到同一个 `max(seq)` 再各自插入的竞态。空任务用 `coalesce(..., 0) + 1` 得到 1，序列从 1 开始。\n3. **连续性**：因为每次都是\"当前最大值 + 1\"且插入与锁在同一事务里，只要事务提交，seq 就是紧接上一条的整数；若事务回滚，插入也一并消失，不会留下空洞（这与 sequence/自增列不同——自增列回滚会跳号）。唯一性由 `(task_id, seq)` 上的主键/唯一约束兜底。\n\n注意 `last_seq` 和 `list_events(since_seq=...)` 都依赖这个\"无空洞、单调递增\"的性质来做增量读取与恢复定位。\n\n## 二、为什么事件记录与任务状态更新需要事务边界\n\n`append_event` 把三件事放进同一个 `conn.transaction()`：\n\n- 插入 `events` 行（含 seq）\n- 若传了 `task_status`，`update tasks set status = ..., updated_at = now()`\n- 若传了 `approval`，插入 `approvals` 行，且 `seq` 直接复用刚分配的事件 seq\n\n原因：\n\n1. **避免半状态**。docstring 明确写了：否则崩溃可能留下\"有 approval_request 事件、却没有可供 approve 命令操作的审批行\"。反过来也一样——状态已改成 `waiting_approval` 但事件没落库，恢复时按事件重放会看不到这次请求，任务就永久卡死。\n2. **事件是唯一真相源，状态是投影**。`tasks.status` 是从事件流推导出的投影（`list_pending_approvals` 甚至 join tasks 来过滤\"确实卡在 waiting_approval\"的审批）。如果投影与事件流不同步，恢复/重放会得出与库中状态矛盾的结论，`fsm.py` 的校验就会拒绝后续合法转移。\n3. **审批行与事件的 seq 必须对齐**。`approvals.seq` 指向触发它的 `approval_request` 事件，`request_approval` 的 docstring 强调\"事件和审批行必须指向同一个点，否则恢复时无法判断这条审批对应的是哪一次请求\"。只有同事务才能保证这个 seq 是刚分配且已提交的那个，不会指向一个被回滚掉的事件。\n4. **seq 的连续性依赖事务**。咨询锁是事务级的，锁的持有范围就是事务范围；把状态更新和审批插入放在同一事务里，等于让它们共享同一段临界区，不会出现\"事件已提交但状态更新在锁外另起事务、被别的追加者插队\"的窗口。\n5. **失败即整体回滚**。任何一步失败（约束冲突、连接断开），事件、状态、审批一起消失，重试时 seq 仍从同一个 `max(seq)+1` 开始，不会跳号也不会重复。\n\n另外，`decide_approval` 用 `where id = %s and status = 'pending'` 做并发仲裁，`begin_effect`/`finish_effect` 用 `on conflict do nothing` 和 `applied_at is null` 保证幂等——这些是同一思路在审批与副作用表上的延伸：让数据库在单条语句/单事务内完成\"检查 + 写入\"，而不是先读后写。",
+      "quality_pass": false,
+      "quality_missing": [
+        "原子 / atomic / 一致性"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-010",
+      "task_id": "c31c075d-79d8-4a7d-aed8-8d66c16e8562",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 10.498,
+      "tokens_in": 6123,
+      "tokens_out": 1699,
+      "tokens": 7822,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1666,
+        1646
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/eval.py`。下面按你的四个问题说明。\n\n## 1. 运行成功率（success_rate）回答什么问题\n\n`success_rate` 只回答**“这套框架能不能把任务跑完”**，即工程层面的可用性：\n\n- 单次运行的成功判定是 `success = result.status.value == \"succeeded\"`（`_run_once` 里），也就是 Runtime 正常结束、没有抛 `ProviderError`、没有超时/异常终止。\n- 汇总方式是**按轮次先算每轮成功率，再取均值**：`per_repeat_rates` 每轮 = 该轮成功数 / 该轮样本数，`success_rate = mean(per_repeat_rates)`，并配 `success_rate_stddev = stdev(per_repeat_rates)`（样本标准差，ddof=1）。\n- 标准差的意义在文件头注释里写得很直白：它回答“这次 80% 是必然还是运气”。只报均值会掩盖不稳定性，所以 `verdict()` 输出的是 `成功率 x% ± y%（N 轮；样本标准差）`。\n- 它**不关心答案对不对**。一个任务可以 `success=True` 但答得完全错——那属于下一个指标。\n\n## 2. rubric 内容通过率（quality_rate）回答什么问题\n\n`quality_rate` 回答**“跑完了，但答得对不对”**，即答案质量层面：\n\n- 只有带 rubric 的任务才参与评分。`load_rubrics` 从任务 yaml 的 `rubric` 段读 `category`、`difficulty`、`must_mention`（同义词组列表）、`must_call`（必调工具列表）。\n- 单次判定在 `evaluate` 里：`missing = rubric.grade(run.answer, run.called_tools)`，然后 `quality_pass = run.success and not missing`。注意这里是 **`run.success and`**——运行失败的一律不算内容通过，不会出现“跑挂了但文本碰巧命中关键词”的假通过。\n- `EvalRubric.grade` 的匹配逻辑：先把答案 `casefold()` 并去掉 `*` `` ` `` `~` 这些 Markdown 强调/代码定界符、压缩空白，然后对每个 `required_group` 检查“组内任一别名是子串”即算命中；未命中的组以 `\" / \".join(group)` 形式记进 `quality_missing`。\n- 汇总口径与成功率一致：`graded_runs` 只取 `quality_pass is not None` 的样本，按轮算 `passed / graded`，再取均值与标准差（`quality_rate` / `quality_stddev` / `per_repeat_quality_rates`）。没有 rubric 的任务集，这三个字段是 `None`，表格里显示 `—`。\n- 另外 `_category_summary()` 按 `category` 聚合 `passed = success and quality_pass` 的通过率，用于看哪类任务弱。\n\n所以两个指标是**正交的两层**：success_rate 是“管道通不通”，quality_rate 是“内容对不对”，且后者以前者为前提。\n\n## 3. required tool call 怎样进入评分\n\n`must_call` 走的是**和文本关键词同一套 grade 流程**，不是单独一条通道：\n\n1. `load_rubrics` 读 `rubric.must_call`，校验必须是字符串数组（空字符串/非字符串直接 `ValueError`），存成 `EvalRubric.required_tools`。\n2. `grade(answer, called_tools)` 里：\n   ```python\n   used = set(called_tools or [])\n   missing.extend(f\"调用工具 {tool}\" for tool in self.required_tools if tool not in used)\n   ```\n   即“必调工具没出现在实际调用集合里”就追加一条 missing，措辞是 `调用工具 <name>`。\n3. `called_tools` 的来源是**事件流，不是模型自述**：`_run_once` 遍历 `store.list_events(result.task_id)`，对 `event.kind == \"tool_call\"` 取 `payload[\"tool\"]` 收集成列表。所以判分依据是真实发生过的工具调用记录。\n4. 结果同样汇入 `quality_missing`，进而影响 `quality_pass`（`run.success and not missing`）和 `quality_rate`。\n\n也就是说：required tool call 是 rubric 的一个**必要条件**，缺了它，即使答案文本把所有 `must_mention` 都命中，`quality_pass` 仍为 `False`，并在 `quality_missing` 里留下可诊断的原因。\n\n## 4. 为什么真实模型任务不能只用 mock 判分\n\n从这份代码能直接读出的理由：\n\n- **mock 没有 TTFT**。文件头明确写：`TTFT 首个 token 的延迟（毫秒）。流式 provider 才有；mock 没有这个数。` 而 `ttft_ms` 是从 `llm_response` 事件的 `payload[\"ttft_ms\"]` 里取的，mock 不产生这个字段，`ttft_mean_ms` 就只能是 `None`。延迟这一整类指标在 mock 下无法测量。\n- **mock 的 token 与成本口径不真实**。`tokens_in/tokens_out`、`cache_hit_tokens` 都来自真实 provider 的响应事件；mock 给不出有意义的 token 数，`tokens/次` 这个成本指标就失去意义。\n- **mock 无法暴露真实的不稳定性**。整个 `repeat` + 标准差设计的前提是“同一批任务重复 N 轮会有波动”。mock 是确定性的，重复 N 轮结果必然一致，`success_rate_stddev` 恒为 0，`per_repeat_rates` 全等——这个指标就退化成没有信息量的常数，而它恰恰是用来回答“80% 是必然还是运气”的。\n- **mock 无法验证 rubric 的真实区分度**。`must_mention` 是子串匹配，真实模型的答案措辞、Markdown 强调、同义表达、是否真的调用了 `must_call` 里的工具，都是 mock 脚本预设好的。用 mock 跑出 100% 的 `quality_rate` 只证明“脚本和 rubric 自洽”，不证明 rubric 能区分好坏答案，也不证明模型会自发命中这些关键词。\n- **mock 掩盖 provider 侧失败**。`_run_once` 专门捕获 `ProviderError` 并记成该轮失败（不重试、不隐藏）。真实 provider 的限流、超时、上下文超限、流中断这些失败模式，mock 根本不会发生，于是 `success_rate` 会虚高。\n- **P95 时长失真**。`duration_p95_s` 是端到端耗时的 95 分位，注释说“均值会被一两个慢样本带偏”。mock 的耗时是本地计算时间，与真实推理延迟无关，这个分位数没有参考价值。\n\n一句话：mock 只能验证**框架自身的接线是否正确**（事件流、工具调用记录、rubric 匹配逻辑、汇总口径），而这份报告“唯一用途就是让人相信（或不相信）这套框架”——要让人相信，就必须用真实 provider 跑出真实的成功率、token、TTFT、P95 和内容通过率。文件头还强调“不重试失败样本、不挑任务、不剔除超时”，因为剔除样本等于给自己刷分；同理，用 mock 的数字冒充真实数字也是刷分。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-011",
+      "task_id": "4d4a9e82-2d7f-4418-a41e-197a513c5438",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.895,
+      "tokens_in": 11273,
+      "tokens_out": 2018,
+      "tokens": 13291,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1437,
+        1482
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/runtime.py`。下面按代码路径说明。\n\n## 一、审批前为什么 `write_file` 不可能产生效果\n\n关键在 `_execute()` 的分支顺序（`Runtime._execute`）：\n\n```python\nawait self._emit(EventKind.PHASE_ENTER, {\"phase\": Phase.APPROVE.value})\nif tool.risk != \"low\":\n    await self._request_approval(tool, args)\n    return\n# 只有 risk == \"low\" 才会走到下面\ntool_key = artifacts.tool_idem_key(tool.name, args)\nawait self._emit(EventKind.PHASE_ENTER, {\"phase\": Phase.ACT.value})\nawait self._emit(EventKind.TOOL_CALL, ...)\nawait self._apply_tool(tool, args, tool_key)\n```\n\n1. **`write_file` 不是 low 风险**。文件里对沙箱工具明确写了 `run_python` 是 high 风险、必然停在 `waiting_approval`；`write_file` 属于同一类会改磁盘的沙箱工具，`tool.risk != \"low\"` 成立，因此 `_execute` 在 `_request_approval(...)` 之后**直接 `return`**，根本不会走到 `PHASE_ENTER(ACT)`、`TOOL_CALL` 和 `_apply_tool`。\n2. **`_request_approval` 只写事件和审批行，不碰工具**。它只做两件事：`_emit(APPROVAL_REQUEST, ...)`（同时通过 `approval=ApprovalRequestWrite(...)` 原子落一条 `approvals` 行），然后打日志。整个函数里没有任何 `tool.handler` 调用。\n3. **唯一的执行入口是 `_apply_tool`**，而它只在两处被调用：`_execute` 的 low 风险分支，和 `_execute_approved`（审批通过后）。审批前这两条路都到不了。\n4. **状态机把循环挡住**。`APPROVAL_REQUEST` 事件经 `fsm.apply()` 把状态投影成 `WAITING_APPROVAL`；`_loop()` 开头就有\n   ```python\n   if self._state.status is TaskStatus.WAITING_APPROVAL:\n       return\n   ```\n   所以 `run()` 在拿到这一个 seq 后立刻返回，不会继续下一轮 PLAN，也就不会再有第二次机会去执行工具。\n5. **`resume()` 在 pending 时也不执行**。`_settle_approval()` 里 `approval.status == \"pending\"` 只打 `approval.still_pending` 日志并 `return`；随后 `resume()` 判断状态仍是 `WAITING_APPROVAL` 就直接 `return self._result()`，不调 `_drive()`。也就是说\"没人批\"这件事在任何路径上都不会触发 `write_file`。\n6. **审批行与事件用 seq 绑定**。`_request_approval` 先发事件、再用返回的 seq 落 `approvals` 行；`_settle_approval` 校验 `approval.seq == self._last_approval_request_seq()`，对不上就 `ResumeError`。这防止\"旧批准\"被当成\"新请求\"的授权去执行——即审批前不存在任何可被误用的授权。\n7. **被拒绝时也不执行**：`status == \"rejected\"` 只发 `APPROVAL_DECISION(approved=False)` 和 `ERROR(ApprovalRejected)`，不调 `_execute_approved`。\n\n## 二、审批后如何确认\"只写入一次\"\n\n审批通过后的路径是：`resume()` → 状态为 `WAITING_APPROVAL` → `_settle_approval()` → `_emit_approval_decision(approved=True)` → `_execute_approved(approval)` → `_emit(PHASE_ENTER ACT)` → `_emit(TOOL_CALL, idem_key=tool_key)` → `_apply_tool(tool, args, tool_key)`。\n\n\"只写一次\"由 `_apply_tool` 里的闸门保证：\n\n```python\nfirst_time = await self._store.begin_effect(self._task_id, tool_key)\nif not first_time:\n    existing = await self._store.get_effect(self._task_id, tool_key)\n    if existing is None or existing.applied_at is None:\n        raise ReplayDivergence(...)   # 有 intent 没 applied：不猜、不重跑\n    log(\"tool.reused\", ...)\n    await self._emit_tool_result(..., reused=True)\n    await self._finish_step(tool.name, VERIFY_RETRY, \"effect_already_applied\")\n    return\n# 只有 first_time 才真正 tool.handler(args)\n```\n\n`begin_effect` 由数据库主键裁决谁是第一次（注释原话：\"begin_effect 是这条路线上唯一的闸门\"）。`tool_key = artifacts.tool_idem_key(tool.name, args)` 由工具名+参数决定，所以同一份参数无论被 resume 多少次，只有第一次会真正调用 `tool.handler`；后续都是 `reused=True` 复用记录里的结果。\n\n### 从实际文件确认\n\n- 看目标文件本身：审批前它不应存在（或内容未变）；审批后应出现且内容等于 `approval.args` 里那份参数写出的内容。因为 `_execute_approved` 用的是 `args = dict(approval.args)`（审批行里存的参数），不是模型\"现在\"给的参数。\n- 若文件被写了两次，内容通常会出现重复追加/覆盖痕迹；配合下面的事件计数可以交叉验证。\n\n### 从事件确认（`report.events` / inspect 输出）\n\n按 seq 顺序应能看到且只看到一条执行链：\n\n1. `approval_request`（payload 含 `tool`、`args`、`risk`、`approval_id`、`expires_at`）—— 此时**没有** `tool_call`、没有 `tool_result`。\n2. `approval_decision`（`approved: true`，带 `approval_id`、`decided_by`、`decided_at`）。\n3. `phase_enter(act)` → `tool_call`（`tool: \"write_file\"`，`args` 与审批行一致，带 `idem_key`）。\n4. `tool_result`（`ok: true`，`result` 内联 + `result_ref`）。\n5. `phase_enter(observe)` → 快照 → `phase_enter(verify)` → `note`（`decision: verify_retry`，`reason: step_ok`）。\n\n判定\"只写一次\"的具体检查点：\n\n- **`tool_call` 事件只有一条**（同一 `idem_key` 只出现一次）；若出现第二条，说明走了重复路径。\n- **`tool_result` 只有一条，且不带 `reused`**。如果 resume 后再次进入 `_apply_tool`，会多出一条 `tool_result` 且 payload 里 `reused: true`，同时日志有 `tool.reused`，`note.reason` 是 `effect_already_applied` 而不是 `step_ok`——这正是\"没有第二次真正执行\"的证据。\n- **`effects` 表**：该 `idem_key` 只有一行，`applied_at` 非空（`finish_effect` 写入），`result` 与 `tool_result` 内联结果一致。若 `applied_at` 为空，说明是\"有 intent 没 applied\"的不确定态，此时 `_apply_tool` 会抛 `ReplayDivergence` 而不是重跑。\n- **没有 `uncertain` / `assumed_applied` 标记**：出现 `uncertain: true` 表示走了 `_settle_pending_effects` 的\"不重跑、判失败\"分支；出现 `assumed_applied: true` 表示用了 `--assume-applied` 策略认账。两者都说明没有真正再执行一次。\n- **`step_no` / `tool_calls` 计数**：`RunResult.tool_calls` 只增加 1，`note` 里 `reason` 为 `step_ok`。\n\n一句话总结：审批前 `_execute` 在 `risk != \"low\"` 处 `return`，`_request_approval` 只写事件与审批行，`_loop` 又因 `WAITING_APPROVAL` 立即退出，所以 `write_file` 的 handler 在审批前没有任何可达路径；审批后 `_apply_tool` 用 `begin_effect` 的数据库主键做唯一闸门，配合 `tool_call`/`tool_result` 事件（`reused` 标记）与 `effects` 表的 `applied_at`，可以从事件和文件两侧确认只真正写入了一次。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-012",
+      "task_id": "27b6b21c-1925-46b2-aefe-8d955ea97a12",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.0,
+      "tokens_in": 11253,
+      "tokens_out": 1568,
+      "tokens": 12821,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1537,
+        1679
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/runtime.py`。下面按三个问题回答。\n\n## 1. 为什么线程工具超时 ≠ 副作用确定失败\n\n关键在 `_apply_tool` 的执行顺序：\n\n1. 先 `begin_effect(task_id, tool_key)` —— 这是唯一的闸门，由数据库主键裁决谁是第一次，写入一条 **intent**（有 `idem_key`、无 `applied_at`）。\n2. 然后才在 `asyncio.timeout(timeout_s)` 里 `await asyncio.to_thread(tool.handler, args)`。\n3. 只有工具**正常返回**后，才 `finish_effect(...)` 写 `applied_at` 和结果，再发 `tool_result` 事件。\n\n超时发生在第 2 步：`asyncio.timeout` 只能取消**等待**，取消不了已经在线程里跑起来的 `tool.handler`。线程仍在后台继续执行，可能已经写了文件、扣了钱、发了请求，也可能什么都没做——运行时无从得知。所以超时只说明\"我们不再等它了\"，不说明\"它没生效\"。\n\n代码注释也明确写了这一点：\n\n> 超时不等于失败：线程可能还在跑。但事件必须立刻落下来，否则\"任务卡住\"和\"进程崩了\"在日志里长得一模一样。\n\n因此超时被转成 `ToolFailed`（`raise ToolFailed(...) from exc`），由 `_drive`/`resume` 的 `except` 捕获后走 `_record_error` 落一条 `error` 事件。此时 effect 行仍是\"有 intent 没 applied\"的**不确定**状态。同理，工具抛异常也是 `ToolFailed`——异常同样不能证明副作用没发生（可能写了一半才抛）。\n\n对比之下，`_apply_tool` 里另一条分支才是\"确定\"的：`begin_effect` 返回 `first_time=False` 且 `existing.applied_at is not None`，说明有记录证明执行过，于是复用结果、发 `reused=True` 的 `tool_result`，绝不重跑。\n\n## 2. 框架如何写入可审计信息\n\n- **事件是唯一真相**：所有状态变化都经 `_emit` → `fsm.apply()` 校验 → `store.append_event(...)` 原子追加事件、状态投影与审批行，提交后才替换内存状态。非法事件不进事件表。\n- **副作用前后各写一次**：`begin_effect`（intent）/ `finish_effect`（applied），让\"做了一半\"可被 `pending_effects` 查出。\n- **结果双写**：`_emit_tool_result` 把结果存成 artifact（`result_ref`）并在事件 payload 里内联一份；`result_ref` 保证重放比对同一份内容。\n- **三种状态在 inspect 里一眼可辨**：`reused`（有记录证明执行过）、`uncertain`（不知道）、`assumed_applied`（没证据，按策略认的）。`uncertain=True` 时 `ok` 字段为 `False`。\n- **错误必须落事件**：`_record_error` 发 `ERROR` 事件（含 `type` 与 `message`）；若连 error 事件都发不出去（如停在 `waiting_approval`），退化为 `log(\"error.unrecorded\", ...)`，不静默吞掉。\n- **快照锚点**：`plan_exit` 与 `observe_exit` 两处存快照，供恢复时定位。\n- **审批绑定**：`approval_request` 事件与 `approvals` 行通过 `seq` 绑定，恢复时校验 `approval.seq == 最后一条 approval_request 的 seq`，防止用旧授权执行新参数。\n- **恢复可观测**：`resume_ms` 从模块级 `PROCESS_START` 起算，覆盖\"进程启动→导入→连库→重放→第一条新事件\"整段。\n\n## 3. 恢复时应采取的保守处理\n\n`resume(task_id, assume_applied=False)` 的默认策略是**宁可停，也不要重复副作用**：\n\n- **有 intent 没 applied（`pending_effects` 非空）**：走 `_settle_pending_effects`。\n  - 默认（`assume_applied=False`）：不重跑。发一条 `uncertain=True` 的 `tool_result`（`ok=False`，reason 说明\"无法判断副作用是否生效，按策略不重跑\"），然后 `OBSERVE → 快照 → VERIFY → NOTE(decision=VERIFY_GIVE_UP, reason=\"uncertain_effect\")`，任务终止。\n  - 只有显式 `--assume-applied` 才视为已生效：`finish_effect` 写入 assumed 结果，发 `assumed_applied=True` 的 `tool_result`，再 `_finish_step(..., \"resumed_assumed_applied\")` 继续。\n- **`_apply_tool` 遇到不确定 effect**：直接 `raise ReplayDivergence`，提示\"请用 harness resume 处理（默认不重跑）\"，不猜。\n- **已 applied 的 effect**：复用记录结果，绝不重跑（`tool.reused` 日志 + `reused=True` 事件）。\n- **按阶段收尾**（`_settle_interrupted`）：\n  - `PLAN`：若最后一条是 `llm_response`，沿用 artifact 里的决定继续（避免重复费用、避免换执行路线）；没有则重新请求模型。\n  - `ACT`：有 `tool_call` 无 `tool_result` 则 `_apply_tool`（受上面的闸门保护）；已有 `tool_result` 则只补收尾，不重复发结果。\n  - `OBSERVE` / `VERIFY`：只补记账，不重新规划。\n  - `APPROVE`：退回 `PLAN` 重新决策，若再次选中同一中风险工具会重新走审批——比拿旧批准直接执行更安全。\n- **`waiting_approval`**：不在 resume 里等待，直接返回；审批被拒则落 `failed`，仍 pending 则状态不变，只有 approved 才回到 running 并执行**审批行里存的参数**（不是模型\"现在\"给的参数）。\n- **恢复以库里那份 spec 为准**（`TaskSpec.from_stored`），不用 yaml 重跑，否则 `llm_request` 幂等键改变、缓存不命中。\n\n一句话总结：超时只取消等待、不取消线程，副作用是否生效不可知；框架用 intent/applied 双写 + 事件日志把这种\"不确定\"显式记录下来；恢复时默认不重跑、判 `uncertain_effect` 终止，只有人工显式 `--assume-applied` 才认作已生效。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-013",
+      "task_id": "a245b2f8-e7d4-4ec9-94ad-1a8eabf45840",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.365,
+      "tokens_in": 4183,
+      "tokens_out": 1209,
+      "tokens": 5392,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1259,
+        1449
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 一、阶段（Phase）之间允许的主要转移\n\n`LEGAL_PHASE_EDGES` 定义了 7 条合法边，构成一个带回路的主干流程：\n\n| 从 | 到 | 含义 |\n|---|---|---|\n| PLAN | APPROVE | 计划完成，进入审批 |\n| PLAN | VERIFY | 无需审批直接验证（如低风险任务） |\n| APPROVE | ACT | 审批通过，开始执行 |\n| APPROVE | PLAN | 审批被拒，退回重规划 |\n| ACT | OBSERVE | 执行完，进入观察 |\n| OBSERVE | VERIFY | 观察完，进入验证 |\n| VERIFY | PLAN | 验证不通过，回到规划重试 |\n\n要点：\n\n- **入口唯一**：`next_phase(None, target)` 只允许 `target is Phase.PLAN`，否则抛 `IllegalTransition(\"first phase must be plan, ...\")`。任务必须先进入 PLAN。\n- **唯一改变 phase 的事件是 `PHASE_ENTER`**，所以\"当前阶段\"恒等于最后一条 `phase_enter` 的 payload——事件即状态，这是可重放的基础。\n- **VERIFY 的三种判定**用 `NOTE` 事件的 `decision` 承载（`done` / `retry` / `give_up`），而不是新增事件种类（契约固定为九种 kind）。其中 `retry` 本身**不改 phase**，仍停在 VERIFY，由运行时随后发 `phase_enter(plan)` 完成转移，从而不破坏\"阶段只由 phase_enter 改变\"的不变量。\n- 状态（TaskStatus）另有一张表：`CREATED→RUNNING/ABORTED`，`RUNNING→WAITING_APPROVAL/SUCCEEDED/FAILED/ABORTED`，`WAITING_APPROVAL→RUNNING/FAILED/ABORTED`；三个终态（succeeded/failed/aborted）无出边。\n- 若干事件带前置条件：`LLM_REQUEST/RESPONSE` 要求 PLAN+RUNNING，`TOOL_CALL/TOOL_RESULT` 要求 ACT+RUNNING，`APPROVAL_REQUEST` 要求 APPROVE+RUNNING，`APPROVAL_DECISION` 要求 APPROVE+WAITING_APPROVAL；`WAITING_APPROVAL` 期间禁止 `PHASE_ENTER`。\n\n## 二、为什么 `apply` 是纯函数有助于确定性重放\n\n`apply(state, event) -> StepState` 的签名和实现都保证了：\n\n1. **零 IO、零时钟、零随机**（模块 docstring 明确声明，且不 import 任何项目内模块）。输出只由 `(state, event)` 决定，没有隐藏输入。\n2. **状态不可变**：`StepState` 是 `frozen=True, slots=True` 的 dataclass，`apply` 通过 `replace()` 返回新实例，调用方无法就地篡改，因此\"同一份事件流\"不会被中途污染。\n3. **事件即状态**：phase 只由 `phase_enter` 改变，计数（`step_no`、`tool_calls`、`retries`、`tokens_in/out`）都是对 payload 的确定性累加，`as_dict()/from_dict()` 提供可落库的扁平快照。\n\n由此得到重放性质：给定初始 `StepState` 和已持久化的事件序列，`fold(apply, init, events)` 必然复现出与原始运行逐字段相同的状态——崩溃恢复时只需重放事件，不需要重跑 LLM 或工具；也能用同一事件流做对拍测试（`tests/test_fsm.py` 遍历所有 kind × 前置状态）。若 `apply` 里掺入时钟、随机数或数据库读取，重放结果就会依赖\"重放时刻的环境\"，恢复语义就无法证明。\n\n## 三、非法转移如何处理\n\n**不静默纠正，直接抛 `IllegalTransition`**（docstring：静默纠正会让事件流说谎）。异常由调用方/运行时捕获，通常落一条 `ERROR` 事件或直接终止任务，而不是把状态机\"掰\"到合法路径上。\n\n举例：任务处于 `phase=ACT, status=RUNNING` 时收到 `PHASE_ENTER(verify)`：\n\n- `apply` 先检查 `state.is_terminal`（否），进入 `PHASE_ENTER` 分支；\n- `next_phase(Phase.ACT, Phase.VERIFY)` 查表发现 `(ACT, VERIFY)` 不在 `LEGAL_PHASE_EDGES` 中；\n- 抛出 `IllegalTransition(\"phase act -> verify is not allowed\")`，状态保持不变（因为纯函数没有副作用，异常前没有任何写入）。\n\n其他同类情形：终态后再来任何事件 → `IllegalTransition(\"task already terminal: ...\")`；`WAITING_APPROVAL` 期间 `PHASE_ENTER` → `\"cannot enter phase while waiting_approval\"`；payload 里 phase 值不认识 → `\"unknown phase in payload: ...\"`；`NOTE` 带未知 decision → `\"unknown verify decision: ...\"`；在非 PLAN 阶段发 `LLM_REQUEST` → `\"llm_request requires phase plan, got act\"`。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-014",
+      "task_id": "7e74248a-f0cd-472f-b8de-08f46da94149",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.341,
+      "tokens_in": 4728,
+      "tokens_out": 1622,
+      "tokens": 6350,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1487,
+        1273
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/subagent.py`。下面按你的三个问题说明。\n\n## 1. 子 Agent 的输入上下文如何受限\n\n**核心边界：子 Agent 的原始轨迹不进入主 Agent 上下文。**\n\n文件开头的 docstring 明确写了设计意图：\n\n> 子 agent 的原始轨迹（几十万 token 的工具输出）漏一点到主上下文里，\"隔离\"就白做了。所以这里只认一个 schema，校验不过就当没有结果，宁可多问一次也不放行半成品。\n\n具体机制：\n\n- **唯一出口是 `SubagentSummary`**（`conclusion` / `evidence` / `pending` 三段式），主 Agent 只能看到这一份受校验的摘要。文件也明确说明本模块\"不负责把摘要塞进主 Agent 的 messages——调用方拿到 `SubagentSummary` 后自己决定怎么放进上下文\"。\n- **字段级硬上限**：`MAX_CLAIM_CHARS=300`、`MAX_QUOTE_CHARS=200`、`MAX_CONCLUSION_CHARS=1000`，`evidence` 至少 1 条。\n- **`extra=\"forbid\"`**：`Evidence` 和 `SubagentSummary` 都拒绝计划外字段。注释解释了原因——模型多写一个 `confidence` 就说明它没按 schema 来，悄悄忽略会让\"摘要为什么缺信息\"变成谜案。\n- **`source` 必须可回查**：`SOURCE_PATTERN = ^(tool|event):[a-z_]+(:[0-9]+)?$`，即 `tool:<工具名>:<seq>` 或 `event:<事件名>:<seq>`。注释说这是\"保证拿到摘要的人能顺着 source 回查原始轨迹\"。\n- **总预算 `MAX_SUMMARY_TOKENS = 800`**，由 `pack_summary` 强制。注释强调它是\"预算不是目标\"：超过就截，截不动就问子 agent 重写，绝不悄悄塞进去。\n- **日志侧也受限**：`ask_subagent_with_retry` 只记 `prompt_chars=len(...)`，不记 prompt 正文，因为 prompt 里通常带着主任务上下文（文件内容、用户原话），而日志长期留存；正文留在子任务自己的事件里，用 `harness inspect` 查。\n\n## 2. 结果如何返回给主 Agent\n\n链路是：`ask_subagent_with_retry` → `validate_summary` → `SubagentSummary` → `pack_summary` → 紧凑 JSON 字符串。\n\n- **`validate_summary(raw)`** 接受 `str` 或 `dict` 两种入口，走同一个 pydantic schema。注释说明这样\"才不会出现'测试过了、线上挂了'\"。任何不合规都抛 `InvalidSummary`，消息是给人看的、能直接喂回模型的话（`_describe` 把 `(\"evidence\", 0, \"quote\")` 格式化成 `evidence[0].quote`，并刻意不回显 input 原文，避免超长字段把错误消息撑爆）。\n- **`pack_summary(summary)`** 用 `artifacts.canonical_json`（键排序 + 无空格）序列化，保证同一份摘要在任何机器上得到同一个字符串，否则\"上下文增量\"这类数字没法复算。`quote` 为 `None` 时整键省略（null 占 8 字符，50 条证据就是 400 字符纯噪音）。\n- **返回值**：`ask_subagent_with_retry` 返回 `(SubagentSummary, 实际尝试次数)`，尝试次数用于指标（返工率）。\n- **重试环**：最多 `attempts=3` 次，`temperature=0.0`（注释：摘要要的是\"把已经发生的事复述准\"，不是创作；温度固定 0 让重试至少不会因为采样随机性在同一处反复翻车）。失败时用 `_retry_prompt` 在**原 prompt 后追加**错误说明，而不是换 prompt——\"换 prompt 等于让模型重新理解任务；追加错误才能让它只改错的地方\"。`stop_reason != \"final\"` 也算无效摘要。\n- **`ProviderError` 不在这里吞**：provider 挂了不是\"摘要写错\"，重试同一份 prompt 也没用，应由上层变成 error 事件。\n\n## 3. 如何避免摘要丢失证据或未决事项\n\n**证据（evidence）——绝不静默丢弃。**\n\n`_SHRINK_STEPS` 定义了明确的\"牺牲顺序\"，注释写得很直白：\n\n1. `quote`（120→80→40→20→0）——原文片段可以顺 source 回查，损失最小；\n2. `conclusion`（600→300→150→75→30→10）——结论再短也还在，主 Agent 至少知道往哪查；\n3. `pending`（120→60→30→12→0）——是主 Agent 必须处理的清单，最后才动。\n\n关键约束：**`evidence` 的条数、`claim`、`source` 一律不碰**——\"丢了证据就失去回查能力\"。全部截到底还装不下，就抛 `InvalidSummary(\"摘要超预算，需要子 agent 提供更短的结论\")` 让子 agent 重写，而不是硬塞。\n\n**未决事项（pending）——不静默消失。**\n\n- schema 上 `pending` 可以空，但注释强调\"不能缺省成'没有未决项'以外的语义——主 Agent 必须显式处理\"。\n- 截断到 0 时条目会从列表里消失，所以 `pack_summary` 在成功打包时记 `obs.log(\"subagent.summary_packed\", ..., pending_dropped=pending_before - len(payload[\"pending\"]))`，把丢弃条数写进日志，**不静默**。\n- `subagent.summary_ok` 日志也记 `evidence=` 和 `pending=` 条数，便于事后核对。\n\n**其他防丢失设计：**\n\n- `evidence` 有 `min_length=1`，`missing` 错误有专门文案：\"evidence：缺少必填字段（摘要至少要 1 条 evidence，否则无效）\"——没有证据的结论在复盘时无法区分\"查过\"和\"编的\"。\n- 校验不过就当没有结果，宁可多问一次也不放行半成品；重试时把具体错误（第几条 evidence、哪个字段、违反哪条规则）拼回 prompt，让模型只改错的地方。\n- `_apply_step` 的 cap 只减不增，重复应用幂等，避免截断逻辑本身引入不确定性。\n\n**一个值得注意的取舍**：`estimate_tokens` 是 `len(text) // 4` 的粗估，注释自己承认\"对中文偏低：多数 tokenizer 里一个汉字接近 1 token，而这里按 4 字符 1 token 算\"。选它是因为预算检查必须离线、确定、零依赖——引真 tokenizer 会让\"同一份摘要在不同依赖版本下判不同\"。也就是说，中文摘要的实际 token 数可能显著超过 800，这个预算对中文场景是偏松的。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-015",
+      "task_id": "b11e94e5-12d8-49f5-ac95-ffc445488aa9",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.878,
+      "tokens_in": 9573,
+      "tokens_out": 1355,
+      "tokens": 10928,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1659,
+        1364
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 一、`approve` 命令的校验流程\n\n`approve` 的校验全部集中在 `_decide()` 这个协程里，按顺序做四道检查，任何一道不过就抛 `ApprovalError`，由外层统一转成 `无法审批：...` 并 `Exit(code=1)`。\n\n**0. 参数与格式前置校验（在连库之前）**\n\n- `if yes == no:` —— `--yes` 和 `--no` 必须且只能给一个，否则 `Exit(code=2)`。\n- `uuid.UUID(task_id)` —— 先自己校验 task_id 是合法 UUID。注释说明了原因：`task_id` 是 uuid 列，不校验的话 psycopg 会抛 `InvalidTextRepresentation`，用户看到的是数据库报错而不是\"这个 id 不对\"。\n\n**1. 任务存在性**\n\n```python\nrow = await store.get_task(task_id)\nif row is None:\n    raise ApprovalError(f\"没有这个任务：{task_id}\")\n```\n\n**2. 任务状态必须是 `WAITING_APPROVAL`**\n\n```python\nif row.status is not TaskStatus.WAITING_APPROVAL:\n    raise ApprovalError(\n        f\"任务 {task_id} 当前状态是 {row.status.value}，不在等待审批，没有可批准的动作\"\n    )\n```\n\n这是\"状态校验\"的核心：只有停在等待审批的任务才有可批准的动作，已成功/已失败/正在跑的任务一律拒绝。\n\n**3. 必须存在 pending 的审批行**\n\n```python\npending = await store.pending_approval(task_id)\nif pending is None:\n    raise ApprovalError(\n        f\"任务 {task_id} 在等待审批，但找不到 pending 的审批行；\"\n        \"可能已经被决定过，用 harness pending 复查\"\n    )\n```\n\n状态是 `WAITING_APPROVAL` 但查不到 pending 行，说明审批行已经被决定过（或数据不一致），提示用户用 `harness pending` 复查。\n\n**4. 过期时间校验**\n\n```python\nif pending.expires_at is not None and pending.expires_at <= datetime.now(UTC):\n    raise ApprovalError(\n        f\"审批已过期（expires_at={pending.expires_at.isoformat()}），不能执行；\"\n        \"请重新发起任务\"\n    )\n```\n\n- `expires_at is None` 视为**永不过期**，直接放行。\n- 否则与 `datetime.now(UTC)` 比较，`<=` 即判过期（边界时刻也算过期）。\n- 过期后不允许执行，要求重新发起任务，而不是\"补批\"。\n\n**5. 批准人（`--by`）**\n\n批准人**不在 `_decide()` 里做校验**，而是作为参数直接透传给落库：\n\n```python\nreturn await store.decide_approval(pending.id, yes, by)\n```\n\n- `by` 的默认值是 `\"cli\"`（`typer.Option(\"cli\", \"--by\", ...)`），即不指定时记在 `cli` 名下。\n- 没有任何白名单/身份校验——它只是\"把决定记在谁名下\"的审计字段。\n- 打印时用的是 `decision.decided_by or by`：优先显示库里回读到的 `decided_by`，为空才回退到入参 `by`。\n\n## 二、只记录批准、不恢复任务时怎么继续\n\n`approve` 有 `--no-resume` 开关：\n\n```python\nif no_resume:\n    typer.echo(\"决定已记录；任务未恢复（--no-resume）。\")\n    return\n```\n\n此时流程在 `_decide()` 成功返回后就结束：审批行被 `decide_approval` 写成已决定（`approved=True`、`decided_by`、决定时间），但**任务状态仍是 `WAITING_APPROVAL`，事件日志里没有新的推进**。命令正常返回（退出码 0），并打印 `task_id / approval / decision / by` 四行。\n\n之后要继续执行，用 `resume`：\n\n```\nharness resume <task_id>\n```\n\n`resume` 走的是 `_resume_task(task_id, settings, assume_applied=...)`，它：\n\n1. 从库里读 `tasks.spec`（**不读 yaml**，注释强调否则重建出的 `llm_request` 不等价、幂等键全变、缓存全不命中，\"那不是恢复，是重跑\"）；\n2. 用 spec 里的 `provider` / `model` / `params` / `provider_opts` 重建 provider 和 `Runtime`；\n3. 调 `runtime.resume(task_id, assume_applied=assume_applied)`，从事件日志重放，看到已记录的 `APPROVAL_DECISION` 后继续往下跑。\n\n关键点：`approve` 默认路径和 `resume` 共用同一个 `_resume_task`，注释明确说\"不能给 approve 单独写一份恢复逻辑：两份实现一旦漂移，就会出现 approve 后跑不起来、手动 resume 却可以这种只在现场才发现的差异\"。所以 `--no-resume` 只是把\"记录决定\"和\"恢复执行\"这两步拆开，恢复逻辑本身完全一致。\n\n另外两个相关细节：\n\n- `resume --dry-run` 可以只重放体检不写事件，适合在真正 resume 前确认状态（会打印 `status`、`phase`、`pending_effects` 等）。\n- `resume --assume-applied` 用于把\"有 intent 没 applied\"的副作用视为已生效；`approve` 的自动恢复路径固定传 `assume_applied=False`，即默认不假设副作用已生效，遇到不确定的副作用会判 failed 等人判断。\n- 如果 `resume` 后任务又停在 `WAITING_APPROVAL`（批准后又遇到下一个中高风险工具），会再次打印 `_waiting_hint`，需要再走一次 `approve`。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-016",
+      "task_id": "22a9af7b-f209-453e-a345-1214975ce2a5",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.506,
+      "tokens_in": 2147,
+      "tokens_out": 1536,
+      "tokens": 3683,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1781,
+        1245
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "读完 `harness/tools/sandbox.py` 后，需要先说明一个关键点：**这个文件本身并不实现沙箱隔离，也不做路径校验**。它只是把 `..sandbox` 模块暴露成一个工具。下面按你的三个问题分别说明。\n\n## 1. 这个文件实际做了什么\n\n- 注册工具 `run_python`，`risk=\"high\"`，参数 schema 只允许 `code`（`additionalProperties: False`）。\n- 输入检查只有三条（`_run_python` 内）：\n  - `code` 必须是 `str`；\n  - `code.strip()` 不能为空；\n  - `len(code) <= MAX_CODE_CHARS`（4000）。\n- 执行方式：`sandbox.run([\"python\", \"-c\", code], timeout_s=10.0)`，通过 `run_sync` 在同步 handler 里跑事件循环（因为 registry 契约是同步 `Callable[[Mapping], Any]`，runtime 会放进 `asyncio.to_thread`）。\n- 输出裁剪：stdout/stderr 各截到 4000 字符，`truncated` 汇总。\n- 后端选择：`_current_sandbox()` 首次调用时 `select_sandbox(Path.cwd())`，即**把当前工作目录传给后端选择逻辑**；`configure_sandbox()` 可注入/清除实例（测试用假沙箱，CLI 可显式指定后端）。\n- 失败时只记 `exc.__class__.__name__` 和沙箱后端类名，不记 stdout/stderr（避免用户数据进日志）。\n\n## 2. 关于“限制工作目录与命令执行”\n\n**在这个文件里看不到任何工作目录限制或命令白名单。** 具体来说：\n\n- 没有 `cwd=` 参数传给 `sandbox.run`，没有 `chdir`、没有路径规范化、没有 `resolve()`/`is_relative_to()` 之类的检查。\n- 命令是硬编码的 `[\"python\", \"-c\", code]`，不是由模型自由指定 argv——这算是一层**间接**约束：模型只能提供 `code` 字符串，不能换解释器、不能加 `-c` 之外的参数、不能拼 shell 命令（没有 `shell=True` 的迹象）。但 `code` 本身是任意 Python，等价于任意代码执行。\n- 真正的目录/文件系统/网络/内存限制，按 docstring 的说法在 `..sandbox` 模块（`Sandbox`、`select_sandbox`、`run_sync`）里，默认后端是 Docker（断网、只读文件系统、内存上限）。**要确认这些限制是否真的生效，需要读 `harness/sandbox.py`（或对应包）**，本文件只是转述其描述。\n- 唯一与“工作目录”沾边的是 `select_sandbox(Path.cwd())`——它把宿主 cwd 传给后端做选择/探活，属于后端选择输入，不是对被执行代码的目录约束。\n\n## 3. 哪些输入检查能降低路径逃逸风险\n\n严格说，**本文件没有任何针对路径的检查**，所以不能声称它降低了路径逃逸风险。能算作“降低风险”的只有这些间接措施：\n\n| 检查 | 作用 | 对路径逃逸的意义 |\n|---|---|---|\n| `code` 类型/非空/长度上限 | 防止畸形或超大输入 | 与路径无关，只是资源与健壮性 |\n| `additionalProperties: False` + 只暴露 `code` | 模型无法传 `cwd`、`path`、`argv`、`env` 等参数 | **这是最相关的一条**：堵住了“让工具去读某个宿主路径”的参数通道 |\n| 硬编码 `[\"python\",\"-c\",code]` | 不能替换可执行文件、不能注入额外 CLI 参数 | 防止通过 argv 指定宿主路径 |\n| `timeout_s=10.0` | 限制执行时长 | 限制逃逸后的驻留时间，不是防逃逸 |\n| 输出截断 4000 字符 | 限制数据外泄带宽 | 降低（非消除）通过 stdout 拖走宿主文件内容的风险 |\n| 失败日志不记 stdout/stderr | 防止敏感数据进日志 | 与路径无关 |\n\n真正的路径逃逸防护应当在后端：容器内只读挂载、不挂宿主目录、非 root、`no-new-privileges`、seccomp、断网等。这些在本文件里只是描述性文字，**未经验证**。\n\n## 4. 本地实现 vs 容器隔离的差别\n\n本文件体现的“本地实现”特征：\n\n- `configure_sandbox(None)` 后走 `select_sandbox(Path.cwd())`，说明存在**非容器后端**（测试里用假沙箱，CLI 可显式指定）。docstring 明确写“测试用它避免真的起容器”。\n- 同步 handler + `asyncio.to_thread` + `run_sync` 自建事件循环：执行发生在**宿主进程的线程里**（对本地后端而言），与宿主共享进程、文件系统、网络、环境变量、用户身份。\n- 超时是 `timeout_s` 参数，由后端实现；本地后端通常只能做到“超时后放弃等待/杀子进程”，无法像容器那样整体销毁隔离环境。\n\n差别归纳：\n\n| 维度 | 本地/进程内后端 | 容器后端（Docker） |\n|---|---|---|\n| 文件系统 | 与宿主同一命名空间，可读写宿主文件 | 独立 rootfs，只读挂载，不暴露宿主目录 |\n| 网络 | 默认可用宿主网络 | 断网（按描述） |\n| 资源 | 仅超时；内存/CPU 无硬限 | 内存上限、cgroup 限制 |\n| 身份/权限 | 宿主用户权限 | 可降权、capabilities 受限 |\n| 逃逸后果 | 代码即宿主代码，路径逃逸=直接读写宿主 | 需先突破容器边界 |\n| 生命周期 | 线程/子进程，残留风险 | 容器销毁即清理 |\n| 可审计性 | 依赖日志 | 可加 seccomp/审计 |\n\n**结论**：`harness/tools/sandbox.py` 只做了参数形状校验（类型、非空、长度、禁止额外字段）和输出裁剪，把隔离责任完全委托给 `..sandbox` 后端；它自身不限制工作目录、不做路径规范化，因此不能作为路径逃逸防护的证据。要评估实际防护强度，需要继续读 `harness/sandbox.py`（`Sandbox`/`select_sandbox`/`run_sync` 的实现）以及 Docker 后端的挂载与网络配置。",
+      "quality_pass": false,
+      "quality_missing": [
+        "LocalSandbox / 本地沙箱"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-017",
+      "task_id": "ce568361-f826-4723-851e-b5dc6253860d",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.358,
+      "tokens_in": 1540,
+      "tokens_out": 1039,
+      "tokens": 2579,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1458,
+        1525
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 1. 工具元数据如何保存\n\n注册表用一个**模块级全局字典** `REGISTRY: Final[dict[str, Tool]]` 保存工具，键是工具名，值是 `Tool` 实例。\n\n`Tool` 是一个 `@dataclass(frozen=True, slots=True)`，即不可变、带 `__slots__` 的值对象，字段为：\n\n| 字段 | 类型 | 含义 |\n|---|---|---|\n| `name` | `str` | 工具名，同时是注册表键 |\n| `description` | `str` | 给模型看的描述 |\n| `params_schema` | `dict[str, Any]` | 参数 JSON schema |\n| `risk` | `Literal[\"low\",\"medium\",\"high\"]` | 风险等级 |\n| `handler` | `Callable[[Mapping[str, Any]], Any]` | 纯函数风格的执行体 |\n\n约束与行为：\n\n- `__post_init__` 校验 `risk` 必须属于 `RISK_LEVELS = frozenset({\"low\",\"medium\",\"high\"})`，否则抛 `ValueError`。注释说明风险等级决定\"能不能不打招呼就执行\"，M1 只放行 `low`，中高风险审批通道在 M3。\n- `register(tool)` 是唯一写入入口：**重名直接抛 `ValueError`**（`tool already registered`），不做覆盖，因此注册表内容只增不改。\n- 没有插件发现、entry_points 或动态导入——刻意保持简单。\n- `names()` 返回排序后的名字列表；`schema_hash()` 把所有工具的 `name/description/params/risk`（**不含 handler**）按名字排序后交给 `artifacts.content_hash`，作为\"工具声明指纹\"，供 M2 重放时比对：参数语义变了就判定旧事件不可重放。\n\n## 2. 运行任务的 `tools` 列表如何形成授权边界\n\n需要说明的是：**这个文件本身不实现授权边界**。它只提供全局注册表（`REGISTRY` / `get` / `names` / `schema_hash`），没有任何\"按任务过滤可见工具\"的 API，也没有把某个任务允许的工具集合传进来的参数。授权边界是在调用方（运行任务时构造工具列表、以及执行工具调用前的检查）形成的，本文件只提供被查询的元数据来源。\n\n从本文件能确定的、支撑该边界的两点：\n\n- `get(name)` 是唯一的按名解析入口，未命中时抛 `UnknownTool`（`KeyError` 子类，`__str__` 去掉了 KeyError 默认的引号包裹），消息为 `unknown tool: {name}`。docstring 明确：这是**模型侧错误，要变成 error 事件而不是 500**。\n- `risk` 字段是\"能不能不打招呼就执行\"的判据，M1 只放行 `low`，所以即便工具在注册表里，中高风险工具也不应被直接执行。\n\n因此，运行任务提供的 `tools` 列表应当被当作**白名单**：只有列表里出现的名字才允许被模型调用；注册表里存在但不在该列表中的工具，对这次任务而言等同于不可用。\n\n## 3. 模型请求未授权工具时应如何失败\n\n按本文件的约定，失败应当是**可预期的、模型侧的错误**，而不是服务端崩溃：\n\n1. 解析工具名时走 `get(name)`；名字不在注册表里会抛 `UnknownTool`。\n2. 名字在注册表里但不在本次任务的 `tools` 白名单里，属于同一类\"未授权\"情形，应同样按未知/不可用工具处理（本文件未提供专门异常类型，调用方需自行判定并复用 `UnknownTool` 语义）。\n3. 捕获后**转成 error 事件**回给模型/事件流，让模型看到\"工具不可用\"并自行调整，**不要冒泡成 500**。\n4. 不要静默降级为\"调用成功\"或返回伪造结果——`schema_hash` 的注释体现了同样的原则：宁可判定不可重放，也不拿旧结果假装一致。\n\n一句话总结：元数据存在不可变的 `Tool` 值对象里、由 `REGISTRY` 按名索引、重名注册即报错；授权边界由运行任务传入的 `tools` 白名单在调用方划定，本文件只提供 `get`/`names`/`schema_hash` 与 `risk` 元数据；未授权调用应通过 `UnknownTool` 变成 error 事件，而非 500。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-018",
+      "task_id": "4fac7ec9-ea77-43f8-8134-581a35da4e1c",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.76,
+      "tokens_in": 1628,
+      "tokens_out": 930,
+      "tokens": 2558,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1987,
+        1621
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 1. 结构化日志如何携带任务与阶段上下文\n\n`obs.py` 本身**不定义**任务/阶段字段，它只提供一个通用的 `log(event, level=\"info\", **fields)` 入口：\n\n```python\nrecord = {\"event\": event, \"level\": level, **fields}\nline = json.dumps(record, ensure_ascii=False, default=str)\n```\n\n也就是说，上下文是靠**调用方把 `task_id` / `stage` 之类的键值对作为 `**fields` 传进来**，被平铺进同一个 JSON 对象里。这样每条日志都是一行自包含的 JSON（写到 stderr），任何一行单独拿出来都能回答\"哪个任务、哪个阶段、发生了什么事件\"：\n\n- `event` 是事件名（固定键），`level` 是级别（固定键），其余字段自由扩展；\n- 因为是 `**fields` 平铺而非嵌套，检索/过滤时直接按顶层键匹配即可（如 `jq 'select(.task_id==\"t1\" and .stage==\"extract\")'`）；\n- `default=str` 保证异常对象、路径对象等非 JSON 类型不会让日志本身抛错；序列化失败时退化成一条只含 `event`/`level`/`error` 的最小记录——**日志永远不因为字段问题而中断主流程**；\n- 单行 JSON 便于按行采集（stderr → 日志管道），不需要多行拼接。\n\n## 2. 敏感内容为何要脱敏\n\n核心动机写在模块 docstring 里：**\"手滑把 key 打进日志\"是真实风险**，而日志会被落盘、被采集、被转发、被更多人看到，一旦密钥进了日志就等于泄露。\n\n实现上的关键设计是**在序列化之后脱敏**：\n\n```python\nline = json.dumps(record, ...)\n_logger.log(..., redact(line))\n```\n\n理由：嵌套 payload 里任何一层都可能夹着 key，逐字段判断一定会漏；先把整条记录变成字符串，再用正则扫一遍，才是穷举。三条规则分别覆盖：\n\n| 规则 | 覆盖形态 | 处理方式 |\n|---|---|---|\n| `_SK_TOKEN` | `sk-` 开头的 token（DeepSeek/OpenAI 风格） | 替换为 `sk-***` |\n| `_AUTH_HEADER` | `authorization: Bearer xxx` 等头 | 连 scheme 一起抹掉，否则 scheme 后的凭据会漏 |\n| `_CRED_FIELD` | `api_key` / `access_token` / `secret` / `password` 等字段 | **值抹掉、键保留**，方便排查\"哪个字段漏了\" |\n\n原则是\"宁可多抹，不可漏抹\"。但作者也明确写了局限：正则是**启发式**的，能挡住手滑，挡不住刻意伪装（base64、拆分拼接）。真正的保险是**密钥只从环境变量读、从不写进事件**——脱敏是兜底，不是安全边界。\n\n## 3. 日志适合补充还是替代 PostgreSQL 事件日志\n\n**补充，不能替代。** 模块 docstring 第一句就划了边界：\n\n> 不负责：业务事件（那是 events 表，属于数据而不是日志）。\n\n两者的分工：\n\n- **events 表（PostgreSQL）**：业务事件是**数据**——需要事务一致性、需要被查询/关联/重放、需要长期留存和审计，是系统状态的权威记录。\n- **结构化日志（stderr JSON）**：运行期观测——排查问题、看时序、看异常堆栈，是**尽力而为**的旁路输出。它没有事务保证，可能被采样/轮转/丢弃，格式也可能随代码演进变化。\n\n所以正确用法是：业务事实写 events 表，日志里带上 `task_id`/`stage` 等上下文做**关联键**，让日志能对上事件；日志负责\"当时发生了什么、为什么\"，事件表负责\"系统认定了什么\"。用日志替代事件表会丢掉事务性和可查询性；反过来只靠事件表则缺少运行期细节。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "basic"
+    },
+    {
+      "spec_id": "repo-019",
+      "task_id": "aa53e7e3-e1f4-4476-966e-58802e4aafc6",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 6.109,
+      "tokens_in": 1009,
+      "tokens_out": 763,
+      "tokens": 1772,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1342,
+        1271
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 迁移内容\n\n`harness/migrations/0002_tasks_spec.sql` 只做了一件事：\n\n```sql\nalter table tasks add column spec jsonb not null default '{}'::jsonb;\n```\n\n### 字段类型\n\n| 属性 | 值 |\n|---|---|\n| 列名 | `spec` |\n| 类型 | `jsonb`（PostgreSQL 二进制 JSON，可索引、可做键查询，写入时会规范化） |\n| 约束 | `not null` |\n| 默认值 | `'{}'::jsonb`（空对象，保证老数据行迁移后仍合法） |\n\n### 用途\n\n注释里写得很明确：**存\"任务输入的完整快照\"，只在创建任务时写一次**。\n\n0001 版本的 `tasks` 表只存了 `goal` 和预算，缺了这些输入：\n\n- 工具白名单\n- 步数上限\n- 模型名\n\n这些都属于\"当初的输入\"，而不是\"目标\"。把它们整体序列化成一行 `jsonb` 快照，等于给任务留了一份不可变的执行契约。\n\n## 为什么恢复时要优先用已存 spec，而不是当前磁盘上的 YAML\n\n**1. 幂等键依赖输入，输入变了 replay 就分叉**\n\n注释点出了核心机制：`llm_request` 的 `idem_key` 是由请求内容算出来的。工具列表不一样，同一个 `llm_request` 算出的 `idem_key` 就会不同，于是 replay 必然分叉——本来应该命中的缓存/已执行记录全部 miss，重放路径和原路径不再等价。\n\n**2. 磁盘 YAML 是\"当前状态\"，不是\"当初状态\"**\n\nYAML 是活文件，随时可能被改：有人调了工具白名单、改了步数上限、换了模型名。进程被杀后如果按磁盘上的 YAML 重建，恢复出来的就是**另一个任务**，而不是被杀掉的那个任务。`spec` 是创建时写死的快照，天然免疫这种漂移。\n\n**3. 恢复的语义是\"重建等价执行\"，不是\"按最新配置重跑\"**\n\n注释第一句就是\"恢复需要'当初的输入'，而不只是目标\"。恢复的目标是让中断的执行从断点继续，前提是执行环境与中断前逐字节一致。用当前 YAML 只能得到\"看起来差不多\"的执行，无法保证等价。\n\n**4. 快照只在创建时写一次，是单一事实来源**\n\n\"只在创建时写一次\"意味着 `spec` 之后不再被更新，因此它和任务生命周期绑定，是恢复时唯一可信的输入来源。磁盘 YAML 则可能被并发修改、被部署覆盖、甚至被删除。\n\n**5. 兜底与兼容**\n\n`default '{}'::jsonb` 让 0001 时期的老任务行不至于因 `not null` 失败；对这类没有快照的历史任务，才需要退回到读 YAML 之类的兜底路径——但那是降级方案，不是首选。\n\n**结论**：`spec` 是任务创建时刻的输入快照，恢复时以它为准才能保证 `idem_key` 一致、replay 不分叉；磁盘 YAML 只反映当前配置，用它恢复会静默地把\"恢复\"变成\"重跑一个不同的任务\"。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-020",
+      "task_id": "65f56324-d378-40a9-8731-9c7722dd72ea",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 8.286,
+      "tokens_in": 3327,
+      "tokens_out": 1547,
+      "tokens": 4874,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1658,
+        1418
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 一、如何发起模型请求\n\n`DeepSeekProvider.complete()` 先组装 OpenAI 兼容的 `chat/completions` 请求体：\n\n- `model`：优先用 `request.model`，否则用构造时的 `self._model`（默认 `deepseek-chat`）。\n- `messages`：直接透传 `request.messages`。\n- `temperature`：取 `request.params.get(\"temperature\", 0.0)`。\n- `stream: True` 加 `stream_options: {\"include_usage\": True}`。模块注释说明这是刻意选择：非流式拿不到 TTFT（首 token 延迟），而 usage 只有开了 `include_usage` 才会出现在流式响应里，M4 的延迟与成本指标只能在这里量。\n- 若构造时传了 `tools` 白名单，则通过 `_tool_schema()` 从 `harness.tools.registry` 取每个工具的 `name/description/params_schema` 转成 function schema，并设 `tool_choice: \"auto\"`。只传白名单里的名字，避免把全部工具暴露给模型。\n\n实际发送在 `_once()` 里：用 `httpx.AsyncClient(timeout=self._timeout_s)`（默认 120s，或复用注入的 client）向 `{base_url}/chat/completions` 发 `POST`，带 `Authorization: Bearer <key>`、`Content-Type: application/json`、`Accept: text/event-stream`，用 `client.stream(...)` 走 SSE。若 client 是自己创建的，`finally` 里 `aclose()`。\n\n重试策略很窄：`complete()` 最多循环 `retries + 1` 次（默认 `retries=1`，即最多两次），只有内部 `_Retryable` 信号才重试，退避 `0.5 * (attempt + 1)` 秒；重试耗尽后抛 `DeepSeekError(f\"DeepSeek 连续失败：{last_error}\")`。`_Retryable` 是私有信号，不暴露给调用方。\n\n## 二、如何解析流式响应与工具调用\n\n逐行读 SSE，只处理 `data:` 开头的行，`[DONE]` 结束：\n\n- 每行 `json.loads`；解析失败直接抛 `DeepSeekError(\"流式响应不是合法 JSON：...\")`。非 dict 的事件被跳过。\n- `usage` 字段出现时记录（取 `prompt_tokens`、`completion_tokens`、`prompt_cache_hit_tokens`）。\n- 对每个 `choice.delta`：`content` 片段追加到 `chunks`；`tool_calls` 按 `index` 归并到 `calls` 字典，累积 `id`、`function.name`，并把 `function.arguments` 字符串**拼接**起来（流式下参数是分片到达的）。\n- 首次收到 content 或 tool_call 片段时记录 `ttft_ms = (perf_counter() - started) * 1000`。\n- 记录 `finish_reason`。\n\n流结束后：\n\n- 若 `calls` 非空，取 `min(calls)` 那个（第一个）调用，`name` 缺省为空串，`arguments` 缺省为 `\"{}\"`，然后 `json.loads` 解析参数：\n  - JSON 非法 → 抛 `DeepSeekError(\"工具参数不是合法 JSON（tool=...，原因：...）\")`；\n  - 解析结果不是 dict → 抛 `DeepSeekError(\"工具参数必须是 JSON 对象（tool=...）\")`；\n  - 否则返回 `LlmResponse(stop_reason=\"tool_call\", text=..., tool_name=..., tool_args=args, tokens_in/out, ttft_ms, cache_hit_tokens)`。\n- 无工具调用时：若 `finish_reason == \"length\"`，抛 `DeepSeekError(\"模型输出被 max_tokens 截断...\")`；否则返回 `stop_reason=\"final\"` 的 `LlmResponse`。\n\n## 三、网络/响应格式错误如何向运行时报告\n\n所有失败都统一成 `DeepSeekError`（继承 `ProviderError`），由运行时落成 error 事件：\n\n- **HTTP ≥ 400**：读响应体前 300 字符，构造 `DeepSeekError(f\"DeepSeek HTTP {status}: {body}\")`。状态码在 `{429, 500, 502, 503, 504}` 里则包成 `_Retryable` 交给 `complete()` 重试一次；其他 4xx 直接抛出不重试。\n- **网络层异常**：`httpx.HTTPError` 被捕获，转成 `_Retryable(DeepSeekError(f\"DeepSeek 网络错误：{type(exc).__name__}\"))`——只报异常类型名，不带 URL/响应体，避免泄露 key 或用户数据。\n- **SSE 行不是合法 JSON**：立即抛 `DeepSeekError`，不重试。\n- **工具参数不是合法 JSON / 不是对象**：抛 `DeepSeekError`，不重试。\n- **输出被截断**（`finish_reason=length`）：抛 `DeepSeekError`。\n- **缺少 API key**：构造时就抛 `DeepSeekError`。\n\n`DeepSeekError` 的 docstring 明确要求消息里不含 key、不含完整响应体（可能含用户数据）。\n\n## 四、为什么不能悄悄把错误改成成功回答\n\n模块头部注释把「不吞错误」列为三个刻意选择之一，理由有三层：\n\n1. **故障注入与可观测性**：M4 的故障注入依赖这条路径——HTTP 4xx/5xx、工具参数非法 JSON 必须显式失败并落成 error 事件，否则「静默重试到看起来成功」会让故障注入测不出东西，延迟/成本指标也会失真。\n2. **副作用安全**：注释在畸形 JSON 处写得很直白——「不能塞个 `{}` 进工具让副作用拿着错的参数跑」。工具调用会触发真实副作用，参数解析失败时若伪造一个空对象或默认值继续执行，等于用错误参数执行了不可逆操作。\n3. **职责边界**：这个模块只负责「把一次补全变成 `LlmResponse`」，重试策略、预算、审批属于运行时。provider 层擅自把失败包装成成功回答，会绕过运行时的重试/预算/审批决策，让上层无法区分「模型真的回答了」和「调用失败了」。\n\n另外，截断（`finish_reason=length`）也被当作错误而非「部分成功」，因为半截输出当作最终回答同样是静默降级。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-021",
+      "task_id": "1c194147-1aec-4f1c-adcd-4d2eeb5a9fbd",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.09,
+      "tokens_in": 6753,
+      "tokens_out": 1735,
+      "tokens": 8488,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1326,
+        1381
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 一、DockerSandbox 的容器能力限制\n\n`DockerSandbox` 的默认参数就是“四条硬约束”（docstring 里写明是 M3 验收要求）：断网、只读、内存上限、最小权限。具体在 `_argv()` 里拼出来的 `docker run` 参数：\n\n| 维度 | 参数 | 效果 |\n|---|---|---|\n| 网络 | `--network none`（`network` 字段默认 `\"none\"`） | 容器无任何网络接口，不能外联、不能回连宿主服务 |\n| 文件系统 | `--read-only`（`read_only_workdir=True` 时） | 根文件系统只读，写 `/etc`、写 `/workspace` 都失败 |\n| 可写空间 | `--tmpfs /tmp:rw,size=16m` | 唯一可写处是 16MB 的内存 tmpfs，且随容器销毁 |\n| 内存 | `--memory 256m` + `--memory-swap 256m` | 同时限制 swap，否则匿名页可换到磁盘，`--memory` 形同虚设 |\n| 进程数 | `--pids-limit 64` | 防 fork 炸弹 |\n| 权限 | `--user 65534:65534`（nobody） | 非 root 运行 |\n| 能力 | `--cap-drop ALL` | 丢弃全部 Linux capabilities |\n| 提权 | `--security-opt no-new-privileges` | 禁止 setuid 等提权路径 |\n| 生命周期 | `--rm` + 每次 `uuid` 生成新容器名 | 一次执行一个容器，无状态、无复用，避免残留污染下一次 |\n| 输出 | `MAX_OUTPUT_CHARS = 64_000` 截断 | 防 `while True: print(...)` 吃干宿主内存 |\n| 环境 | 只注入 `PYTHONUNBUFFERED=1`、`PYTHONDONTWRITEBYTECODE=1` | 宿主 `DEEPSEEK_API_KEY` 之类不进容器 |\n\n另外两个工程细节：\n- **超时必须显式 `docker kill`**：Windows 上 `proc.kill()` 只杀 docker CLI 客户端，容器还在 daemon 里跑，所以 `_kill_and_drain` 先杀客户端再 `docker kill <name>`，顺序不能反（否则 `wait` 永不返回）。\n- **退出码语义**：超时归一化为 `exit_code=124`；`137` 补一行 OOM 诊断（docker 不替 OOM 写 stderr）；`125` 且 stderr 命中 `_MISSING_IMAGE_MARKERS` 时抛 `SandboxUnavailable`，而不是把“镜像没 build”当成用户代码失败。\n\n## 二、workspace 挂载模式\n\n```python\nmount_mode = \"ro\" if self.read_only_workdir else \"rw\"\n\"-v\", f\"{_docker_host_path(self.workspace)}:/workspace:{mount_mode}\",\n\"-w\", \"/workspace\",\n```\n\n- 宿主 workspace 目录**绑定挂载**到容器内 `/workspace`，并设为工作目录。\n- 默认 `read_only_workdir=True` → 挂载为 **`ro`**，与 `--read-only` 叠加：容器既不能改根文件系统，也不能改挂载进来的宿主目录。任务只能读输入、把结果写到 stdout 或 `/tmp`。\n- 只有显式把 `read_only_workdir` 置为 `False` 才变成 `rw`，此时 `--read-only` 也不再追加（根文件系统可写），这是需要主动选择的放宽。\n- `_docker_host_path` 用 `resolve().as_posix()`：Docker Desktop 接受正斜杠的 Windows 绝对路径，且避免和卷分隔符 `:` 打架。\n\n## 三、为什么沙箱任务不应默认具有宿主机写权限\n\n1. **沙箱执行的是不可信代码**（模型生成的命令/脚本）。默认 `rw` 意味着任意一段代码都能改写宿主 workspace 里的文件——包括其他任务的产物、配置、甚至后续要执行的脚本，形成跨任务污染和持久化后门。\n2. **写权限是逃逸的放大器**：能写宿主目录就能写 `.git/hooks`、写 `~/.bashrc`、写被其他进程 import 的模块，把一次性的代码执行变成持久的代码执行。只读挂载把“执行”限制在“读 + 输出”这一侧。\n3. **可复现性与无状态假设**：`DockerSandbox` 的设计前提是“一个容器一次执行、无复用”，靠只读挂载保证上一次执行不会留下痕迹影响下一次；一旦可写，这个前提就破了。\n4. **最小权限原则**：容器已经 `--cap-drop ALL`、`no-new-privileges`、nobody 用户，如果同时给宿主目录写权限，前面这些收紧基本被抵消——攻击面从“容器内”直接延伸到“宿主文件系统”。\n5. **需要写时应当显式声明**：`read_only_workdir=False` 是一个显式开关，让“放宽”成为可审计的决定，而不是默认行为。\n\n## 四、Docker 不可用时框架怎么选后端\n\n**唯一允许自动降级的地方是 `select_sandbox(workspace)`**：\n\n1. `_probe_docker()` 探活：先 `_docker_executable()` 找 CLI（PATH，Windows 上再兜底 `%PROGRAMFILES%\\Docker\\Docker\\resources\\bin\\docker.exe`，避免 Git Bash 的 PATH 缺项导致静默降级），再跑 `docker info`（5s 超时）。\n2. 成功 → `obs.log(\"sandbox.selected\", backend=\"docker\", ...)`，返回 `DockerSandbox(workspace=ws)`。\n3. 失败（未找到可执行文件 / `docker info` 非零退出 / 启动异常或超时）→ 以 **`level=\"warning\"`** 记 `sandbox.selected`，带 `backend=\"local\"` 和 `reason`，返回 `LocalSandbox(workspace=ws)`。\n\n关键约束是**降级只能由 `select_sandbox` 决定并留痕**：`DockerSandbox.run` 自己遇到 Docker 消失（找不到 exe、CLI 启动失败、镜像缺失）时只抛 `SandboxUnavailable`，绝不偷偷换成 `LocalSandbox`——这样调用方可以显式决定“失败”还是“降级”，而不是在 `SandboxError` 里猜。\n\n`LocalSandbox` 的降级形态（明确**不是安全边界**）：\n- 只允许 Python 解释器（`_PYTHON_NAMES` 白名单），解释器开关走白名单 `_SAFE_PYTHON_FLAGS`（`-B -E -I -S -u -q`），`-m`/`-c` 之类默认拒绝；\n- 参数做路径校验：拒绝绝对路径、盘符、`~`、`..` 穿越、解析后落到 workspace 之外的路径；\n- `cwd=workspace`，环境变量只透传 `_SAFE_ENV_KEYS`（PATH/TEMP/HOME 等），不夹带宿主密钥；\n- 超时 kill 子进程，输出同样 64k 截断。\n\n但它挡不住代码内部的越界访问（`python -c \"open('/etc/passwd')\"`），所以 docstring 强调：降级时打 warning，**绝不把“降级”伪装成“隔离”**。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    },
+    {
+      "spec_id": "repo-022",
+      "task_id": "fd0b1c09-48cb-40fe-8957-3e0d86450a45",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 7.176,
+      "tokens_in": 9591,
+      "tokens_out": 1105,
+      "tokens": 10696,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1448,
+        1356
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/cli.py`。下面按你问的三点说明。\n\n## 1. 原始评测 JSON 里保存了哪些来源信息\n\n`eval` 命令在 `--json` 输出时，payload 由两部分拼成：\n\n```python\npayload = {\n    \"generated_at\": datetime.now(UTC).isoformat(timespec=\"seconds\"),\n    \"provider\": name,\n    \"model\": settings.model,\n    \"task_set\": str(task_set),\n    \"provenance\": _eval_provenance(task_set),\n    **report.to_dict(),\n}\n```\n\n其中 `_eval_provenance(task_set)` 返回的字段是：\n\n| 字段 | 含义 |\n|---|---|\n| `git_commit` | `git rev-parse HEAD`，取不到时为 `None` |\n| `git_dirty` | `git status --porcelain --untracked-files=all` 是否非空 |\n| `task_count` | 任务集目录下 `*.yaml` 的个数 |\n| `task_set_sha256` | 任务集 YAML 文件的摘要 |\n| `evaluator_sha256` | 评测实现文件的摘要 |\n| `python` | `sys.version.split()[0]` |\n| `platform` | `platform.platform()` |\n\n加上外层的 `generated_at`、`provider`、`model`、`task_set`（路径字符串），以及 `report.to_dict()` 里的原始数字（成功率、token、TTFT、P95、逐条 run 记录、类别通过率等）。\n\n这些信息帮助复算的方式：\n\n- **`git_commit`** 定位到具体提交，能 checkout 出同一份代码重跑。\n- **`task_set_sha256` + `task_count`** 确认任务集内容一致（不只是路径一致），避免\"同一个目录名、内容已被改过\"。\n- **`evaluator_sha256`** 确认评测逻辑本身没变——成功率是评测代码算出来的，代码变了数字就不可比。\n- **`provider` / `model`** 决定被测对象，换模型或换 provider 结果不可比。\n- **`python` / `platform`** 解释环境差异（依赖版本、平台行为），复算时对齐环境。\n- **`generated_at`** 提供时间锚点，配合 commit 判断先后。\n\n## 2. 为什么任务集和评测实现都需要哈希\n\n两者是\"数字从哪来\"的两个独立变量，缺一不可：\n\n- **任务集哈希**：成功率的分母和题目内容由任务集决定。只记路径 `task_set` 不够——路径相同不代表内容相同（改了一道题的 rubric、增删了 yaml、改了期望答案，路径都不变）。哈希把\"跑了哪些题、题面是什么\"钉死。\n- **评测实现哈希**：`evaluator_sha256` 覆盖 `cli.py`、`eval.py`、`runtime.py`、`llm/provider.py`、`llm/deepseek.py`。判分规则、成功判定、统计口径（比如失败是否计入分母、P95 怎么算）都在这些文件里。同一批任务、同一个模型，评测代码改一行就可能得到不同数字。\n\n只哈希其中一个，就会出现\"任务集没变但判分逻辑变了\"或\"代码没变但题目被改了\"却无法察觉的情况，历史数字之间就失去可比性。两个哈希一起，才能说\"这份 JSON 是在确定的题目 + 确定的判分逻辑下产生的\"。\n\n## 3. dirty 工作树对结论的影响\n\n`git_dirty` 来自 `git status --porcelain --untracked-files=all`，只要工作区有未提交修改或未跟踪文件就为 `true`。\n\n影响在于：\n\n- **`git_commit` 不再能代表实际运行的代码**。dirty 时，`HEAD` 指向的提交和磁盘上真正执行的代码不一致，别人按 `git_commit` checkout 出来复算，很可能得到不同结果。\n- **`evaluator_sha256` 虽然记录了实际文件内容**，但它只覆盖那 5 个文件；工作区里其他被改动的文件（配置、依赖、其他模块）不在哈希范围内，仍然可能影响结果。\n- 因此 dirty 工作区产出的数字**不能当作提交版结论**。函数 docstring 写得很直接：\"给原始评测 JSON 加上代码与任务集指纹，避免脏工作区结果被误认成提交版。\"\n\n实践上的含义：看到 `git_dirty: true` 的 JSON，应当把它视为\"本地实验数据\"，不能用于对外声称某个 commit 的评测结果；要得到可引用的结论，需要先提交（或 stash）使工作区干净，再重跑一次 eval，让 `git_dirty` 为 `false` 且 `git_commit` 与 `evaluator_sha256` 对应同一份代码。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "intermediate"
+    },
+    {
+      "spec_id": "repo-023",
+      "task_id": "4880dccb-120a-48c5-90eb-4604b2b67975",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 6.683,
+      "tokens_in": 1789,
+      "tokens_out": 937,
+      "tokens": 2726,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1348,
+        1455
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "已读取 `harness/config.py`（3082 字节）。要点如下：\n\n## 1. API key 的读取来源\n\n- 唯一来源是环境变量 `DEEPSEEK_API_KEY`，在 `load_settings()` 里通过 `os.getenv(\"DEEPSEEK_API_KEY\") or None` 读入 `Settings.deepseek_api_key`（类型 `str | None`）。\n- 空字符串会被 `or None` 归一成 `None`，即\"未配置\"。\n- 该字段在 `load_settings()` 阶段**不做校验**，允许为 `None`；只有真正要调真实模型时才由 `Settings.require_api_key()` 检查，缺失则抛 `ConfigError`。注释明确说明：mock 路径不该因为缺 key 而失败。\n- 报错文案里给出的获取方式示例是 `setx DEEPSEEK_API_KEY \"sk-...\"`（Windows 终端，需重开终端生效），或改用 `--provider mock`。\n\n## 2. 环境变量与 dotenv 的覆盖优先级\n\n- `load_settings(env_file=None)` 先调用 `load_dotenv(env_file if env_file is not None else Path(\".env\"), override=False)`。\n- `override=False` 是关键：**已存在的真实进程环境变量优先，dotenv 文件只填补尚未设置的变量**，不会覆盖已有值。docstring 也直接写明\"真实环境变量优先于 dotenv 文件\"。\n- 默认 dotenv 路径是当前工作目录下的 `.env`（相对路径 `Path(\".env\")`），也可由调用方传入 `env_file` 指定。\n- 其余配置项同样遵循\"环境变量 → 默认值\"的回落顺序，例如 `HARNESS_PROVIDER` 默认 `mock`、`HARNESS_MODEL` 默认 `deepseek-chat`、`DEEPSEEK_BASE_URL` 默认 `https://api.deepseek.com`、`DATABASE_URL` 默认 `[DSN]`、`HARNESS_MAX_STEPS` 默认 20、`HARNESS_LOG_LEVEL` 默认 `INFO`。\n\n## 3. 为什么校验错误不应把密钥值放进报错\n\n代码里现有的校验错误（`HARNESS_PROVIDER` 非法、`HARNESS_BUDGET_TOKENS`/`HARNESS_MAX_STEPS` 非整数）都会把实际值以 `{raw!r}` 形式拼进消息，但**密钥类字段必须例外**，原因：\n\n- **泄露面扩散**：`ConfigError` 会在启动时抛出，消息通常会进终端输出、CI 日志、容器日志、崩溃上报或 issue 截图；一旦把 `sk-...` 明文写进去，密钥就从\"仅存在于环境变量\"扩散到所有能读日志的人手里。\n- **日志与异常链持久化**：异常对象可能被上层 `logging.exception` 记录、被 traceback 打印，甚至被序列化上报，密钥会随之长期留存，事后难以彻底清除。\n- **不可撤销性**：密钥一旦泄露只能轮换，代价远高于\"报错信息少一点上下文\"。\n- **现有实现已经体现了这个原则**：`require_api_key()` 的报错只说\"需要 `DEEPSEEK_API_KEY`\"并给出设置方法，**完全不回显 key 的值**；而且 key 本身在 `load_settings()` 阶段根本不参与校验，从源头避免了\"校验失败 → 打印原值\"的路径。\n- 实践上应只报告**变量名 + 是否为空/长度/前缀形态**这类非敏感元信息（例如\"`DEEPSEEK_API_KEY` 未设置\"或\"格式不合法\"），而不是原值。\n\n补充一点：`_int_or_none` 对 `<= 0` 的整数静默回落为 `None`（再由 `_int` 取默认值），这属于宽松处理而非报错，与密钥处理无关，但说明该校验层对\"值本身\"的暴露是有选择性的。",
+      "quality_pass": false,
+      "quality_missing": [
+        "不打印 / 不泄露 / secret"
+      ],
+      "category": "repository_analysis",
+      "difficulty": "basic"
+    },
+    {
+      "spec_id": "repo-024",
+      "task_id": "9c8896b9-c161-46cb-80b0-b9d3d21a1077",
+      "repeat": 0,
+      "success": true,
+      "status": "succeeded",
+      "duration_s": 9.283,
+      "tokens_in": 7011,
+      "tokens_out": 1638,
+      "tokens": 8649,
+      "steps": 2,
+      "tool_calls": 1,
+      "called_tools": [
+        "read_file"
+      ],
+      "events": 15,
+      "ttft_ms": [
+        1457,
+        1234
+      ],
+      "cache_hit_tokens": 384,
+      "error": null,
+      "answer": "## 三类数据的分工\n\n**事件（`events` 表 / `EventRow`）——唯一的事实来源**\n\n- 每条事件是 `(task_id, seq, kind, payload, idem_key, created_at)`，`seq` 在任务内单调递增，`list_events(task_id, since_seq)` 按 `seq` 顺序读，`last_seq()` 给出当前水位。\n- 事件记录的是“发生过什么决定”：状态迁移、LLM 请求/响应、工具调用、审批请求等。它是**追加写、不可变**的，因此可以完整重放（replay）。\n- `idem_key` 挂在事件上，保证重放时同一逻辑步骤得到同一个键，从而让 `llm_request` 等派生结果稳定、replay 不分叉。\n- 事件还承担“跨表对齐锚点”的作用：`approvals.seq` 必须指向触发它的 `approval_request` 事件的 `seq`（见 `request_approval` 的注释），否则恢复时无法判断这条审批对应哪一次请求。\n\n**快照（`snapshots` 表 / `save_snapshot`、`latest_snapshot`）——加速用的缓存**\n\n- 存的是某个 `seq` 处的 `state` 字典，`on conflict (task_id, seq) do nothing`，即同一 `seq` 只写一次、不覆盖。\n- 它的作用是**省时间**：恢复时不必从 `seq=0` 重放全部事件，可以从 `latest_snapshot` 的 `seq` 起只补放 `seq > snapshot.seq` 的事件。\n- 它是纯派生数据，可以随时丢弃重建。\n\n**当前任务状态（`tasks.status` / `TaskRow`）——投影，供查询与调度**\n\n- `tasks` 行保存 `status`、`budget_tokens`、`spec`、`updated_at`。`spec` 是任务输入的完整快照（工具白名单、步数上限、模型名等），恢复时必须靠它重建等价的 `llm_request`，否则 `idem_key` 会变、replay 必然分叉。\n- `status` 是给外部看的“当前在哪”：`pending_approval`、`list_pending_approvals` 都 join `tasks` 过滤 `status = waiting_approval`，避免列出已被别的路径收尾、永远不会被消费的 pending 审批。\n- 它由 `append_event(..., task_status=...)` 在**同一事务**里更新，所以是事件的投影，不是独立真相。\n\n## 为什么快照不能取代事件\n\n1. **快照是派生的、可丢的**：`save_snapshot` 用 `do nothing`，写失败或没写都不影响正确性；如果把它当恢复依据，就等于把正确性押在一个“尽力而为”的缓存上。\n2. **快照不携带因果与幂等信息**：`state` 只是一个字典，没有 `seq` 序列、没有 `idem_key`、没有事件 `kind`。恢复需要知道“哪些步骤已经做过、用什么键做的”，这些只在事件里。\n3. **快照无法表达“不确定”**：`EffectRow` 的语义是 `intent_at`（打算做）与 `applied_at`（做完了）之间的窗口——两者之间被杀掉就是“不确定到底做没做”，这种情况绝不能重跑，只能交给 VERIFY 决策。`pending_effects()` 正是靠这个窗口找出来的。快照里没有这种中间态，用它恢复会把不确定当成确定。\n4. **快照与事件可能不一致**：快照在 `seq` 处写入，但事件是权威序列；只有“快照 seq + 其后事件”才能重建一致状态。单独用快照会丢掉 `seq` 之后发生的一切。\n5. **审批语义依赖事件锚点**：`ApprovalRow.args` 存的是“人类当时看到的参数”，`seq` 指向 `approval_request` 事件。快照里没有这个锚点，无法保证“批准的是这一份具体参数”。\n\n所以正确用法是：**事件是恢复依据，快照只是从某个 `seq` 起跳的优化**；恢复流程 = 取 `latest_snapshot` 的 `(seq, state)` → `list_events(task_id, since_seq=seq)` 补放 → 用 `pending_effects` 找出需要 VERIFY 拍板的副作用 → 用 `tasks.spec` 重建等价请求。\n\n## 如何避免事件追加时的序号竞争\n\n`append_event` 的做法是**事务级咨询锁 + 事务内取号**：\n\n```python\nasync with self._pool.connection() as conn, conn.transaction():\n    await conn.execute(\"select pg_advisory_xact_lock(hashtext(%s)::bigint)\", (task_id,))\n    cursor = await conn.execute(\n        \"select coalesce(max(seq), 0) + 1 as next_seq from events where task_id = %s\",\n        (task_id,),\n    )\n    ...\n    insert into events (task_id, seq, kind, payload, idem_key) values (...)\n```\n\n要点：\n\n- **锁的粒度是 task_id**：`pg_advisory_xact_lock(hashtext(task_id)::bigint)` 让同一任务的追加串行化，不同任务互不阻塞。用 `hashtext` 把字符串压成 bigint 作为锁键。\n- **锁是事务级的（`_xact_`）**：事务提交或回滚时自动释放，不会因为异常路径漏解锁；不需要显式 unlock。\n- **取号与插入在同一事务内**：`max(seq)+1` 的读和 `insert` 之间没有其他同任务事务能插进来，因此不会出现两个事务算出同一个 `seq`。\n- **不要用 `max(seq)+1` 裸算**：没有锁时两个并发事务会读到同一个 `max`，然后一个 `insert` 撞唯一约束失败（或更糟，若约束缺失则产生重复 seq）。\n- **不要用 `select ... for update` 锁 events 行**：聚合查询没有可锁的行，且新任务还没有行可锁；咨询锁不依赖行存在。\n- **不要用序列（sequence）**：全局序列在任务内不连续，`list_events(since_seq)` 的“按 seq 补放”语义会被破坏；`seq` 必须是任务内连续递增的水位。\n- **顺带的一致性**：`tasks.status` 更新和 `approvals` 插入也在同一事务里，避免崩溃留下“有 `approval_request` 事件却没有可供 approve 操作的审批行”这类半状态。\n- **审批行的 seq 由调用方传入**（`request_approval` 的 `seq` 参数），不在 store 里另生成，保证审批行与事件指向同一个点；`approval_id` 允许预先生成，以便先把 id 写进事件 payload 再落库时保持一致。\n- **并发仲裁的另一处**：`decide_approval` 用 `where id = %s and status = 'pending'` 让数据库做仲裁，两个终端同时 approve 只有一个能更新到行，另一个收到 `ApprovalNotPending`，不会悄悄覆盖第一次判断。",
+      "quality_pass": true,
+      "quality_missing": [],
+      "category": "repository_analysis",
+      "difficulty": "advanced"
+    }
+  ],
+  "categories": {
+    "repository_analysis": {
+      "runs": 24,
+      "passed": 21,
+      "pass_rate": 0.875
+    }
+  }
+}

@@ -103,11 +103,7 @@ def _safe_relative(raw: str) -> Path:
 
 
 def _write_file(args: Mapping[str, Any]) -> dict[str, Any]:
-    rel = _safe_relative(_require_str(args, "path"))
-    content = _require_str(args, "content")
-    data = content.encode("utf-8")
-    if len(data) > MAX_WRITE_BYTES:
-        raise ValueError(f"内容 {len(data)} 字节超过上限 {MAX_WRITE_BYTES}")
+    rel, data = _write_parameters(args)
     root = _workspace_root()
     target = (root / rel).resolve()
     # 二次校验：即便路径拼接出了意外，也不允许 resolve 后跑到 root 之外。
@@ -116,6 +112,22 @@ def _write_file(args: Mapping[str, Any]) -> dict[str, Any]:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
     return {"path": rel.as_posix(), "bytes": len(data)}
+
+
+def _write_parameters(args: Mapping[str, Any]) -> tuple[Path, bytes]:
+    rel = _safe_relative(_require_str(args, "path"))
+    data = _require_str(args, "content").encode("utf-8")
+    if len(data) > MAX_WRITE_BYTES:
+        raise ValueError(f"内容 {len(data)} 字节超过上限 {MAX_WRITE_BYTES}")
+    return rel, data
+
+
+def _validate_write(args: Mapping[str, Any]) -> None:
+    _write_parameters(args)
+
+
+def _workspace_scope() -> str:
+    return os.path.normcase(str(_workspace_root()))
 
 
 _BUILTINS: tuple[Tool, ...] = (
@@ -130,6 +142,8 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="low",
         handler=_read_file,
+        side_effect="read",
+        resource_scope=_workspace_scope,
     ),
     Tool(
         name="echo",
@@ -141,6 +155,7 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="low",
         handler=_echo,
+        side_effect="read",
     ),
     Tool(
         name="add",
@@ -152,6 +167,7 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="low",
         handler=_add,
+        side_effect="read",
     ),
     Tool(
         name="sleep",
@@ -163,6 +179,7 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="low",
         handler=_sleep,
+        side_effect="read",
     ),
     Tool(
         name="write_file",
@@ -177,6 +194,8 @@ _BUILTINS: tuple[Tool, ...] = (
         },
         risk="medium",
         handler=_write_file,
+        resource_scope=_workspace_scope,
+        validate=_validate_write,
     ),
 )
 

@@ -125,6 +125,7 @@ def register_slow_tool() -> None:
             },
             risk="low",
             handler=slow_tool(),
+            side_effect="read",
         )
     )
 

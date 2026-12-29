@@ -19,7 +19,8 @@ from typing import Any
 
 from . import artifacts
 from .artifacts import ReplayDivergence
-from .fsm import EventKind, StepEvent, StepState, apply
+from .execution.identity import CallIdentity, protocol_version
+from .fsm import EventKind, Phase, StepEvent, StepState, apply
 from .store import EventRow, Store
 
 
@@ -36,6 +37,7 @@ class ReplayReport:
     cache_hits: int
     snapshot_seq: int | None
     snapshot_checked: bool
+    protocol_version: int = 1
 
     @property
     def last_seq(self) -> int:
@@ -61,6 +63,8 @@ async def replay(
     调用方拿到的是"假设进程此刻刚醒过来"的状态：state、history、最后一条 seq。
     之后继续往前跑，就是真正的新事件了。
     """
+    task = await store.get_task(task_id)
+    version = protocol_version(task.spec or {}) if task is not None else 1
     events = await store.list_events(task_id)
     if not events:
         raise ReplayDivergence(f"任务 {task_id} 没有任何事件，无从恢复")
@@ -70,7 +74,13 @@ async def replay(
     llm_requests = 0
     tool_calls = 0
     cache_hits = 0
-    last_tool: dict[str, Any] | None = None
+    last_tool: EventRow | None = None
+    last_response: EventRow | None = None
+    last_request: EventRow | None = None
+    approval_request: EventRow | None = None
+    approval_granted = False
+    result_recorded = False
+    operations: dict[str, str] = {}
 
     snapshot = await store.latest_snapshot(task_id)
     snapshot_seq = None if snapshot is None else snapshot[0]
@@ -84,8 +94,25 @@ async def replay(
                 f"事件 seq 不连续：期望 {expected_seq}，实际 {event.seq}"
                 f"（共 {len(events)} 条；seq 有洞说明日志被删过或写过非事务路径）"
             )
+        if (
+            version == 1
+            and "call_id" in event.payload
+            and event.kind
+            in (
+                EventKind.APPROVAL_REQUEST,
+                EventKind.APPROVAL_DECISION,
+                EventKind.TOOL_CALL,
+                EventKind.TOOL_RESULT,
+            )
+        ):
+            raise ReplayDivergence(f"第 {event.seq} 条事件的调用身份与任务协议版本不一致")
 
         match event.kind:
+            case EventKind.PHASE_ENTER if event.payload.get("phase") == Phase.PLAN.value:
+                last_response = last_request = approval_request = None
+                approval_granted = result_recorded = False
+                if version == 2:
+                    last_tool = None
             case EventKind.LLM_REQUEST:
                 payload = event.payload
                 cached = await _require_artifact(
@@ -95,26 +122,100 @@ async def replay(
                     str(payload.get("model")), dict(payload.get("params") or {}), cached["messages"]
                 )
                 _check_idem(event, recomputed, "llm_request")
+                if version == 2 and (
+                    not isinstance(cached, dict)
+                    or cached.get("model") != payload.get("model")
+                    or cached.get("params") != payload.get("params")
+                    or cached["messages"][1:] != history
+                ):
+                    raise ReplayDivergence(f"第 {event.seq} 条模型请求与历史对话不一致")
+                last_request = event
                 llm_requests += 1
                 cache_hits += 1
             case EventKind.LLM_RESPONSE:
                 # 响应体也校验，但不计入命中率：命中率衡量的是"决策能不能复用缓存"，
                 # 分母是 llm_request + tool_call，把响应/结果也算进去会得到 >1 的怪数。
-                await _require_artifact(store, event.payload.get("response_ref"), event, "响应体")
-            case EventKind.TOOL_CALL:
-                payload = event.payload
-                recomputed = artifacts.tool_idem_key(
-                    str(payload.get("tool")), dict(payload.get("args") or {})
+                response = await _require_artifact(
+                    store, event.payload.get("response_ref"), event, "响应体"
                 )
+                if version == 2 and (
+                    last_request is None
+                    or last_response is not None
+                    or last_request.idem_key != event.idem_key
+                    or artifacts.content_hash(response)
+                    != artifacts.content_hash(
+                        {key: val for key, val in event.payload.items() if key != "response_ref"}
+                    )
+                ):
+                    raise ReplayDivergence(f"第 {event.seq} 条模型响应与已保存的请求或响应体不一致")
+                last_response = event
+            case EventKind.APPROVAL_REQUEST if version == 2:
+                _v2_call(event, task_id, last_response)
+                approval_request = event
+            case EventKind.APPROVAL_DECISION if version == 2:
+                if (
+                    approval_request is None
+                    or event.payload.get("approval_id")
+                    != approval_request.payload.get("approval_id")
+                    or event.payload.get("tool") != approval_request.payload.get("tool")
+                    or event.payload.get("risk") != approval_request.payload.get("risk")
+                    or CallIdentity.from_payload(event.payload)
+                    != CallIdentity.from_payload(approval_request.payload)
+                    or type(event.payload.get("approved")) is not bool
+                ):
+                    raise ReplayDivergence(f"第 {event.seq} 条审批决定与原请求不一致")
+                approval_granted = event.payload["approved"]
+            case EventKind.TOOL_CALL:
+                if version == 2:
+                    identity = _v2_call(event, task_id, last_response)
+                    if last_tool is not None:
+                        raise ReplayDivergence(f"第 {event.seq} 条记录重复发起同一模型响应的调用")
+                    if approval_request is not None and (
+                        not approval_granted
+                        or identity != CallIdentity.from_payload(approval_request.payload)
+                    ):
+                        raise ReplayDivergence(f"第 {event.seq} 条调用与已批准的工具契约不一致")
+                    if (
+                        operations.setdefault(identity.effect_key, identity.fingerprint)
+                        != identity.fingerprint
+                    ):
+                        raise ReplayDivergence(f"第 {event.seq} 条调用重复使用有冲突的业务键")
+                    recomputed = identity.effect_key
+                else:
+                    recomputed = artifacts.tool_idem_key(
+                        str(event.payload.get("tool")), dict(event.payload.get("args") or {})
+                    )
                 _check_idem(event, recomputed, "tool_call")
-                last_tool = payload
+                last_tool = event
                 tool_calls += 1
                 cache_hits += 1
             case EventKind.TOOL_RESULT:
                 result = await _require_artifact(
                     store, event.payload.get("result_ref"), event, "工具结果"
                 )
-                _append_tool_history(history, last_tool, result)
+                if last_tool is None:
+                    raise ReplayDivergence("tool_result 前面没有对应的 tool_call：对话历史无法重建")
+                name = str(last_tool.payload["tool"])
+                args = dict(last_tool.payload.get("args") or {})
+                if version == 2:
+                    identity = CallIdentity.from_payload(last_tool.payload)
+                    if (
+                        result_recorded
+                        or CallIdentity.from_payload(event.payload) != identity
+                        or event.payload.get("tool") != name
+                        or not isinstance(result, dict)
+                        or "result" not in result
+                        or artifacts.content_hash(event.payload.get("result"))
+                        != artifacts.content_hash(result["result"])
+                    ):
+                        raise ReplayDivergence(f"第 {event.seq} 条工具结果与原调用不一致")
+                    _check_idem(event, identity.effect_key, "tool_result")
+                    result_recorded = True
+                    result = result["result"]
+                    call_id = identity.call_id
+                else:
+                    call_id = artifacts.tool_call_id(artifacts.tool_idem_key(name, args))
+                append_tool_history(history, name, args, result, call_id)
             case _:
                 pass
 
@@ -144,24 +245,35 @@ async def replay(
         cache_hits=cache_hits,
         snapshot_seq=snapshot_seq,
         snapshot_checked=snapshot_checked,
+        protocol_version=version,
     )
 
 
-def _append_tool_history(
-    history: list[dict[str, Any]], tool_call: dict[str, Any] | None, result: Any
+def _v2_call(event: EventRow, task_id: str, response: EventRow | None) -> CallIdentity:
+    payload = event.payload
+    name, args = payload.get("tool"), payload.get("args")
+    if (
+        response is None
+        or response.payload.get("stop_reason") != "tool_call"
+        or not isinstance(name, str)
+        or not isinstance(args, dict)
+        or response.payload.get("tool_name") != name
+        or artifacts.content_hash(response.payload.get("tool_args")) != artifacts.content_hash(args)
+    ):
+        raise ReplayDivergence(f"第 {event.seq} 条 {event.kind.value} 与当前模型响应不一致")
+    identity = CallIdentity.from_payload(payload)
+    identity.verify(task_id, response.seq, name, args)
+    return identity
+
+
+def append_tool_history(
+    history: list[dict[str, Any]], name: str, args: dict[str, Any], result: Any, call_id: str
 ) -> None:
     """重建 history 的规则必须与 runtime 写的时候**逐字一致**。
 
     差一个字符，下一次 llm_request 的 idem_key 就变了，缓存不再命中——
     这就是为什么"恢复后还能不能续上"本质上取决于这里而不是 provider。
     """
-    if tool_call is None:
-        raise ReplayDivergence("tool_result 前面没有对应的 tool_call：对话历史无法重建")
-    name = str(tool_call.get("tool"))
-    args = dict(tool_call.get("args") or {})
-    # tool_call id 必须与 runtime 用同一条规则派生：真实模型的协议要求
-    # assistant.tool_calls[].id 与后续 tool.tool_call_id 对应，缺一个就 422。
-    call_id = artifacts.tool_call_id(artifacts.tool_idem_key(name, args))
     history.append(
         {
             "role": "assistant",

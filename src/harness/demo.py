@@ -1,13 +1,7 @@
-"""demo.py — 一条命令演一遍：跑到一半被强杀，然后从事件日志接着跑完。
+"""在无外部写入的 sleep 调用中强杀进程，随后重放并重试只读步骤。
 
-为什么要有它：M2 的价值（崩溃恢复）在文档里只能用文字描述，而文字谁都能写。
-评审和面试时最有说服力的是"你自己按一次回车，看见它被杀、被恢复、副作用只发生一次"。
-所以这里不写死任何数字：报表里每个数都来自这一次真实运行，杀点也不靠 sleep 猜，
-而是轮询事件表——`tool_call(sleep)` 出现了才动手，和 `tests/test_resume.py` 同一套判据。
-
-演示用的是 mock provider：零成本、可复现，且 `sleep` 工具本来就没有真实副作用，
-所以默认按 `--assume-applied` 处理待定副作用是安全的。真实副作用不能这么默认，
-这一点在输出里会说清楚，免得看的人记住错的习惯。
+MockProvider 只控制步骤，数据库、子进程和文件均为真实运行环境。
+独立业务回执与写入核对见 scripts/recovery_matrix.py。
 """
 
 from __future__ import annotations
@@ -165,7 +159,7 @@ async def _attempt(
         return None
     if progress is not None:
         progress(
-            f"[4/5] 子进程已终止；数据库确认 {len(events)} 条事件、{len(pending)} 个副作用只有 intent，"
+            f"[4/5] 子进程已终止；数据库确认 {len(events)} 条事件、{len(pending)} 个工具调用只有 intent，"
             "尚无 applied_at。暂停 1 秒后从检查点恢复。"
         )
     await asyncio.sleep(1.0)
@@ -196,7 +190,7 @@ async def _attempt(
     )
     if progress is not None:
         progress("[5/5] 调用 Runtime.resume：从已保存事件重放，不重新请求已缓存的模型决策。")
-    result = await runtime.resume(task_id, assume_applied=True)
+    result = await runtime.resume(task_id)
     if progress is not None:
         progress(
             f"恢复完成：status={result.status.value}，重放 {result.replayed} 条事件，"
@@ -238,11 +232,13 @@ def render_report(report: DemoReport, *, summarize: Any) -> list[str]:
     lines = [
         f"task      {report.task_id}",
         f"杀之前    {report.events_before_kill} 条事件，其中 tool_call {report.tool_calls_before_kill} 次",
-        f"刚杀完    {report.pending_before_resume} 个副作用只有 intent、没有 applied_at",
+        f"刚杀完    {report.pending_before_resume} 个工具调用只有 intent、没有 applied_at",
         f"恢复      重放 {report.replayed} 条事件"
         + (f"，首条新事件 {report.resume_ms:.0f} ms" if report.resume_ms is not None else "")
         + (
-            f"，缓存命中率 {report.cache_hit_rate:.2%}" if report.cache_hit_rate is not None else ""
+            f"，重放键校验率 {report.cache_hit_rate:.2%}"
+            if report.cache_hit_rate is not None
+            else ""
         ),
         f"终态      {report.status.value}，共 {len(report.timeline)} 条事件",
         "",
@@ -255,11 +251,7 @@ def render_report(report: DemoReport, *, summarize: Any) -> list[str]:
     )
     for effect in report.effects:
         state = "applied" if effect.applied_at is not None else "pending"
-        result = effect.result if isinstance(effect.result, dict) else {}
-        assumed = (
-            "（本次演示按 --assume-applied 视为已生效）" if result.get("assumed_applied") else ""
-        )
-        lines.append(f"  {effect.idem_key[:28]}…  {state}{assumed}")
+        lines.append(f"  {effect.idem_key[:28]}…  {state}")
     lines.append("")
     lines.append("时间线（seq / kind / 摘要）：")
     for event in report.timeline:

@@ -4,10 +4,8 @@
 applied_at 未写）时用 taskkill /F 杀掉，然后 resume。跨进程、跨连接池、
 跨事件循环——只有这样才能证明恢复逻辑没有偷偷依赖内存里的东西。
 
-三条硬性质：
-  1. 杀的时候确实停在"做了一半"，杀掉后副作用仍只有一行 intent；
-  2. 默认 resume **不重跑**可疑副作用，宁可失败也不让副作用翻倍；
-  3. `--assume-applied` 下能跑完，缓存命中率 100%，首条新事件 < 30 秒。
+新版恢复重试被中断的只读调用，并拒绝 `--assume-applied`。
+旧版任务继续遵循原有的恢复语义，包含默认失败和明确指定 assume 两条路径。
 """
 
 from __future__ import annotations
@@ -58,13 +56,14 @@ def _newest_task_id(test_dsn: str) -> str | None:
 
 
 def _wait_for_sleep_tool_call(test_dsn: str, task_id: str, timeout: float = KILL_TIMEOUT_S) -> bool:
-    """轮询到"sleep 的 tool_call 已落库"就返回：此刻 handler 正在 sleep，窗口是开的。"""
+    """轮询到 sleep 的意图已经提交且回执尚未写入。"""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         with psycopg.connect(test_dsn, autocommit=True) as conn:
             row = conn.execute(
-                "select 1 from events where task_id = %s and kind = 'tool_call' "
-                "and payload->>'tool' = 'sleep' limit 1",
+                "select 1 from events e join effects f using(task_id, idem_key) "
+                "where e.task_id = %s and e.kind = 'tool_call' "
+                "and e.payload->>'tool' = 'sleep' and f.applied_at is null limit 1",
                 (task_id,),
             ).fetchone()
         if row is not None:
@@ -80,14 +79,21 @@ def _kill(pid: int) -> None:
         os.kill(pid, 9)
 
 
-def _kill_during_sleep_once(test_dsn: str) -> str | None:
+def _kill_during_sleep_once(test_dsn: str, *, legacy: bool) -> str | None:
     """杀一次。窗口没抓住（杀晚了一点、副作用已经 applied）时返回 None。"""
     before = _newest_task_id(test_dsn)
+    entrypoint = ["-m", "harness.cli"]
+    if legacy:
+        # 只给本测试子进程指定旧协议。新版 CLI 的 run 保持默认创建 v2 任务。
+        entrypoint = [
+            "-c",
+            "import harness.runtime as runtime; runtime.CURRENT_PROTOCOL_VERSION = 1; "
+            "from harness.cli import app; app()",
+        ]
     child = subprocess.Popen(
         [
             PYTHON,
-            "-m",
-            "harness.cli",
+            *entrypoint,
             "run",
             str(TASK_FILE),
             "--provider",
@@ -125,14 +131,14 @@ def _kill_during_sleep_once(test_dsn: str) -> str | None:
     return task_id if pending else None
 
 
-def _kill_during_sleep(test_dsn: str, *, attempts: int = 3) -> str:
+def _kill_during_sleep(test_dsn: str, *, attempts: int = 3, legacy: bool = False) -> str:
     """起子进程跑到 sleep 中间，然后强杀，返回 task_id。
 
     抓住窗口才算成功；没抓住就换个新任务重来，而不是让断言随机失败——
     这个用例要测的是恢复语义，不是调度器的运气。
     """
     for attempt in range(1, attempts + 1):
-        task_id = _kill_during_sleep_once(test_dsn)
+        task_id = _kill_during_sleep_once(test_dsn, legacy=legacy)
         if task_id is not None:
             return task_id
         print(f"第 {attempt} 次没抓住 sleep 窗口（杀晚了一点），重来")
@@ -176,8 +182,8 @@ def test_杀在sleep中间时副作用停在intent(test_dsn: str) -> None:
     assert pending[0]["result"] is None
 
 
-def test_默认resume不重跑可疑副作用而是失败(test_dsn: str) -> None:
-    task_id = _kill_during_sleep(test_dsn)
+def test_v1默认resume不重跑可疑副作用而是失败(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn, legacy=True)
 
     result = _cli(["resume", task_id], test_dsn)
 
@@ -198,15 +204,15 @@ def test_默认resume不重跑可疑副作用而是失败(test_dsn: str) -> None
     assert sum(1 for e in events if e["kind"] == "tool_call") == 3
 
 
-def test_assume_applied后resume能跑完且缓存全命中(test_dsn: str) -> None:
-    task_id = _kill_during_sleep(test_dsn)
+def test_v1_assume_applied后resume能跑完且重放键校验通过(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn, legacy=True)
     before = len(_events(test_dsn, task_id))
 
     result = _cli(["resume", task_id, "--assume-applied"], test_dsn)
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "status:  succeeded" in result.stdout
-    assert "缓存命中率 100.00%" in result.stdout, result.stdout
+    assert "重放键校验率 100.00%" in result.stdout, result.stdout
     # 恢复必须继续用当初那套 mock 剧本（spec.provider_opts），
     # 换成默认剧本就会出现"同一条历史续出不同终稿"，那是隐蔽的非确定性。
     assert "崩溃后恢复并跑完剩余步骤" in result.stdout, result.stdout
@@ -227,15 +233,23 @@ def test_assume_applied后resume能跑完且缓存全命中(test_dsn: str) -> No
     assert _task_row(test_dsn, task_id)["status"] == "succeeded"
 
 
-def test_恢复后的事件仍可重放且状态一致(test_dsn: str) -> None:
+def test_v2恢复重试只读调用且事件重放状态一致(test_dsn: str) -> None:
     import asyncio
 
     from harness.replay import replay
     from harness.store import Store
 
     task_id = _kill_during_sleep(test_dsn)
-    result = _cli(["resume", task_id, "--assume-applied"], test_dsn)
+    result = _cli(["resume", task_id], test_dsn)
     assert result.returncode == 0, result.stdout + result.stderr
+    events = _events(test_dsn, task_id)
+    assert [event["payload"]["tool"] for event in events if event["kind"] == "tool_call"] == [
+        "echo",
+        "add",
+        "sleep",
+    ]
+    assert sum(bool(event["payload"].get("effect_retry_started")) for event in events) == 1
+    assert all(effect["applied_at"] is not None for effect in _effects(test_dsn, task_id))
 
     async def _check() -> None:
         store = await Store.connect(test_dsn)
@@ -249,6 +263,18 @@ def test_恢复后的事件仍可重放且状态一致(test_dsn: str) -> None:
             await store.aclose()
 
     asyncio.run(_check(), loop_factory=asyncio.SelectorEventLoop)
+
+
+def test_v2拒绝assume_applied且不改任务(test_dsn: str) -> None:
+    task_id = _kill_during_sleep(test_dsn)
+    before = _events(test_dsn, task_id)
+
+    for flags in ([], ["--dry-run"]):
+        result = _cli(["resume", task_id, "--assume-applied", *flags], test_dsn)
+        assert result.returncode == 1
+        assert "harness reconcile" in result.stderr
+    assert _events(test_dsn, task_id) == before
+    assert _task_row(test_dsn, task_id)["status"] == "running"
 
 
 def test_dry_run只读不写(test_dsn: str) -> None:

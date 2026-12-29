@@ -13,8 +13,9 @@ import pytest
 from typer.testing import CliRunner
 
 from harness import __version__
-from harness.artifacts import llm_idem_key, tool_idem_key
+from harness.artifacts import llm_idem_key
 from harness.cli import app
+from harness.execution.identity import CallIdentity
 from harness.fsm import EventKind, Phase, StepEvent, StepState, TaskStatus, apply
 from harness.llm.mock import MockProvider
 from harness.runtime import Runtime, TaskSpec
@@ -109,7 +110,16 @@ async def test_artifact能按事件里的引用取回并校验幂等键(store: S
         )
         payload = await store.get_artifact(result_event.payload["result_ref"])
         assert payload is not None
-        assert tool_idem_key(event.payload["tool"], event.payload["args"]) == event.idem_key
+        assert payload == {"result": result_event.payload["result"]}
+        identity = CallIdentity.from_payload(event.payload)
+        identity.verify(
+            event.task_id,
+            event.payload["response_seq"],
+            event.payload["tool"],
+            event.payload["args"],
+        )
+        assert identity.effect_key == event.idem_key
+        assert identity == CallIdentity.from_payload(result_event.payload)
 
 
 async def test_OBSERVE出口有快照(store: Store) -> None:

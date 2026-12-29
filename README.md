@@ -6,7 +6,30 @@ Agent Harness 是一个基于 Python、PostgreSQL 和可插拔模型 Provider �
 
 运行时使用自研状态机，而不是把任务状态交给现成 workflow 引擎：模型决定每一步的边界，工具执行可能产生外部副作用，审批也可能插在任意一次工具调用之前。事件日志、内容寻址缓存和副作用台账共同支持恢复与审计。
 
-## 演示
+## v2 快速演示
+
+在 Python 3.12 环境安装依赖并启动 Docker Desktop 后，从仓库根目录运行以下命令。无需模型密钥或已有数据库。
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m scripts.demo_v2
+python scripts/verify_v2.py
+```
+
+第一条演示先验证同一文件更新后能读到新值，再在三个写入位置强杀进程，用独立的 SQLite 回执服务核对结果，让两个进程竞争恢复。脚本自动建立并停止临时 PostgreSQL 容器。传入 `--no-deduplication` 可关闭回执服务的去重。最后一条命令离线复核已提交的实验记录。
+
+| 已验证场景 | 结果 |
+|---|---|
+| 同参数两次读，中间文件从 A 变为 B | 原版 10/10 返回 A、A，新版 10/10 返回 A、B |
+| 三个中断位置各 10 次，使用脚本模型 | 20 次需要核对、10 次直接继续。30 次各有一次外部请求和一次生效 |
+| 关闭模拟服务去重后补测 | 三个位置各一次，3/3 符合预期 |
+| DeepSeek 读取冻结源码 | 新版 24/24 运行完成并读文件，22/24 通过关键词检查。原版 21/24 |
+
+[阶段学习报告、核对命令和实测限制](docs/benchmarks/v2-acceptance.md) · [进程故障实验](docs/benchmarks/recovery-matrix.md)
+
+## 历史演示（v1 录制）
+
+v2 遇到未知写入时进入 `waiting_reconciliation`，可用 `harness reconcile TASK_ID` 查看核对要求。下方旧录像保留用于比较。
 
 ### 真实模型审批与写入
 
@@ -56,7 +79,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d db
 python -m harness.db migrate
 
@@ -111,9 +134,9 @@ harness eval --set evals/repo_analysis --repeat 1 --provider deepseek --json "do
 
 两类任务共 48 个不同任务。故障注入和 Prefix Cache 对照也有单独原始记录。完整方法、各项结果和能力边界见[评测记录](docs/benchmarks/real-evaluation-20261213.md)；任务与评分设计见[软件研发评测说明](docs/09-软件研发评测集.md)。
 
-## 当前验证结果
+## v1 历史验证结果
 
-截至 2026-12-13 的当前工作树：
+2026-12-13 的工作树：
 
 - 自动化测试：264 passed，1 skipped。
 - Ruff 与 mypy：通过。

@@ -31,6 +31,7 @@ class TaskStatus(StrEnum):
     CREATED = "created"
     RUNNING = "running"
     WAITING_APPROVAL = "waiting_approval"
+    WAITING_RECONCILIATION = "waiting_reconciliation"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
     ABORTED = "aborted"
@@ -71,12 +72,15 @@ LEGAL_STATUS_EDGES: Final[frozenset[tuple[TaskStatus, TaskStatus]]] = frozenset(
         (TaskStatus.CREATED, TaskStatus.RUNNING),
         (TaskStatus.CREATED, TaskStatus.ABORTED),
         (TaskStatus.RUNNING, TaskStatus.WAITING_APPROVAL),
+        (TaskStatus.RUNNING, TaskStatus.WAITING_RECONCILIATION),
         (TaskStatus.RUNNING, TaskStatus.SUCCEEDED),
         (TaskStatus.RUNNING, TaskStatus.FAILED),
         (TaskStatus.RUNNING, TaskStatus.ABORTED),
         (TaskStatus.WAITING_APPROVAL, TaskStatus.RUNNING),
         (TaskStatus.WAITING_APPROVAL, TaskStatus.FAILED),
         (TaskStatus.WAITING_APPROVAL, TaskStatus.ABORTED),
+        (TaskStatus.WAITING_RECONCILIATION, TaskStatus.RUNNING),
+        (TaskStatus.WAITING_RECONCILIATION, TaskStatus.ABORTED),
     }
 )
 
@@ -86,6 +90,13 @@ VERIFY_DONE: Final[str] = "done"
 VERIFY_RETRY: Final[str] = "retry"
 VERIFY_GIVE_UP: Final[str] = "give_up"
 VERIFY_DECISIONS: Final[frozenset[str]] = frozenset({VERIFY_DONE, VERIFY_RETRY, VERIFY_GIVE_UP})
+
+
+class ReconciliationDecision(StrEnum):
+    APPLIED = "applied"
+    RETRY = "retry"
+    UNCONFIRMED = "unconfirmed"
+    ABORT = "abort"
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,6 +219,8 @@ def apply(state: StepState, event: StepEvent) -> StepState:
         raise IllegalTransition(
             f"task already terminal: {state.status.value}; event {event.kind.value}"
         )
+    if state.status is TaskStatus.WAITING_RECONCILIATION and event.kind is not EventKind.NOTE:
+        raise IllegalTransition("cannot advance while waiting_reconciliation")
 
     match event.kind:
         case EventKind.PHASE_ENTER:
@@ -276,7 +289,27 @@ def apply(state: StepState, event: StepEvent) -> StepState:
 
 
 def _apply_note(state: StepState, payload: Mapping[str, Any]) -> StepState:
-    """note 有两种用法：自由注释（无 decision）与 VERIFY 判定（有 decision）。"""
+    """重放自由注释、VERIFY 判定与写入核对。"""
+    if payload.get("reconciliation_required"):
+        _require_phase(state, Phase.ACT, EventKind.NOTE)
+        _require_status(state, TaskStatus.RUNNING, EventKind.NOTE)
+        return _replace(state, status=next_status(state.status, TaskStatus.WAITING_RECONCILIATION))
+    if payload.get("reconciliation"):
+        _require_phase(state, Phase.ACT, EventKind.NOTE)
+        _require_status(state, TaskStatus.WAITING_RECONCILIATION, EventKind.NOTE)
+        raw = payload["reconciliation"]
+        try:
+            reconciliation = ReconciliationDecision(raw["decision"])
+        except (TypeError, ValueError, KeyError) as exc:
+            raise IllegalTransition("invalid reconciliation decision") from exc
+        if reconciliation is ReconciliationDecision.UNCONFIRMED:
+            return state
+        target = (
+            TaskStatus.ABORTED
+            if reconciliation is ReconciliationDecision.ABORT
+            else TaskStatus.RUNNING
+        )
+        return _replace(state, status=next_status(state.status, target))
     decision = _payload_decision(payload)
     if decision is None:
         return state

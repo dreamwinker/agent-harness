@@ -22,15 +22,18 @@ import asyncio
 import os
 import time
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
 import yaml
+from psycopg import DataError
 
 from . import artifacts
 from .artifacts import ReplayDivergence
+from .execution.identity import CURRENT_PROTOCOL_VERSION, CallIdentity, protocol_version
 from .fsm import (
     TERMINAL_STATUSES,
     VERIFY_DONE,
@@ -46,8 +49,8 @@ from .fsm import (
 )
 from .llm.provider import LlmRequest, LlmResponse, Provider, ProviderError
 from .obs import log
-from .replay import ReplayReport, replay
-from .store import ApprovalRequestWrite, ApprovalRow, EffectRow, Store
+from .replay import ReplayReport, append_tool_history, replay
+from .store import ApprovalRequestWrite, ApprovalRow, EffectRow, EventRow, Store, TaskConflict
 from .tools.builtin import register_builtin_tools
 from .tools.registry import Tool, UnknownTool, get
 from .tools.sandbox import register_sandbox_tools
@@ -163,11 +166,13 @@ class Runtime:
         model: str,
         params: dict[str, Any] | None = None,
         provider_opts: dict[str, Any] | None = None,
+        registry: Mapping[str, Tool] | None = None,
     ) -> None:
         register_builtin_tools()
         # 沙箱工具只有在任务白名单里出现时才可能被调用；注册它不等于放开执行，
         # 而且 run_python 是 high 风险，必然先停在 waiting_approval。
         register_sandbox_tools()
+        self._registry = None if registry is None else dict(registry)
         self._store = store
         self._provider = provider
         self._spec = spec
@@ -184,6 +189,10 @@ class Runtime:
         self._report: ReplayReport | None = None
         self._resume_ms: float | None = None
         self._measure_resume: bool = False
+        self._protocol_version = CURRENT_PROTOCOL_VERSION
+        self._response_seq = 0
+        self._operations: dict[str, str] = {}
+        self._write_scopes: set[tuple[str, str]] = set()
 
     # ---------------------------------------------------------------- 公开入口
     async def run(self) -> RunResult:
@@ -192,6 +201,7 @@ class Runtime:
             self._spec.budget_tokens,
             spec={
                 **self._spec.as_dict(),
+                "protocol_version": self._protocol_version,
                 "provider": self._provider.name,
                 "provider_opts": self._provider_opts,
                 "model": self._model,
@@ -201,20 +211,27 @@ class Runtime:
         self._task_id = task.id
         log("task.created", task_id=task.id, spec=self._spec.id)
 
-        await self._drive()
-        return self._result()
+        async with self._store.task_guard(task.id):
+            await self._drive()
+            return self._result()
 
     async def resume(self, task_id: str, *, assume_applied: bool = False) -> RunResult:
+        async with self._store.task_guard(task_id):
+            return await self._resume_locked(task_id, assume_applied=assume_applied)
+
+    async def _resume_locked(self, task_id: str, *, assume_applied: bool) -> RunResult:
         """从事件日志恢复并继续跑。
 
-        `assume_applied` 决定"有 intent 没 applied"的副作用怎么处理：
-        默认**不重跑**、直接判失败（宁可停，也不要重复副作用）；打开它则视为已生效。
+        v2 对未确认的写入等待核对。只有 v1 支持 assume_applied。
         """
         task = await self._store.get_task(task_id)
         if task is None:
             raise ResumeError(f"没有这个任务：{task_id}")
         if task.status in TERMINAL_STATUSES:
             raise ResumeError(f"任务 {task_id} 已经是终态 {task.status.value}，不需要恢复")
+        self._protocol_version = protocol_version(task.spec or {})
+        if self._protocol_version == 2 and assume_applied:
+            raise ResumeError("v2 任务不能使用 --assume-applied，请使用 harness reconcile 核对回执")
 
         stored = TaskSpec.from_stored(task.spec or {})
         if stored is not None:
@@ -232,6 +249,12 @@ class Runtime:
         self._history = list(report.history)
         self._last_seq = report.last_seq
         self._report = report
+        if self._protocol_version == 2:
+            for event in report.events:
+                if event.kind is EventKind.TOOL_CALL:
+                    self._remember_operation(
+                        str(event.payload["tool"]), CallIdentity.from_payload(event.payload)
+                    )
         self._measure_resume = True
         log(
             "task.resumed",
@@ -275,6 +298,13 @@ class Runtime:
         except (ProviderError, UnknownTool, ValueError, IllegalTransition, ToolFailed) as exc:
             # 已知的失败类型：记 error 事件、任务落 failed，不吞掉、不重试。
             await self._record_error(type(exc).__name__, exc)
+        except TaskConflict:
+            raise
+        except asyncio.CancelledError as exc:
+            # Do not bury a potentially live worker behind a terminal failure.
+            if self._protocol_version == 1 or self._state.phase is not Phase.ACT:
+                await self._record_error(type(exc).__name__, exc)
+            raise
         except BaseException as exc:
             await self._record_error(type(exc).__name__, exc)
             raise
@@ -285,8 +315,11 @@ class Runtime:
             # 循环入口的窄化会一直带到这里，把预算超限的 return 判成不可达。
             if _is_terminal(self._state):
                 return
-            if self._state.status is TaskStatus.WAITING_APPROVAL:
-                # 刚发完 approval_request：循环必须立刻让出，不能靠 sleep/轮询等决定。
+            if self._state.status in (
+                TaskStatus.WAITING_APPROVAL,
+                TaskStatus.WAITING_RECONCILIATION,
+            ):
+                # 状态已持久化，人可以在进程退出后再做决定。
                 return
             if self._state.status is TaskStatus.CREATED or self._state.phase is not Phase.PLAN:
                 await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
@@ -307,7 +340,17 @@ class Runtime:
 
     async def _plan(self) -> LlmResponse:
         messages = self._build_messages()
-        request = LlmRequest(model=self._model, params=dict(self._params), messages=messages)
+        schemas = {
+            tool.name: {
+                "name": tool.name,
+                "description": tool.description,
+                "parameters": tool.params_schema,
+            }
+            for tool in (get(name, self._registry) for name in self._spec.tools)
+        }
+        request = LlmRequest(
+            model=self._model, params=dict(self._params), messages=messages, tool_schemas=schemas
+        )
         idem_key = artifacts.llm_idem_key(request.model, request.params, messages)
 
         # messages 只进 artifact，不进事件 payload：payload 是要被人肉读的，
@@ -335,7 +378,9 @@ class Runtime:
         # 不必再去 artifacts 里捞一次；两者不一致时以 artifact 为准（它才是重放依据）。
         event_payload = {k: v for k, v in response_payload.items()}
         event_payload["response_ref"] = response_ref
-        await self._emit(EventKind.LLM_RESPONSE, event_payload, idem_key=idem_key)
+        self._response_seq = await self._emit(
+            EventKind.LLM_RESPONSE, event_payload, idem_key=idem_key
+        )
         await self._snapshot("plan_exit")
         return response
 
@@ -343,26 +388,72 @@ class Runtime:
         name = response.tool_name
         if name is None:
             raise ProviderError("stop_reason=tool_call 但没有 tool_name")
-        if name not in self._spec.tools:
-            raise UnknownTool(
-                f"模型请求了未授权的工具 {name!r}（本任务允许：{list(self._spec.tools)}）"
-            )
-        tool = get(name)
+        tool = self._allowed_tool(name)
         args = dict(response.tool_args)
+        identity = self._identify(tool, args)
+        needs_confirmation = (
+            identity is not None
+            and identity.operation_source == "runtime"
+            and (tool.name, identity.resource_scope) in self._write_scopes
+        )
 
-        await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.APPROVE.value})
-        if tool.risk != "low":
-            # 中高风险不直接执行，也不抛错结束任务：先登记待审批并停在
-            # waiting_approval，run() 在拿到这一个 seq 之后立刻返回。
-            await self._request_approval(tool, args)
+        if self._state.phase is Phase.PLAN:
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.APPROVE.value})
+        if tool.risk != "low" or needs_confirmation:
+            if self._state.phase is Phase.ACT:
+                raise ResumeError(f"工具 {tool.name} 现在需要审批，请重新审核后发起调用")
+            await self._request_approval(tool, args, identity)
             return
+        await self._call_tool(tool, args, identity)
 
-        tool_key = artifacts.tool_idem_key(tool.name, args)
-        await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
-        await self._emit(EventKind.TOOL_CALL, {"tool": tool.name, "args": args}, idem_key=tool_key)
-        await self._apply_tool(tool, args, tool_key)
+    def _allowed_tool(self, name: str) -> Tool:
+        if name not in self._spec.tools:
+            raise UnknownTool(f"工具 {name!r} 不在本任务白名单 {list(self._spec.tools)} 里")
+        return get(name, self._registry)
 
-    async def _request_approval(self, tool: Tool, args: dict[str, Any]) -> None:
+    def _identify(self, tool: Tool, args: dict[str, Any]) -> CallIdentity | None:
+        if self._protocol_version == 1:
+            return None
+        if self._response_seq <= 0:
+            raise ReplayDivergence("工具调用缺少已持久化的模型响应序号")
+        identity = CallIdentity.create(self._task_id, self._response_seq, tool, args)
+        previous = self._operations.get(identity.effect_key)
+        if previous is not None and previous != identity.fingerprint:
+            raise ValueError(f"工具 {tool.name} 在同一业务键下提交了不同的调用内容")
+        return identity
+
+    def _remember_operation(self, name: str, identity: CallIdentity) -> None:
+        if identity.operation_id is not None:
+            self._operations[identity.effect_key] = identity.fingerprint
+            self._write_scopes.add((name, identity.resource_scope))
+
+    def _check_contract(self, tool: Tool, args: dict[str, Any], identity: CallIdentity) -> None:
+        try:
+            current = CallIdentity.create(self._task_id, identity.response_seq, tool, args)
+        except ValueError as exc:
+            raise ResumeError(f"工具 {tool.name} 的参数或契约已变更，请重新审核") from exc
+        if current != identity:
+            raise ResumeError(f"工具 {tool.name} 的参数或契约已变更，请重新审核")
+
+    async def _call_tool(
+        self, tool: Tool, args: dict[str, Any], identity: CallIdentity | None
+    ) -> None:
+        payload: dict[str, Any] = {"tool": tool.name, "args": args}
+        if identity is None:
+            tool_key = artifacts.tool_idem_key(tool.name, args)
+        else:
+            tool_key = identity.effect_key
+            payload.update(identity.as_payload())
+        if self._state.phase is not Phase.ACT:
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
+        await self._emit(EventKind.TOOL_CALL, payload, idem_key=tool_key)
+        if identity is not None:
+            self._remember_operation(tool.name, identity)
+        await self._apply_tool(tool, args, tool_key, identity=identity)
+
+    async def _request_approval(
+        self, tool: Tool, args: dict[str, Any], identity: CallIdentity | None
+    ) -> None:
         """写 approval_request 事件与 approvals 行，然后停在 waiting_approval。
 
         先发事件再用它返回的 seq 落库：seq 是事件与审批行之间唯一的绑定关系，
@@ -378,6 +469,7 @@ class Runtime:
                 "risk": tool.risk,
                 "approval_id": approval_id,
                 "expires_at": expires_at.isoformat(),
+                **({} if identity is None else identity.as_payload()),
             },
             approval=ApprovalRequestWrite(
                 approval_id=approval_id,
@@ -408,36 +500,52 @@ class Runtime:
                 f"任务 {self._task_id} 停在 waiting_approval，但 approvals 表里没有记录"
             )
         approval = approvals[-1]
-        last_request_seq = self._last_approval_request_seq()
-        if last_request_seq is None or approval.seq != last_request_seq:
+        request = self._last_event(EventKind.APPROVAL_REQUEST)
+        if request is None or approval.seq != request.seq:
             raise ResumeError(
                 f"任务 {self._task_id} 的最后一次审批请求与审批行对不上 "
                 f"（approval seq={approval.seq}），拒绝用旧授权继续"
             )
 
+        identity = None
+        if self._protocol_version == 2:
+            payload = request.payload
+            if (
+                approval.id != payload.get("approval_id")
+                or approval.tool != payload.get("tool")
+                or approval.risk != payload.get("risk")
+                or artifacts.content_hash(approval.args)
+                != artifacts.content_hash(payload.get("args"))
+            ):
+                raise ResumeError(f"审批 {approval.id} 的参数或身份与原请求不一致，请重新审核")
+            identity = CallIdentity.from_payload(payload)
         if approval.status == "pending":
             log("approval.still_pending", task_id=self._task_id, approval_id=approval.id)
             return
         if approval.status == "rejected":
-            await self._emit_approval_decision(approval, approved=False)
-            await self._emit(
-                EventKind.ERROR,
-                {
-                    "type": "ApprovalRejected",
-                    "message": (
-                        f"工具 {approval.tool} 的审批被 {approval.decided_by or '未知用户'} 拒绝，"
-                        "任务终止"
-                    ),
-                },
-            )
+            await self._emit_approval_decision(approval, approved=False, identity=identity)
+            await self._record_rejection(approval.tool, approval.decided_by)
             return
         if approval.status != "approved":
             raise ResumeError(f"审批 {approval.id} 的状态是 {approval.status}，无法继续")
 
-        await self._emit_approval_decision(approval, approved=True)
-        await self._execute_approved(approval)
+        args = dict(approval.args)
+        tool = self._approved_tool(approval.tool, args, identity)
+        await self._emit_approval_decision(approval, approved=True, identity=identity)
+        await self._call_tool(tool, args, identity)
 
-    async def _emit_approval_decision(self, approval: ApprovalRow, *, approved: bool) -> None:
+    async def _record_rejection(self, tool: str, decided_by: Any) -> None:
+        await self._emit(
+            EventKind.ERROR,
+            {
+                "type": "ApprovalRejected",
+                "message": f"工具 {tool} 的审批被 {decided_by or '未知用户'} 拒绝，任务终止",
+            },
+        )
+
+    async def _emit_approval_decision(
+        self, approval: ApprovalRow, *, approved: bool, identity: CallIdentity | None
+    ) -> None:
         await self._emit(
             EventKind.APPROVAL_DECISION,
             {
@@ -449,63 +557,146 @@ class Runtime:
                 "decided_at": (
                     None if approval.decided_at is None else approval.decided_at.isoformat()
                 ),
+                **({} if identity is None else identity.as_payload()),
             },
         )
 
-    async def _execute_approved(self, approval: ApprovalRow) -> None:
-        """按审批行里存的参数执行工具——不是模型"现在"给的参数。
+    def _approved_tool(
+        self, name: str, args: dict[str, Any], identity: CallIdentity | None
+    ) -> Tool:
+        try:
+            tool = self._allowed_tool(name)
+        except UnknownTool as exc:
+            if identity is None:
+                raise
+            raise ResumeError(f"已审批的工具 {name} 当前不可用，请重新审核") from exc
+        if identity is not None:
+            self._check_contract(tool, args, identity)
+        return tool
 
-        从批准到 resume 之间模型可能已经变了想法；审批的对象是当时那份参数，
-        换了参数就该重新批一次。
-        """
-        if approval.tool not in self._spec.tools:
-            raise UnknownTool(
-                f"被批准的工具 {approval.tool!r} 不在本任务的工具白名单 {list(self._spec.tools)} 里"
-            )
-        tool = get(approval.tool)
-        args = dict(approval.args)
-        tool_key = artifacts.tool_idem_key(tool.name, args)
-        await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.ACT.value})
-        await self._emit(EventKind.TOOL_CALL, {"tool": tool.name, "args": args}, idem_key=tool_key)
-        await self._apply_tool(tool, args, tool_key)
-
-    async def _apply_tool(self, tool: Tool, args: dict[str, Any], tool_key: str) -> None:
-        """执行工具，并保证"同一个 idem_key 最多真正执行一次"。
-
-        begin_effect 是这条路线上唯一的闸门：它由数据库主键裁决谁是第一次。
-        已经 applied 过的直接复用记录里的结果，绝不重跑——重跑一次可能是又写了一个
-        文件、又扣了一次钱，而"恢复"最不能做的事就是让副作用翻倍。
-        """
-        first_time = await self._store.begin_effect(self._task_id, tool_key)
-        if not first_time:
+    async def _apply_tool(
+        self,
+        tool: Tool | str,
+        args: dict[str, Any],
+        tool_key: str,
+        *,
+        identity: CallIdentity | None = None,
+    ) -> None:
+        """提交写入意图或消耗已批准的重试，然后执行工具。"""
+        name = tool if isinstance(tool, str) else tool.name
+        write = identity is not None and identity.side_effect == "write"
+        version = 1
+        existing = None
+        if identity is not None:
             existing = await self._store.get_effect(self._task_id, tool_key)
-            if existing is None or existing.applied_at is None:
-                # 有 intent 没 applied：不知道做没做。这里不能猜，交给恢复流程按策略处理。
+        elif not await self._store.begin_effect(self._task_id, tool_key):
+            existing = await self._store.get_effect(self._task_id, tool_key)
+            if existing is None:
+                raise ReplayDivergence(f"工具 {name} 的意图缺少对应台账")
+        if existing is not None:
+            if existing.applied_at is not None:
+                log("tool.reused", task_id=self._task_id, tool=name, idem_key=tool_key)
+                await self._emit_tool_result(
+                    name,
+                    args,
+                    existing.result,
+                    tool_key,
+                    reused=True,
+                    identity=identity,
+                    reconciliation=existing.reconciliation,
+                )
+                await self._finish_step(name, VERIFY_RETRY, "effect_already_applied")
+                return
+            if identity is None:
                 raise ReplayDivergence(
-                    f"工具 {tool.name} 的副作用 {tool_key[:12]}… 处于'不确定'状态，"
+                    f"工具 {name} 的副作用 {tool_key[:12]}… 处于'不确定'状态，"
                     "请用 harness resume 处理（默认不重跑）"
                 )
-            log("tool.reused", task_id=self._task_id, tool=tool.name, idem_key=tool_key)
-            await self._emit_tool_result(tool.name, args, existing.result, tool_key, reused=True)
-            await self._finish_step(tool.name, VERIFY_RETRY, "effect_already_applied")
-            return
+            if write and not existing.retry_authorized:
+                await self._wait_for_reconciliation(
+                    identity, tool_key, existing.version, "receipt_missing"
+                )
+                return
 
-        # 放在线程里跑：工具可能阻塞几秒（sleep、网络、编译）。在事件循环里同步调用
-        # 会把整个进程冻住，连"心跳/日志"都打不出来，更别提让别的任务插进来。
+        if isinstance(tool, str):
+            tool = self._approved_tool(name, args, identity)
+        if identity is not None:
+            self._check_contract(tool, args, identity)
+            if existing is None and not await self._store.begin_effect(self._task_id, tool_key):
+                raise TaskConflict(f"task {self._task_id}: effect intent appeared concurrently")
+        if identity is not None and existing is not None:
+            version = await self._store.claim_effect_retry(
+                self._task_id,
+                tool_key,
+                expected_version=existing.version,
+                requires_authorization=write,
+            )
+            await self._emit(
+                EventKind.NOTE,
+                {
+                    "message": "工具重试已登记",
+                    "effect_retry_started": {
+                        "call_id": identity.call_id,
+                        "operation_id": identity.operation_id,
+                        "effect_version": version,
+                    },
+                },
+                idem_key=tool_key,
+            )
+        if identity is not None:
+            self._check_contract(tool, args, identity)
+
         try:
             timeout_s = _tool_timeout_s()
             async with asyncio.timeout(timeout_s):
-                result: Any = await asyncio.to_thread(tool.handler, args)
+                if identity is None:
+                    result: Any = await asyncio.to_thread(tool.handler, args)
+                else:
+                    result = await asyncio.to_thread(
+                        tool.invoke, args, operation_id=identity.operation_id
+                    )
         except TimeoutError as exc:
-            # 超时不等于失败：线程可能还在跑。但事件必须立刻落下来，
-            # 否则"任务卡住"和"进程崩了"在日志里长得一模一样。
+            if identity is not None and write:
+                await self._wait_for_reconciliation(identity, tool_key, version, "timeout")
+                return
             raise ToolFailed(f"工具 {tool.name} 超过 {timeout_s:.2f}s 未返回") from exc
         except Exception as exc:
-            # 任何工具异常都必须变成事件：崩溃的进程留不下可审计的痕迹。
+            if identity is not None and write:
+                await self._wait_for_reconciliation(identity, tool_key, version, "handler_error")
+                return
             raise ToolFailed(f"工具 {tool.name} 失败：{type(exc).__name__}: {exc}") from exc
-        await self._store.finish_effect(self._task_id, tool_key, result)
-        await self._emit_tool_result(tool.name, args, result, tool_key)
+        if identity is None:
+            await self._store.finish_effect(self._task_id, tool_key, result)
+        else:
+            try:
+                if write:
+                    artifacts.canonical_json(result)
+                await self._store.finish_effect(
+                    self._task_id, tool_key, result, expected_version=version
+                )
+            except (TypeError, ValueError, DataError):
+                if not write:
+                    raise
+                await self._wait_for_reconciliation(identity, tool_key, version, "receipt_unusable")
+                return
+        await self._emit_tool_result(tool.name, args, result, tool_key, identity=identity)
         await self._finish_step(tool.name, VERIFY_RETRY, "step_ok")
+
+    async def _wait_for_reconciliation(
+        self, identity: CallIdentity, tool_key: str, version: int, reason: str
+    ) -> None:
+        await self._emit(
+            EventKind.NOTE,
+            {
+                "reconciliation_required": {
+                    "operation_id": identity.operation_id,
+                    "call_id": identity.call_id,
+                    "effect_version": version,
+                    "reason": reason,
+                }
+            },
+            idem_key=tool_key,
+        )
 
     async def _emit_tool_result(
         self,
@@ -517,8 +708,11 @@ class Runtime:
         assumed: bool = False,
         uncertain: bool = False,
         reused: bool = False,
+        identity: CallIdentity | None = None,
+        reconciliation: dict[str, Any] | None = None,
     ) -> None:
-        result_ref = await self._store.put_artifact("tool_result", result)
+        stored_result = result if identity is None else {"result": result}
+        result_ref = await self._store.put_artifact("tool_result", stored_result)
         payload: dict[str, Any] = {
             "tool": name,
             "ok": not uncertain,
@@ -533,33 +727,20 @@ class Runtime:
             payload["uncertain"] = True
         if reused:
             payload["reused"] = True
+        if identity is not None:
+            payload.update(identity.as_payload())
+        if reconciliation is not None:
+            payload["reconciliation"] = reconciliation
         # 结果同时内联一份：它通常很小，内联能让 inspect 一步看懂"到底算出了什么"，
         # 而 result_ref 保证重放时比对的是同一份内容。
         await self._emit(EventKind.TOOL_RESULT, payload, idem_key=tool_key)
-        call_id = artifacts.tool_call_id(tool_key)
-        self._history.append(
-            {
-                "role": "assistant",
-                "content": f"调用工具 {name}，参数 {artifacts.canonical_json(args)}",
-                "tool_calls": [
-                    {
-                        "id": call_id,
-                        "type": "function",
-                        "function": {
-                            "name": name,
-                            "arguments": artifacts.canonical_json(args),
-                        },
-                    }
-                ],
-            }
-        )
-        self._history.append(
-            {"role": "tool", "tool_call_id": call_id, "content": artifacts.canonical_json(result)}
-        )
+        call_id = artifacts.tool_call_id(tool_key) if identity is None else identity.call_id
+        append_tool_history(self._history, name, args, result, call_id)
 
     async def _finish_step(self, name: str, decision: str, reason: str) -> None:
         """一步的后半段：OBSERVE → 快照 → VERIFY → 判定。"""
-        await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.OBSERVE.value})
+        if self._state.phase is not Phase.OBSERVE:
+            await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.OBSERVE.value})
         await self._snapshot("observe_exit")
         await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.VERIFY.value})
         if decision == VERIFY_RETRY and self._state.step_no >= self._spec.max_steps:
@@ -574,12 +755,13 @@ class Runtime:
     # ------------------------------------------------------------------ 恢复
     async def _settle_interrupted(self, assume_applied: bool) -> None:
         """把"上次被杀时正在做的那一步"收尾，让状态回到可继续的边界上。"""
-        pending = await self._store.pending_effects(self._task_id)
-        if pending:
-            await self._settle_pending_effects(pending, assume_applied)
-            return
+        if self._protocol_version == 1:
+            pending = await self._store.pending_effects(self._task_id)
+            if pending:
+                await self._settle_pending_effects(pending, assume_applied)
+                return
 
-        if _is_terminal(self._state):
+        if _is_terminal(self._state) or self._state.status is TaskStatus.WAITING_RECONCILIATION:
             return
 
         phase = self._state.phase
@@ -607,17 +789,27 @@ class Runtime:
 
         if phase is Phase.ACT:
             last_call = self._last_tool_call()
+            identity = None
+            if self._protocol_version == 2:
+                response_event = self._last_event(EventKind.LLM_RESPONSE)
+                if response_event is None:
+                    raise ReplayDivergence("状态停在 ACT，但事件里找不到模型响应")
+                if last_call is None or last_call.get("response_seq") != response_event.seq:
+                    await self._resume_before_tool_call()
+                    return
+                identity = CallIdentity.from_payload(last_call)
             if last_call is None:
                 raise ReplayDivergence("状态停在 ACT，但事件里找不到 tool_call")
             name = str(last_call["tool"])
             args = dict(last_call["args"])
-            key = artifacts.tool_idem_key(name, args)
-            if self._has_tool_result(key):
+            key = artifacts.tool_idem_key(name, args) if identity is None else identity.effect_key
+            if self._has_tool_result(key, call_id=None if identity is None else identity.call_id):
                 # 崩在 tool_result 之后、phase_enter(observe) 之前：结果已经在库里，
                 # 只差收尾。再发一条 tool_result 会让同一个工具出现两次结果。
                 await self._finish_step(name, VERIFY_RETRY, "resumed_after_result")
                 return
-            await self._apply_tool(get(name), args, key)
+            tool: Tool | str = self._allowed_tool(name) if identity is None else name
+            await self._apply_tool(tool, args, key, identity=identity)
             return
 
         if phase is Phase.OBSERVE:
@@ -625,6 +817,10 @@ class Runtime:
             return
 
         if phase is Phase.VERIFY:
+            if self._protocol_version == 2 and self._report is not None:
+                last = self._report.events[-1]
+                if last.kind is EventKind.NOTE and last.payload.get("decision") == VERIFY_RETRY:
+                    return
             stop, text = self._last_response_kind()
             if stop == "final":
                 # 崩在"已拿到最终答复、还没记 done"之间：不要重新规划，直接记账。
@@ -640,14 +836,39 @@ class Runtime:
             return
 
         if phase is Phase.APPROVE:
+            if self._protocol_version == 2:
+                await self._resume_before_tool_call()
+                return
             # 崩在"批准了但还没进 ACT"之间：退回 PLAN 重新决策（APPROVE→PLAN 是
             # fsm 里合法的"未执行"边）。若同一个中风险工具被再次选中，会重新走一次
             # 审批——这比拿旧批准直接执行更安全。
             await self._emit(EventKind.PHASE_ENTER, {"phase": Phase.PLAN.value})
             return
 
+    async def _resume_before_tool_call(self) -> None:
+        """复用同一条模型回复与已持久化的审批决定。"""
+        response = await self._pending_response()
+        if response is None or response.stop_reason != "tool_call":
+            raise ReplayDivergence("找不到当前步骤已保存的工具调用决定")
+        request = self._last_event(EventKind.APPROVAL_REQUEST)
+        if request is None or request.payload.get("response_seq") != self._response_seq:
+            await self._execute(response)
+            return
+        decision = self._last_event(EventKind.APPROVAL_DECISION)
+        if decision is None or decision.payload.get("approval_id") != request.payload.get(
+            "approval_id"
+        ):
+            raise ReplayDivergence("状态已离开审批等待，但找不到当前审批决定")
+        name = str(request.payload["tool"])
+        if not decision.payload["approved"]:
+            await self._record_rejection(name, decision.payload.get("decided_by"))
+            return
+        args = dict(request.payload["args"])
+        identity = CallIdentity.from_payload(request.payload)
+        await self._call_tool(self._approved_tool(name, args, identity), args, identity)
+
     async def _settle_pending_effects(self, pending: list[EffectRow], assume_applied: bool) -> None:
-        """有 intent 没 applied：工具可能执行了一半。默认不重跑。"""
+        """以 v1 的原有语义处理未完成的副作用。"""
         for effect in pending:
             call = self._tool_call_by_key(effect.idem_key)
             name = str(call["tool"]) if call else "unknown"
@@ -693,13 +914,13 @@ class Runtime:
                 return event.payload
         return None
 
-    def _last_approval_request_seq(self) -> int | None:
+    def _last_event(self, kind: EventKind) -> EventRow | None:
         report = self._report
         if report is None:
             return None
         for event in reversed(report.events):
-            if event.kind is EventKind.APPROVAL_REQUEST:
-                return event.seq
+            if event.kind is kind:
+                return event
         return None
 
     def _tool_call_by_key(self, idem_key: str) -> dict[str, Any] | None:
@@ -711,12 +932,14 @@ class Runtime:
                 return event.payload
         return None
 
-    def _has_tool_result(self, idem_key: str) -> bool:
+    def _has_tool_result(self, idem_key: str, *, call_id: str | None = None) -> bool:
         report = self._report
         if report is None:
             return False
         return any(
-            event.kind is EventKind.TOOL_RESULT and event.idem_key == idem_key
+            event.kind is EventKind.TOOL_RESULT
+            and event.idem_key == idem_key
+            and (call_id is None or call_id == event.payload.get("call_id"))
             for event in report.events
         )
 
@@ -726,6 +949,12 @@ class Runtime:
         if report is None or not report.events:
             return None
         event = report.events[-1]
+        if self._protocol_version == 2:
+            for event in reversed(report.events):
+                if event.kind is EventKind.LLM_RESPONSE:
+                    break
+                if event.kind is EventKind.PHASE_ENTER and event.payload.get("phase") == Phase.PLAN:
+                    return None
         if event.kind is not EventKind.LLM_RESPONSE:
             return None
         ref = event.payload.get("response_ref")
@@ -734,6 +963,7 @@ class Runtime:
         payload = await self._store.get_artifact(ref)
         if not isinstance(payload, dict):
             raise ReplayDivergence(f"第 {event.seq} 条 llm_response artifact 缺失或格式错误")
+        self._response_seq = event.seq
         try:
             return LlmResponse(
                 stop_reason=str(payload["stop_reason"]),
@@ -766,7 +996,7 @@ class Runtime:
     def _build_messages(self) -> list[dict[str, Any]]:
         manifest = "；".join(
             f"{tool.name}({artifacts.canonical_json(tool.params_schema.get('properties', {}))})"
-            for tool in (get(n) for n in sorted(self._spec.tools))
+            for tool in (self._allowed_tool(n) for n in sorted(self._spec.tools))
         )
         system = f"{SYSTEM_PROMPT}可用工具：{manifest}。"
         return [{"role": "system", "content": system}, *self._history]
@@ -791,6 +1021,7 @@ class Runtime:
             payload,
             idem_key,
             task_status=next_state.status,
+            expected_seq=self._last_seq,
             approval=approval,
         )
         self._state = next_state
